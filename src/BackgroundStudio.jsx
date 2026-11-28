@@ -2,12 +2,13 @@ import { useThemeDraft } from './useThemeDraft.js'
 import { useEffect, useState } from 'react'
 import { ArrowDown, ArrowUp, Check, Image, Layers, Palette, Square, X } from 'lucide-react'
 import { AssetLibrary } from './AssetLibrary.jsx'
-import { maxSlides, needsImage, pictureControls, pictureIds, readBackground } from './background.js'
+import { localPictureIds, maxSlides, needsImage, pictureControls, pictureIds, readBackground } from './background.js'
 import { t } from './i18n.js'
 import { StudioColor as Color, StudioRange as Range } from './StudioFields.jsx'
 import { Clock, ThemeScene } from './ThemeScene.jsx'
-import { readThemeDesign } from './studioRepository.js'
-import { localized, sceneColors } from './themeCatalog.js'
+import { createPhotoTheme, readThemeDesign, StudioError } from './studioRepository.js'
+import { defaultThemeId, isCustomThemeId, localized, sceneColors, themesById } from './themeCatalog.js'
+import { syncableTheme } from './cloudModel.js'
 
 const modes = [
   ['preset', Layers, 'presetBackground'],
@@ -106,7 +107,7 @@ function BackgroundControls({ background, setBackground, language }) {
   )
 }
 
-export function BackgroundStudio({ theme, overrides, language, onApply, onApplied, error }) {
+export function BackgroundStudio({ theme, overrides, language, onApply, onApplied, onCreatePhoto, error }) {
   const [draft, setDraft] = useState(null)
   const [textLayers, setTextLayers] = useState([])
   const [canvas, setCanvas] = useState(null)
@@ -114,6 +115,8 @@ export function BackgroundStudio({ theme, overrides, language, onApply, onApplie
   const [saving, setSaving] = useState(false)
   const draftStatus = useThemeDraft(theme.id, 'background', draft)
   const palette = sceneColors(theme, overrides)
+  const isPreset = !isCustomThemeId(theme.id)
+  const blocked = isPreset && localPictureIds(draft).length > 0
 
   useEffect(() => {
     let alive = true
@@ -162,9 +165,14 @@ export function BackgroundStudio({ theme, overrides, language, onApply, onApplie
           <h1>{t('studio', language)}</h1>
           <p>{localized(theme.names, language)}</p>
         </div>
-        <button className="primary-button" type="button" disabled={!draft || saving || needsImage(draft)} onClick={apply}>
-          <Check size={17} aria-hidden="true" /> {t(saving ? 'working' : 'applyBackground', language)}
-        </button>
+        <div className="phase-actions">
+          {isPreset && <button className="secondary-button" type="button" disabled={saving} onClick={onCreatePhoto}>
+            <Image size={17} aria-hidden="true" /> {t('photoThemeNew', language)}
+          </button>}
+          <button className="primary-button" type="button" disabled={!draft || saving || blocked || needsImage(draft)} onClick={apply}>
+            <Check size={17} aria-hidden="true" /> {t(saving ? 'working' : 'applyBackground', language)}
+          </button>
+        </div>
         {draftStatus && <p className="studio-muted" role="status">{t(draftStatus, language)}</p>}
       </div>
       {failedToRead && <p className="error-message" role="alert">{t('libraryError', language)}</p>}
@@ -185,9 +193,61 @@ export function BackgroundStudio({ theme, overrides, language, onApply, onApplie
             ))}
           </div>
           <BackgroundControls background={draft} setBackground={setDraft} language={language} />
+          {blocked && <p className="studio-muted" role="status">{t('photoThemePreserve', language)}</p>}
+          {!syncableTheme({ id: theme.id, background: draft, canvas }) &&
+            <p className="studio-muted" role="status">{t('cloudUploadTheme', language)}</p>}
         </fieldset>
-        <AssetLibrary background={draft} onSelect={chooseImage} disabled={saving} language={language} />
+        <AssetLibrary background={draft} onSelect={chooseImage} disabled={saving} language={language}
+          source={isPreset ? 'bundled' : undefined} />
       </div>}
     </main>
   )
+}
+
+export function PhotoThemeStudio({ language, onCreated }) {
+  const [background, setBackground] = useState(() => readBackground({ type: 'image' }))
+  const [name, setName] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+
+  async function save(event) {
+    event.preventDefault()
+    if (busy || !name.trim() || needsImage(background)) return
+    setBusy(true)
+    setError(null)
+    try {
+      await createPhotoTheme(name, background)
+      onCreated()
+    } catch (problem) {
+      setError(problem instanceof StudioError ? problem.code : 'saveError')
+      setBusy(false)
+    }
+  }
+
+  return <main id="main" tabIndex={-1} className="background-studio content-width">
+    <div className="studio-heading">
+      <div><h1>{t('photoThemeNew', language)}</h1><p>{t('photoThemeHint', language)}</p></div>
+    </div>
+    <div className="studio-workspace">
+      <ThemeScene theme={themesById.get(defaultThemeId)} background={needsImage(background) ? { type: 'solid', color: '#172b28' } : background}
+        language={language} className="studio-scene">
+        <Clock language={language} />
+      </ThemeScene>
+      <form className="studio-panel studio-settings" onSubmit={save}>
+        <fieldset className="studio-controls" disabled={busy}>
+          <label className="text-field"><span>{t('phaseName', language)}</span>
+            <input value={name} maxLength={60} required onChange={(event) => setName(event.target.value)} />
+          </label>
+          <BackgroundControls background={background} setBackground={setBackground} language={language} />
+          <p className="studio-muted">{t('cloudUploadTheme', language)}</p>
+          {error && <p className="error-message" role="alert">{t(error, language)}</p>}
+          <button className="primary-button" type="submit" disabled={!name.trim() || needsImage(background)}>
+            <Check size={17} aria-hidden="true" /> {t(busy ? 'working' : 'photoThemeSave', language)}
+          </button>
+        </fieldset>
+      </form>
+      <AssetLibrary background={background} source="uploads" language={language} disabled={busy}
+        onSelect={(assetId) => setBackground(readBackground({ ...background, assetId, positionX: 50, positionY: 50, zoom: 100 }))} />
+    </div>
+  </main>
 }

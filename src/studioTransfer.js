@@ -4,9 +4,9 @@ import { canvasLimit } from './canvasModel.js'
 import { exportStudioSnapshot, portablePreferences, readActiveTheme } from './preferences.js'
 import { StudioError } from './studioRepository.js'
 import { assetReferences, cleanName, defaultWorkspaceId, designParts, isCustomThemeId, isThemeId, isWorkspaceId,
-  readDesignPart, themeRecord } from './studioData.js'
+  readDesignPart, readThemeCanvas, themeRecord } from './studioData.js'
 import { themesById } from './themeCatalog.js'
-import { personalTypes, readWidgetData } from './widgetModel.js'
+import { legacyTimerTypes, personalTypes, readWidgetData } from './widgetModel.js'
 
 const portableTheme = 'newtab-studio.theme'
 const backupFormat = 'newtab-studio.backup'
@@ -88,6 +88,7 @@ export async function createTransfer(themeId, name, overrides) {
     if (!original && !themesById.has(themeId)) fail('readError')
     const record = themeRecord({
       ...original, name, presetId: original?.presetId ?? themeId, workspaceId: defaultWorkspaceId,
+      canvas: readThemeCanvas(themeId, original?.canvas),
       overrides: overrides ?? (active?.themeId === themeId ? active.overrides : original?.overrides),
     }, 'theme:portable')
     if (!record) fail()
@@ -104,7 +105,8 @@ export async function createTransfer(themeId, name, overrides) {
     format: backup ? backupFormat : portableTheme, schemaVersion: 1, themes: records, assets,
     ...(backup && {
       active: active ?? null, preferences: snapshot.preferences,
-      drafts: snapshot.drafts, workspaces: snapshot.workspaces, widgets: snapshot.widgetData,
+      drafts: snapshot.drafts, workspaces: snapshot.workspaces,
+      widgets: snapshot.widgetData.filter(({ kind }) => personalTypes.has(kind)),
     }),
   }
   const blob = new Blob([JSON.stringify(document)], { type: 'application/json' })
@@ -165,14 +167,15 @@ export async function readTransfer(file, fallbackName) {
     }
   }
   const widgets = full ? input.widgets : []
-  uniqueRecords(widgets, 16384, ({ id, kind }) => layerId(id) && personalTypes.has(kind))
+  uniqueRecords(widgets, 16384, ({ id, kind }) => layerId(id) && (personalTypes.has(kind) || legacyTimerTypes.has(kind)))
   const active = full && input.active
   if (active && (active.version !== 1 || (!themes.has(active.themeId) && !themesById.has(active.themeId)))) fail()
   const assets = []
   for (const picture of input.assets) assets.push(await decodePicture(picture))
   return {
     full, assets, themes: documents, drafts,
-    widgets: widgets.map(({ id, kind, value }) => ({ id, kind, value: readWidgetData(kind, value) })),
+    widgets: widgets.filter(({ kind }) => personalTypes.has(kind))
+      .map(({ id, kind, value }) => ({ id, kind, value: readWidgetData(kind, value) })),
     workspaces: workspaces.map(({ id, name }) => ({ id, name: cleanName(name) })),
     active: active ? { ...readActiveTheme(active), useBackground: active.useBackground === true } : null,
     preferences: full ? portablePreferences(input.preferences) : null,

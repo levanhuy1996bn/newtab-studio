@@ -3,6 +3,7 @@ import { readTextLayers } from './typography.js'
 import { localCanvasPictures, readCanvas } from './canvasModel.js'
 import { personalTypes, readWidgetData } from './widgetModel.js'
 import { hasEffects, readEffects } from './effects.js'
+import { defaultThemeId } from './themeCatalog.js'
 import { assetReferences, catalogTheme, cleanName, defaultWorkspace, defaultWorkspaceId, designParts,
   isCustomThemeId, isThemeId, readDesign, readDesignPart, readThemeCanvas, remapDesign, themeRecord } from './studioData.js'
 
@@ -24,7 +25,7 @@ export class StudioError extends Error {
 function openDatabase() {
   if (!databasePromise) {
     databasePromise = new Promise((resolve, reject) => {
-      const request = indexedDB.open(databaseName, 3)
+    const request = indexedDB.open(databaseName, 4)
       request.onupgradeneeded = ({ oldVersion }) => {
         const database = request.result
         if (oldVersion === 0) {
@@ -37,6 +38,7 @@ function openDatabase() {
           database.createObjectStore('drafts', { keyPath: 'id' })
           database.createObjectStore('workspaces', { keyPath: 'id' })
         }
+        if (oldVersion < 4) database.createObjectStore('cloudSync', { keyPath: 'id' })
       }
       request.onerror = () => reject(request.error)
       let blocked = false
@@ -65,14 +67,14 @@ function openDatabase() {
   return databasePromise
 }
 
-function result(request) {
+export function result(request) {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)
   })
 }
 
-async function transaction(tables, mode, work) {
+export async function transaction(tables, mode, work) {
   const database = await openDatabase()
   const tx = database.transaction(tables, mode)
   const committed = new Promise((resolve, reject) => {
@@ -96,7 +98,7 @@ function notify(kind) {
   for (const callback of listeners) callback(kind)
 }
 
-function publish(kind) {
+export function publish(kind) {
   notify(kind)
   channel?.postMessage(kind)
 }
@@ -139,7 +141,7 @@ export function readThemeDesign(themeId, part) {
     const design = readDesign(theme)
     design.canvas = readThemeCanvas(themeId, theme?.canvas)
     const draft = part && await result(store('drafts').get(draftId(themeId, part)))
-    return draft ? { ...design, [part]: draft.value } : design
+    return draft ? { ...design, [part]: part === 'canvas' ? readThemeCanvas(themeId, draft.value) : draft.value } : design
   })
 }
 
@@ -153,6 +155,9 @@ export async function saveActiveSelection(selection, {
   const editingDesign = editingText || editingCanvas || editingEffects
   const editedBackground = editingBackground ? readBackground(background) : null
   if (editedBackground && needsImage(editedBackground)) throw new StudioError('selectImage')
+  if (!isCustomThemeId(selection.themeId) && localPictureIds(editedBackground).length) {
+    throw new StudioError('photoThemePreserve')
+  }
 
   const applied = await transaction(['studioSettings', 'themes', 'assets', 'drafts'], 'readwrite', async (store) => {
     const settings = store('studioSettings')
@@ -346,6 +351,25 @@ export async function saveCustomTheme({ id, sourceId, workspaceId, name, overrid
   })
   publish('library')
   return record
+}
+
+export async function createPhotoTheme(name, value) {
+  const background = readBackground(value)
+  const ids = localPictureIds(background)
+  if (ids.length === 0) throw new StudioError('selectImage')
+  const id = newThemeId()
+  const design = readThemeCanvas(defaultThemeId)
+  const layers = new Map(design.layers.map((layer) => [layer.id, crypto.randomUUID()]))
+  const theme = themeRecord({
+    ...remapDesign({ canvas: design }, new Map(), layers), background, name, presetId: defaultThemeId,
+  }, id)
+  if (!theme?.name) throw new StudioError('phaseNameRequired')
+  await transaction(['assets', 'themes'], 'readwrite', async (store) => {
+    const keys = await Promise.all(ids.map((key) => result(store('assets').getKey(key))))
+    if (keys.some((key) => key === undefined)) throw new StudioError('selectImage')
+    await result(store('themes').add(theme))
+  })
+  publish('library')
 }
 
 export async function removeCustomTheme(id) {

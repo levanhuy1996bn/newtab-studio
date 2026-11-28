@@ -1,5 +1,77 @@
 # Tiến độ
 
+## 2026-11-28 · Kiểm tra tìm kiếm Chrome Web Store
+
+- Kiểm tra khi chưa đăng nhập. Cửa hàng trả đúng listing Mango New Tab Studio Wallpapers & Widgets khi tìm theo ID, trang chi tiết có nút Add to Chrome và hiển thị bản 1.1.0 cập nhật ngày 28/11/2026. Tìm theo tên đầy đủ và tên ngắn Mango New Tab Studio đều trả về thông báo không có kết quả.
+- Ảnh Developer Dashboard do chủ dự án cung cấp xác nhận **Công khai**, chọn tất cả khu vực và có Việt Nam. Kiểm tra lại sau đó vẫn thấy tìm theo tên ngắn trả về không có kết quả. Độ trễ lập chỉ mục là một khả năng, chưa xác nhận được nguyên nhân từ phía Chrome Web Store.
+- Chủ dự án cho biết bản 1.0.0 xuất hiện sau vài lần tải thêm dưới tên cũ ngày 27/11. Tên đổi cùng bản 1.1.0 sáng 28/11. Kiểm tra lại tên cũ thấy 13 kết quả sau khi tải thêm, không có ID của Mango. Tên mới vẫn chưa có kết quả. Khi cần hỏi bộ phận hỗ trợ, nêu cả hai tên và thời điểm đổi.
+
+## 2026-11-28 · Ẩn ngày giờ đích trên Countdown dạng vòng
+
+- Kiểu Vòng tròn bỏ nhãn ngày giờ đích. Chrome xác nhận Thẻ tím và Tờ lịch vẫn hiển thị ngày đã chọn. `npm run check` đạt 46 bài.
+
+## 2026-11-28 · Countdown gọn hơn khi xem và đổi kiểu trực tiếp
+
+- Chuyển thao tác sửa Countdown đã lưu vào Chỉnh tiện ích. Canvas xem trước ngay kiểu đang chọn, kể cả khi chưa chọn ngày. Tăng nhẹ đường kính vòng tròn và giữ tiêu đề dài trong mặt vòng.
+- `npm run check` đạt 46 bài. Chrome qua New Tab kiểm tra xem trước trước khi bấm Lưu, trạng thái đang chạy và đã đến hạn, vòng tròn và hiển thị ở 390 px.
+
+## 2026-11-28 · Thẻ tím, vòng tròn và tờ lịch cho Countdown
+
+- Thêm bộ chọn một trong ba kiểu cho từng Countdown. New Tab và Visual Editor hỗ trợ tối đa ba bộ trên mỗi theme. Nhãn **Sắp đến** đổi màu nhẹ trong 72 giờ cuối và vẫn hiển thị khi bật giảm chuyển động.
+- `npm run check` đạt 46 bài. Chrome thử xác nhận kiểu, giới hạn, ngày và tên riêng, cảnh báo, lưu qua tab mới và phân trang ở 390 px. Bản kiểm tra nằm trong `dist/`.
+
+## 2026-11-28 · Chọn ngày trên Countdown
+
+- Countdown có biểu mẫu chọn ngày, giờ và tên sự kiện ngay trên thẻ. Nền và thanh chỉnh độ đục được bỏ khỏi Ngày và lời chào, Đồng hồ kim, Tìm kiếm và Liên kết nhanh. Timer và Pomodoro được bỏ khỏi bộ chọn và bố cục cũ tiếp tục mở.
+- `npm run check` đạt 44 bài và kiểm tra gói `dist/`. Chrome qua `chrome://newtab/` xác minh biểu mẫu mới, ngày lưu, nút Đổi ngày, nền trong suốt và bộ chọn widget. Thử lại đồng bộ trên hai hồ sơ Chrome với dịch vụ mô phỏng.
+
+## 2026-11-28 · Danh sách theme đã đồng bộ
+
+- Cài đặt Đồng bộ đám mây hiển thị thiết kế đã khớp bản cloud và thiết kế có thay đổi đang chờ đồng bộ, kể cả với theme đang không dùng. Thêm mục **Đồng bộ những gì?** bằng tiếng Anh và tiếng Việt.
+- `npm run check` đạt 43 bài và tạo `dist/`. Qua New Tab trên hai hồ sơ Chrome thử và API mô phỏng, di chuyển widget Ghi chú trong Dune Walk, chuyển sang Alpine Air, xác minh Dune Walk từ chờ đồng bộ sang đã đồng bộ và kiểm tra thiết bị thứ hai nhận đúng tọa độ.
+
+## 2026-11-28 · Theme từ ảnh riêng, Thời tiết, Đếm ngược và trạng thái đồng bộ
+
+- Thêm luồng **Tạo theme từ ảnh** trong thư viện, Theme của tôi và menu tùy chỉnh. Ảnh tải lên được lưu với ID theme riêng, giữ nguyên theme đang dùng. Nền gốc vẫn có thể được áp dụng cho preset từng có ảnh tải lên.
+- Thời tiết hiển thị nhiệt độ, tình trạng và bốn mốc dự báo sau mốc hiện tại. Widget chỉ lấy vị trí sau khi người dùng bật, dùng tọa độ đã làm tròn và lưu dự báo gần nhất trên thiết bị. Đếm ngược nhận ngày, giờ và tên sự kiện, giữ mốc qua các tab. Hẹn giờ theo phút tiếp tục dùng dữ liệu đã lưu.
+- Đồng bộ đám mây hiển thị tên theme hiện tại và chỉ xác nhận lựa chọn đã đồng bộ khi máy chủ đã ghi nhận. Danh sách theme có ảnh riêng vẫn được hiển thị riêng theo hồ sơ.
+- `npm run check` đạt 42 bài và build `dist/`. Chrome thử qua `chrome://newtab/` xác nhận tải ảnh thật vào theme riêng, giữ nguyên Forest Hour, lưu ngày đếm ngược, định vị thử trong Chrome, dự báo mô phỏng và cache. Hai hồ sơ Chrome với API mô phỏng nhận cùng lựa chọn theme đủ điều kiện trong khi Forest Hour vẫn nằm trong danh sách lưu trên máy. Open-Meteo trả HTTP 200 và cho phép CORS với yêu cầu tọa độ mẫu. Google OAuth thật còn cần xác minh trên tài khoản người dùng.
+
+## 2026-11-28 · Đăng nhập Google và đồng bộ dữ liệu cá nhân
+
+- Thêm mục Đồng bộ đám mây song ngữ trong Cài đặt New Tab. Tài khoản Google đồng bộ theme đủ điều kiện, ghi chú và Quick Links đã lưu. Khi có xung đột, giao diện cho chọn bản trên thiết bị hoặc bản đám mây.
+- Theme dùng ảnh tự tải lên chỉ lưu trên máy. Hiển thị thông báo trong luồng tạo và chỉnh sửa theme, trên thẻ theme và trong mục Đồng bộ đám mây.
+- Chủ dự án đã chạy SQL trên Supabase. API thật xác nhận Google đã bật và chặn yêu cầu đồng bộ chưa đăng nhập. PostgreSQL cục bộ xác minh phân tách dữ liệu hai tài khoản và chặn ba trường hợp ảnh tự tải lên.
+- `npm run check` đạt 39 bài và tạo `dist/`. Chrome kiểm tra luồng New Tab với hai hồ sơ độc lập và đăng nhập mô phỏng. Còn lượt xác minh OAuth đầu cuối bằng tài khoản Google thật.
+
+## 2026-11-28 · Đồng bộ Daily Quote qua Supabase
+
+- Daily Quote tải danh sách đã xuất bản qua Supabase tối đa một lần mỗi 24 giờ cho cả hồ sơ Chrome. Danh sách lưu trong `chrome.storage.local` và các câu seed dùng UUID ổn định để khớp với bản đóng gói.
+- `npm run check` đạt 36 bài và dựng `dist/`. Chrome headless nhận 36 dòng từ API thật, thấy câu thơ mới trong widget, và xác minh tab tiếp theo dùng cache mà không tải lại. ZIP chờ chủ dự án đóng từ bản hiện tại.
+
+## 2026-11-28 · Tệp SQL nhập 34 châm ngôn
+
+- Chuẩn bị `docs/supabase/import-quotes.sql` từ bộ châm ngôn song ngữ hiện tại. Ánh xạ mã nguồn sang UUID ổn định và giữ nguyên nguồn trích dẫn.
+- Xác minh nội dung và thao tác nhập lại trong cơ sở dữ liệu thử cục bộ. `npm run check` đạt 33 bài. Việc tiếp theo là chạy file trên bảng `public.quotes` của chủ dự án.
+
+## 2026-11-28 · Logo Quick links
+
+- Đóng gói chín logo cho danh sách mẫu, thêm Facebook, ChatGPT, Instagram, LinkedIn và Steam. Tiện ích hiển thị nhãn đầy đủ hoặc xuống dòng khi cần.
+- Lối tắt tự thêm có thể hiển thị favicon từ hồ sơ Chrome sau khi người dùng bật tùy chọn. Đã cập nhật tài liệu quyền riêng tư cho bản gửi Store.
+- `npm run check` đạt 33 bài. Chrome headless xác minh ở 1280 × 800 và 390 × 844, gồm đọc favicon có thật từ hồ sơ thử đã cấp quyền và hiển thị dự phòng khi chưa cấp quyền.
+
+## 2026-11-28 · Tinh chỉnh giao diện và Daily Quote tự chuyển
+
+- New Tab dùng thẻ kính có chiều sâu, nút và ô nhập bo góc rõ hơn, điểm nhấn vàng ấm và chữ widget dễ đọc hơn.
+- Daily Quote tự chuyển sau 12 giây, đoạn dài sau 20 giây. Thanh thời gian và nút tạm dừng nằm cùng hàng với hai nút chuyển câu. Đoạn dài vẫn cuộn trong thẻ.
+- `npm run check` đạt 32 bài. Chrome headless xác minh thời gian tự chuyển thực, tạm dừng và tiếp tục, rê chuột, giảm chuyển động, chuyển thủ công EN/VI và bố cục hẹp qua `chrome://newtab/`. Ảnh xem thử chụp từ `dist/`.
+
+## 2026-11-28 · Đồng hồ, Search và Quick links trên New Tab
+
+- Widget Clock thay kiểu hiển thị Digital clock bằng giờ chữ lớn và ngày, mặc định ở bên trái New Tab. Bật, ẩn, di chuyển và lưu qua Chỉnh tiện ích. Bỏ điều khiển kiểu nền và độ đục cho riêng Đồng hồ.
+- Preset chưa chỉnh canvas có Search phía trên Quick links ở bên phải, bốn lối tắt mẫu và Daily quote ở góc dưới phải. Viewport hẹp gom các widget thành thẻ xếp dọc. Canvas đã lưu giữ vị trí, dữ liệu và trạng thái ẩn.
+- `npm run check` đạt 32 bài. Chrome headless xác minh hiển thị và trạng thái qua `chrome://newtab/` ở kích thước 1280 × 800 và 390 × 844, gồm đổi EN/VI, giữ Clock ẩn qua tab mới và bật lại. Bản build đã có trong `dist/`.
+
 ## 2026-11-27 · Mô tả cửa hàng cho 1.1.0
 
 - Cập nhật mô tả dài EN/VI trong `docs/chrome-web-store/LISTING.md` để nêu Châm ngôn mỗi ngày. Tóm tắt trong gói đã ghi đúng 51 hình nền. Đối chiếu nội dung với mã và kiểm tra `git diff --check`. Thay đổi nằm trong tài liệu cửa hàng.

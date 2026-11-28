@@ -12,11 +12,14 @@ export const widgetRegistry = {
   todo: { size: [340, 250], defaults: heading },
   notes: { size: [340, 228], defaults: heading },
   quote: { size: [350, 144], defaults: heading },
-  pomodoro: { size: [302, 192], defaults: { ...heading, minutes: 25, breakMinutes: 5 } },
-  countdown: { size: [285, 174], defaults: { ...heading, minutes: 10 } },
+  eventCountdown: { size: [358, 238], defaults: { ...heading, date: '', time: '', appearance: 'gradient' } },
+  weather: { size: [374, 218], defaults: heading },
 }
 
 export const widgetKinds = Object.keys(widgetRegistry)
+export const transparentWidgets = new Set(['digital', 'greeting', 'analog', 'search', 'links'])
+export const countdownAppearances = ['gradient', 'ring', 'calendar']
+export const countdownLimit = 3
 export const searchEngines = {
   google: ['Google', 'https://www.google.com/search', 'q'],
   duckduckgo: ['DuckDuckGo', 'https://duckduckgo.com/', 'q'],
@@ -24,7 +27,6 @@ export const searchEngines = {
 }
 
 const trim = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : ''
-const integer = (value, max, fallback) => Number.isFinite(value) ? Math.max(1, Math.min(max, Math.round(value))) : fallback
 export const shortcutLimit = 12
 export const shortcutSources = ['manual', 'frequent', 'recent']
 
@@ -85,14 +87,34 @@ export function readWidget(kind, input) {
   if (kind === 'greeting') config.name = trim(value.name, 36)
   if (kind === 'search' && Object.hasOwn(searchEngines, value.engine)) config.engine = value.engine
   if (kind === 'links' && Array.isArray(value.links)) {
-    config.links = value.links.slice(0, 8).flatMap((link) => {
+    config.links = value.links.slice(0, shortcutLimit).flatMap((link) => {
       const url = httpUrl(link?.url)
       return url ? [{ url, label: trim(link.label, 40) || new URL(url).hostname }] : []
     })
   }
-  if (kind === 'pomodoro' || kind === 'countdown') config.minutes = integer(value.minutes, 720, defaults.minutes)
-  if (kind === 'pomodoro') config.breakMinutes = integer(value.breakMinutes, 120, defaults.breakMinutes)
+  if (kind === 'eventCountdown') {
+    if (countdownAppearances.includes(value.appearance)) config.appearance = value.appearance
+    if (typeof value.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.date)) {
+      const date = new Date(value.date)
+      if (Number.isFinite(+date) && date.toISOString().slice(0, 10) === value.date) config.date = value.date
+    }
+    if (typeof value.time === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value.time)) config.time = value.time
+  }
   return config
+}
+
+export function eventTime(config) {
+  return config.date ? new Date(config.date + 'T' + (config.time || '00:00')) : null
+}
+
+export function countdownIsSoon(target, now) {
+  const remaining = target - now
+  return remaining > 0 && remaining <= 3 * 86400_000
+}
+
+export function eventTimeLeft(target, now) {
+  const seconds = Math.max(0, Math.ceil((target - now) / 1000))
+  return [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60]
 }
 
 export function hasClockWidget(canvas) {
@@ -109,7 +131,8 @@ export function calendarModel(date, mondayFirst) {
   return { year, month, offset, days }
 }
 
-export const personalTypes = new Set(['links', 'todo', 'notes', 'pomodoro', 'countdown'])
+export const personalTypes = new Set(['links', 'todo', 'notes'])
+export const legacyTimerTypes = new Set(['pomodoro', 'countdown'])
 
 export function readWidgetData(kind, data) {
   if (kind === 'links') return {
@@ -126,25 +149,5 @@ export function readWidgetData(kind, data) {
       return [{ id: task.id, text, done: task.done === true }]
     }) }
   }
-  return {
-    deadline: Number.isSafeInteger(data?.deadline) && data.deadline > 0 ? data.deadline : null,
-    remaining: Number.isSafeInteger(data?.remaining) && data.remaining >= 0 ? data.remaining : null,
-    phase: kind === 'pomodoro' && data?.phase === 'break' ? 'break' : 'focus',
-  }
-}
-
-export function timerRemaining(config, state, now) {
-  if (state.deadline !== null) return Math.max(0, state.deadline - now)
-  if (state.remaining !== null) return state.remaining
-  return (state.phase === 'break' ? config.breakMinutes : config.minutes) * 60_000
-}
-
-export function timerAction(state, config, action, now) {
-  const remaining = timerRemaining(config, state, now)
-  if (action === 'pause') return state.deadline === null ? state : { ...state, deadline: null, remaining }
-  if (action === 'reset') return { ...state, deadline: null, remaining: null }
-  if (action === 'switch') return { phase: state.phase === 'focus' ? 'break' : 'focus', deadline: null, remaining: null }
-  if (state.deadline !== null && remaining > 0) return state
-  const duration = remaining || timerRemaining(config, { ...state, remaining: null, deadline: null }, now)
-  return { ...state, deadline: now + duration, remaining: null }
+  return null
 }

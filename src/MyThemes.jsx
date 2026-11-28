@@ -7,6 +7,8 @@ import { createTransfer, readTransfer } from './studioTransfer.js'
 import { discardThemeDrafts, removeCustomTheme, removeWorkspace, saveCustomTheme, saveWorkspace, StudioError } from './studioRepository.js'
 import { localized, themesById } from './themeCatalog.js'
 import { ThemeScene } from './ThemeScene.jsx'
+import { CloudSyncPanel } from './CloudSyncPanel.jsx'
+import { syncableTheme } from './cloudModel.js'
 
 function download(blob, name) {
   const browserUrl = URL.createObjectURL(blob)
@@ -179,8 +181,13 @@ export function MyThemes({ activeTheme, active, library, language, onPreview, on
   return <main id="main" tabIndex={-1} className="content-width background-studio phase-studio">
     <header className="studio-heading">
       <div><h1>{t('phaseThemes', language)}</h1><p>{t('phaseThemesHint', language)}</p></div>
-      <button type="button" className="primary-button" disabled={busy}
-        onClick={() => chooseForm('copy', activeTheme)}><Plus size={17} aria-hidden="true" /> {t('phaseCopyCurrent', language)}</button>
+      <div className="phase-actions">
+        <button type="button" className="primary-button" disabled={busy} onClick={() => navigate('photo')}>
+          <Plus size={17} aria-hidden="true" /> {t('photoThemeNew', language)}
+        </button>
+        <button type="button" className="secondary-button" disabled={busy}
+          onClick={() => chooseForm('copy', activeTheme)}>{t('phaseCopyCurrent', language)}</button>
+      </div>
     </header>
 
     <section className="studio-panel phase-panel">
@@ -213,6 +220,8 @@ export function MyThemes({ activeTheme, active, library, language, onPreview, on
             {library.workspaces.map((item) => <option key={item.id} value={item.id}>{workspaceName(item)}</option>)}
           </select>
         </label>}
+        {form.theme && !syncableTheme(designs.get(form.theme.id) ?? form.theme) &&
+          <p className="studio-muted" role="status">{t('cloudUploadTheme', language)}</p>}
         <div className="phase-actions">
           <button className="primary-button" disabled={busy}>{t('widgetSaveTab', language)}</button>
           <button type="button" className="secondary-button" disabled={busy} onClick={() => setForm(null)}>{t('cancel', language)}</button>
@@ -229,6 +238,7 @@ export function MyThemes({ activeTheme, active, library, language, onPreview, on
         </div>
         <h2>{localized(theme.names, language)}</h2>
         {active.themeId === theme.id && <p className="studio-muted">{t('active', language)}</p>}
+        {!syncableTheme(designs.get(theme.id) ?? theme) && <p className="studio-muted">{t('cloudUploadTheme', language)}</p>}
         {library.drafts.has(theme.id) && <p className="studio-muted">{t('phaseDraftSaved', language)}</p>}
         <div className="phase-actions">
           <button type="button" className="secondary-button" onClick={() => onPreview(theme)}>{t('preview', language)}</button>
@@ -269,9 +279,13 @@ export function MyThemes({ activeTheme, active, library, language, onPreview, on
   </main>
 }
 
-export function StudioSettings({ preferences }) {
+export function StudioSettings({ preferences, library, activeTheme }) {
   const { language, introSeen, dismissIntro, setLanguage, focusMode, setFocusMode, performanceMode, setPerformanceMode } = preferences
   const [showGuide, setShowGuide] = useState(!introSeen)
+  const localThemes = [
+    ...library.custom,
+    ...library.saved.map((theme) => ({ ...theme, names: themesById.get(theme.id)?.names })),
+  ].filter((theme) => !syncableTheme(theme))
   return <main id="main" tabIndex={-1} className="content-width background-studio phase-studio">
     <header className="studio-heading"><h1>{t('phaseSettings', language)}</h1></header>
     <section className="studio-panel phase-panel">
@@ -296,6 +310,8 @@ export function StudioSettings({ preferences }) {
       <label className="text-checkbox"><input type="checkbox" checked={performanceMode}
         onChange={(event) => setPerformanceMode(event.target.checked)} />{t('performanceMode', language)}</label>
     </section>
+    <CloudSyncPanel language={language} localThemes={localThemes} activeTheme={activeTheme}
+      temporary={preferences.schedule.mode !== 'off'} />
     <TransferPanel language={language} />
   </main>
 }

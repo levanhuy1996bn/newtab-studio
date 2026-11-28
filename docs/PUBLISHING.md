@@ -19,6 +19,10 @@ Phase 7 tạo bản phát hành. Kiểm tra chính sách và yêu cầu dashboar
 
 ## Đóng gói và gửi
 
+Để build có cập nhật Daily Quote từ Supabase, đặt `VITE_SUPABASE_URL` và `VITE_SUPABASE_PUBLISHABLE_KEY` trong `.env.local`. Lấy ở Connect trong Dashboard và dùng khóa bắt đầu bằng `sb_publishable_`. Bảng `public.quotes` cấp quyền đọc với RLS giới hạn các dòng đã xuất bản. Vite thêm đúng nguồn Supabase vào CSP khi dựng bản cài. [Khóa API Supabase](https://supabase.com/docs/guides/getting-started/api-keys#find-your-keys)
+
+Đồng bộ cá nhân dùng cùng cấu hình trên. Chạy [cloud-sync.sql](supabase/cloud-sync.sql) trong Supabase, bật nhà cung cấp Google và thêm URL chuyển hướng `https://EXTENSION_ID.chromiumapp.org/auth/callback` cho từng ID cài đặt. Trước khi gửi lên Chrome Web Store, cập nhật phần khai báo `identity` và chính sách quyền riêng tư theo [Store Listing](chrome-web-store/LISTING.md).
+
 ```bash
 npm run package
 ```

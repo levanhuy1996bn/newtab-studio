@@ -1,20 +1,34 @@
-# New Tab with Wallpapers & Widgets Privacy Policy
+# Mango New Tab Studio Wallpapers & Widgets Privacy Policy
 
-Last updated: November 26, 2026
+Last updated: November 28, 2026
 
-New Tab with Wallpapers & Widgets replaces Chrome’s New Tab page with a customizable page. This policy applies to the New Tab with Wallpapers & Widgets Chrome extension.
+Mango New Tab Studio Wallpapers & Widgets replaces Chrome’s New Tab page with a customizable page. This policy applies to the Mango New Tab Studio Wallpapers & Widgets Chrome extension.
 
 ## Data stored on your device
 
-New Tab with Wallpapers & Widgets stores your language, favorite themes, theme schedule, and display preferences in Chrome’s extension storage. It stores your theme designs, uploaded images and thumbnails, quick links, to-do items, notes, and timer state in the extension’s local database. A temporary theme override is stored for the current tab session.
+Mango New Tab Studio Wallpapers & Widgets stores your language, favorite themes, theme schedule, and display preferences in Chrome’s extension storage. It stores your theme designs, uploaded images and thumbnails, quick links, to-do items, notes, and timer state in the extension’s local database. A temporary theme override is stored for the current tab session.
 
-The extension uses this information to display your New Tab page and keep your changes across sessions. It does not require an account, sync your data through a New Tab with Wallpapers & Widgets service, or send your designs, photos, notes, or tasks to the developer. The extension does not include advertising or analytics and does not sell your data.
+The extension uses this information to display your New Tab page and keep your changes across sessions. An account is optional. The extension does not include advertising or analytics and does not sell your data.
+
+## Optional Cloud Sync
+
+If you turn on Cloud Sync, you sign in through Google and Supabase Auth. Mango stores your account ID, email and Supabase session on the device. Supabase stores your eligible themes, active theme, notes and manually saved Quick Links so the same account can access them on another device. Themes that reference an uploaded image are kept on the device, including their notes and shortcuts. Uploaded files, browsing history, to-do items, and timer state are kept on the device.
+
+Signing out stops Cloud Sync in that Chrome profile. Local and cloud copies remain available. Contact support if you want your cloud account and data removed.
 
 ## Optional Chrome history access
 
-If you choose Frequently visited or Recently visited in the Quick links widget, Chrome asks whether to allow access to your browsing history. New Tab with Wallpapers & Widgets reads page URLs, titles, visit counts, and last visit times from the current Chrome profile to show and order shortcuts. The extension processes these results on your device and does not save them in its database, include them in exported layouts, or send them to the developer. You can switch back to Saved to stop using history in that widget.
+If you choose Frequently visited or Recently visited in the Quick links widget, Chrome asks whether to allow access to your browsing history. Mango New Tab Studio Wallpapers & Widgets reads page URLs, titles, visit counts, and last visit times from the current Chrome profile to show and order shortcuts. The extension processes these results on your device and does not save them in its database, include them in exported layouts, or send them to the developer. You can switch back to Saved to stop using history in that widget.
+
+## Weather and location
+
+When you select Use my location in Weather, Mango uses Chrome’s geolocation permission and sends coordinates rounded to two decimal places directly to Open-Meteo to get a forecast. Mango keeps the last forecast and your choice to enable Weather in the current Chrome profile. Coordinates are used for the forecast request and are excluded from stored preferences, exported files and Cloud Sync. Select Turn off location to stop future requests and clear the cached forecast.
 
 ## Searches, links, and exported layouts
+
+Daily Quote may connect to Supabase once per 24 hours from each active Chrome profile to read published quote text. The extension sends a public app key and the quote query. Personal preferences, browsing history, and saved designs are kept out of that request. The last retrieved quotes are cached locally and can be displayed offline.
+
+If you enable Use Chrome site icons in Shortcut settings, the extension asks for optional favicon access. It uses the current Chrome profile’s favicon cache to display icons for shortcuts. The extension reads these icons locally and does not send shortcut addresses to an icon service.
 
 When you submit a search, Chrome navigates to the selected search provider and the query is sent to that provider. When you open a shortcut or a link, Chrome navigates to the chosen site. Those services handle the visit under their own privacy policies.
 
@@ -24,27 +38,41 @@ A theme export can include design text, links configured in the design, and imag
 
 You can edit or remove your notes and tasks in their widgets and remove unused uploads in Background Studio. Removing the extension from a Chrome profile clears its local extension data from that profile. Files you exported remain where you saved them.
 
-For privacy questions, contact the developer through the support section of the New Tab with Wallpapers & Widgets Chrome Web Store listing.
+For privacy questions, contact the developer through the support section of the Mango New Tab Studio Wallpapers & Widgets Chrome Web Store listing.
 
 ---
 
-# Chính sách quyền riêng tư của New Tab with Wallpapers & Widgets
+# Chính sách quyền riêng tư của Mango New Tab Studio Wallpapers & Widgets
 
-Cập nhật ngày 26 tháng 11 năm 2026
+Cập nhật ngày 28 tháng 11 năm 2026
 
-New Tab with Wallpapers & Widgets thay thế trang tab mới của Chrome bằng một trang có thể tùy chỉnh. Chính sách này áp dụng cho tiện ích New Tab with Wallpapers & Widgets trên Chrome.
+Mango New Tab Studio Wallpapers & Widgets thay thế trang tab mới của Chrome bằng một trang có thể tùy chỉnh. Chính sách này áp dụng cho tiện ích Mango New Tab Studio Wallpapers & Widgets trên Chrome.
 
 ## Dữ liệu lưu trên thiết bị
 
-New Tab with Wallpapers & Widgets lưu ngôn ngữ, theme yêu thích, lịch đổi theme và tùy chọn hiển thị trong bộ nhớ tiện ích của Chrome. Thiết kế theme, ảnh tải lên và ảnh thu nhỏ, liên kết nhanh, việc cần làm, ghi chú và trạng thái bộ đếm được lưu trong cơ sở dữ liệu cục bộ của tiện ích. Khi chọn theme tạm thời, lựa chọn được lưu trong phiên của tab hiện tại.
+Mango New Tab Studio Wallpapers & Widgets lưu ngôn ngữ, theme yêu thích, lịch đổi theme và tùy chọn hiển thị trong bộ nhớ tiện ích của Chrome. Thiết kế theme, ảnh tải lên và ảnh thu nhỏ, liên kết nhanh, việc cần làm, ghi chú và trạng thái bộ đếm được lưu trong cơ sở dữ liệu cục bộ của tiện ích. Khi chọn theme tạm thời, lựa chọn được lưu trong phiên của tab hiện tại.
 
-Tiện ích sử dụng dữ liệu này để hiển thị trang tab mới và lưu thay đổi qua các phiên. Tiện ích hoạt động không cần tài khoản. New Tab with Wallpapers & Widgets không đồng bộ dữ liệu qua máy chủ của mình hoặc gửi thiết kế, ảnh, ghi chú hay công việc đến nhà phát triển. Tiện ích không có quảng cáo hay công cụ phân tích và không bán dữ liệu của bạn.
+Tiện ích sử dụng dữ liệu này để hiển thị trang tab mới và lưu thay đổi qua các phiên. Tài khoản là tùy chọn. Tiện ích không có quảng cáo hay công cụ phân tích và không bán dữ liệu của bạn.
+
+## Đồng bộ đám mây tùy chọn
+
+Khi bật Đồng bộ đám mây, bạn đăng nhập qua Google và Supabase Auth. Mango lưu ID tài khoản, email và phiên Supabase trên thiết bị. Supabase lưu các theme đủ điều kiện, theme đang dùng, ghi chú và Liên kết nhanh do bạn lưu để cùng tài khoản có thể mở chúng trên thiết bị khác. Theme dùng ảnh tự tải lên được giữ trên thiết bị, cùng ghi chú và lối tắt thuộc theme đó. Ảnh tải lên, lịch sử duyệt web, công việc và trạng thái bộ đếm được giữ trên thiết bị.
+
+Đăng xuất sẽ dừng đồng bộ trong hồ sơ Chrome đó. Các bản trên máy và trên đám mây vẫn được lưu. Bạn có thể liên hệ hỗ trợ để yêu cầu xóa tài khoản và dữ liệu trên đám mây.
 
 ## Quyền truy cập lịch sử Chrome tùy chọn
 
-Khi bạn chọn Hay truy cập hoặc Mới truy cập trong widget Liên kết nhanh, Chrome hỏi quyền truy cập lịch sử duyệt web. New Tab with Wallpapers & Widgets đọc URL, tiêu đề, số lượt và thời điểm truy cập gần nhất trong hồ sơ Chrome hiện tại để sắp xếp và hiển thị lối tắt. Kết quả được xử lý trên thiết bị. Tiện ích không lưu kết quả này vào cơ sở dữ liệu, đưa vào bố cục xuất hoặc gửi cho nhà phát triển. Bạn có thể chuyển về mục Đã lưu để widget ngừng đọc lịch sử.
+Khi bạn chọn Hay truy cập hoặc Mới truy cập trong widget Liên kết nhanh, Chrome hỏi quyền truy cập lịch sử duyệt web. Mango New Tab Studio Wallpapers & Widgets đọc URL, tiêu đề, số lượt và thời điểm truy cập gần nhất trong hồ sơ Chrome hiện tại để sắp xếp và hiển thị lối tắt. Kết quả được xử lý trên thiết bị. Tiện ích không lưu kết quả này vào cơ sở dữ liệu, đưa vào bố cục xuất hoặc gửi cho nhà phát triển. Bạn có thể chuyển về mục Đã lưu để widget ngừng đọc lịch sử.
+
+## Thời tiết và vị trí
+
+Khi bạn chọn Dùng vị trí của tôi trong Thời tiết, Mango dùng quyền vị trí của Chrome và gửi tọa độ làm tròn đến hai chữ số thập phân trực tiếp đến Open-Meteo để lấy dự báo. Mango lưu dự báo gần nhất và lựa chọn bật Thời tiết trong hồ sơ Chrome hiện tại. Tọa độ chỉ phục vụ yêu cầu dự báo và không được đưa vào tùy chọn đã lưu, tệp xuất hay Đồng bộ đám mây. Chọn Tắt vị trí để dừng yêu cầu tiếp theo và xóa dự báo đã lưu.
 
 ## Tìm kiếm, liên kết và xuất bố cục
+
+Daily Quote có thể kết nối Supabase tối đa một lần mỗi 24 giờ từ mỗi hồ sơ Chrome đang dùng để đọc châm ngôn đã xuất bản. Yêu cầu gồm khóa công khai của ứng dụng và truy vấn câu. Tùy chọn cá nhân, lịch sử duyệt web và thiết kế đã lưu không nằm trong yêu cầu. Các câu đọc được lưu trên thiết bị để hiển thị khi mất mạng.
+
+Khi bạn bật Dùng biểu tượng trang web của Chrome trong Cài đặt lối tắt, tiện ích yêu cầu quyền favicon tùy chọn. Tiện ích đọc biểu tượng đã lưu trong hồ sơ Chrome hiện tại để hiển thị trên lối tắt. Việc đọc thực hiện trên thiết bị và địa chỉ lối tắt không được gửi đến dịch vụ biểu tượng.
 
 Khi bạn gửi tìm kiếm, Chrome mở công cụ tìm kiếm đã chọn và gửi truy vấn đến dịch vụ đó. Khi bạn mở lối tắt hoặc liên kết, Chrome điều hướng đến trang tương ứng. Các dịch vụ này xử lý lượt truy cập theo chính sách quyền riêng tư của họ.
 
@@ -54,4 +82,4 @@ Tệp xuất theme có thể chứa văn bản thiết kế, liên kết trong t
 
 Bạn có thể sửa hoặc xóa ghi chú và công việc trong widget tương ứng và xóa ảnh chưa dùng trong Chỉnh nền. Khi gỡ tiện ích khỏi một hồ sơ Chrome, Chrome xóa dữ liệu cục bộ của tiện ích trong hồ sơ đó. Các tệp đã xuất vẫn nằm ở nơi bạn lưu.
 
-Nếu có câu hỏi về quyền riêng tư, hãy liên hệ qua mục hỗ trợ trên trang New Tab with Wallpapers & Widgets ở Chrome Web Store.
+Nếu có câu hỏi về quyền riêng tư, hãy liên hệ qua mục hỗ trợ trên trang Mango New Tab Studio Wallpapers & Widgets ở Chrome Web Store.

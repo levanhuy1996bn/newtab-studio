@@ -1,9 +1,10 @@
+import { CountdownFields } from './Countdown.jsx'
 import { useEffect, useState } from 'react'
 import { canvasSize, clamp, minLayerSize, stickers } from './canvasModel.js'
 import { t } from './i18n.js'
 import { StudioColor, StudioRange } from './StudioFields.jsx'
 import { textFonts } from './typography.js'
-import { httpUrl, searchEngines } from './widgetModel.js'
+import { httpUrl, searchEngines, shortcutLimit, transparentWidgets } from './widgetModel.js'
 import { AnalogOptions } from './AnalogClock.jsx'
 
 export function canvasLayerName(layer, language) {
@@ -37,7 +38,7 @@ function LinkFields({ links, update, language }) {
         {t('widgetRemoveLink', language)}
       </button>
     </li>)}</ul>
-    {links.length < 8 && <form className="widget-config" onSubmit={add} noValidate>
+    {links.length < shortcutLimit && <form className="widget-config" onSubmit={add} noValidate>
       <label className="text-field">{t('widgetLinkLabel', language)}
         <input type="text" value={label} maxLength={40} onChange={(event) => setLabel(event.target.value)} />
       </label>
@@ -68,7 +69,7 @@ function WidgetSettings({ props, update, language }) {
   }
   return <div className="widget-config">
     <Field text label={t('widgetHeading', language)} value={config.title} update={(title) => patch({ title })} />
-    {field('surface', ['glass', 'paper', 'clear'].map((id) => [id, t('widgetSurface_' + id, language)]))}
+    {!transparentWidgets.has(kind) && field('surface', ['glass', 'paper', 'clear'].map((id) => [id, t('widgetSurface_' + id, language)]))}
     {kind === 'digital' && field('hourCycle', [['24', '24h'], ['12', '12h']])}
     {kind === 'analog' && <AnalogOptions config={config} language={language} onChange={patch} />}
     {kind === 'digital' && <label className="text-checkbox">
@@ -79,10 +80,7 @@ function WidgetSettings({ props, update, language }) {
       update={(name) => patch({ name })} />}
     {kind === 'search' && field('engine', Object.entries(searchEngines).map(([id, [name]]) => [id, name]))}
     {kind === 'links' && <LinkFields links={config.links} update={(links) => patch({ links })} language={language} />}
-    {(kind === 'pomodoro' || kind === 'countdown') && <Field label={t('widgetMinutes', language)} value={config.minutes}
-      min={1} max={720} update={(minutes) => patch({ minutes })} />}
-    {kind === 'pomodoro' && <Field label={t('widgetBreakMinutes', language)} value={config.breakMinutes}
-      min={1} max={120} update={(breakMinutes) => patch({ breakMinutes })} />}
+    {kind === 'eventCountdown' && <CountdownFields config={config} language={language} onChange={patch} />}
   </div>
 }
 
@@ -130,7 +128,7 @@ export function CanvasInspector({ layer, update, language, disabled }) {
           ['width', t('layerWidth', language), minLayerSize, canvasSize.width],
           ['height', t('layerHeight', language), minLayerSize, canvasSize.height],
           ['rotation', t('text_rotation', language), -180, 180],
-          ['opacity', t('layerOpacity', language), 0, 100],
+          ...(type === 'widget' && transparentWidgets.has(props.kind) ? [] : [['opacity', t('layerOpacity', language), 0, 100]]),
         ].map(([key, label, min, max]) => (
           <Field key={key} label={label} value={layer[key]} min={min} max={max} update={(value) => update({ [key]: value })} />
         ))}

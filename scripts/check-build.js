@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { loadEnv } from 'vite'
 import { bundledPictures, bundledUrl } from '../src/background.js'
 import { textFonts } from '../src/typography.js'
+import { bundledShortcutIcon, starterShortcuts } from '../src/shortcutCatalog.js'
+import { readQuoteFeedConfig } from '../src/quoteFeedConfig.js'
 
 const dist = new URL('../dist/', import.meta.url)
 const readJson = async (path) => JSON.parse(await readFile(new URL(path, dist), 'utf8'))
@@ -10,10 +13,13 @@ const pkg = await readJson('../package.json')
 
 assert.equal(manifest.manifest_version, 3)
 assert.equal(manifest.version, pkg.version)
-assert.deepEqual(manifest.permissions, ['storage'])
-assert.deepEqual(manifest.optional_permissions, ['history'])
+assert.deepEqual(manifest.permissions, ['storage', 'identity', 'geolocation'])
+assert.deepEqual(manifest.optional_permissions, ['history', 'favicon'])
 assert.deepEqual(manifest.chrome_url_overrides, { newtab: 'index.html' })
 assert.equal(manifest.host_permissions, undefined)
+const quoteFeed = readQuoteFeedConfig(loadEnv('production', process.cwd(), 'VITE_SUPABASE_'))
+const connectSource = manifest.content_security_policy.extension_pages.match(/(?:^|;)\s*connect-src ([^;]+);/)?.[1]
+assert.equal(connectSource, ["'self'", 'https://api.open-meteo.com', quoteFeed?.origin].filter(Boolean).join(' '))
 const html = await readFile(new URL(manifest.chrome_url_overrides.newtab, dist), 'utf8')
 assert.match(html, /<script type="module"[^>]+src="\.\/assets\/[^"]+\.js"/)
 assert.match(html, /<link rel="stylesheet"[^>]+href="\.\/assets\/[^"]+\.css"/)
@@ -30,6 +36,10 @@ for (const [size, path] of Object.entries(manifest.icons)) {
 }
 for (const size of ['16', '32']) {
   assert.equal(manifest.action.default_icon[size], manifest.icons[size])
+}
+for (const { url } of starterShortcuts) {
+  const icon = await readFile(new URL(bundledShortcutIcon(url), dist))
+  assert.equal(icon.toString('ascii', 1, 4), 'PNG', url)
 }
 assert.ok((await readFile(new URL(manifest.background.service_worker, dist))).length > 0)
 for (const language of ['en', 'vi']) {

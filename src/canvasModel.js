@@ -1,6 +1,6 @@
 import { bundledById } from './background.js'
 import { textFonts } from './typography.js'
-import { readWidget, widgetRegistry } from './widgetModel.js'
+import { countdownLimit, readWidget, transparentWidgets, widgetRegistry } from './widgetModel.js'
 
 export const canvasSize = { width: 1200, height: 675 }
 export const canvasLimit = 64
@@ -10,6 +10,8 @@ export const defaultWidgetSurfaceOpacity = 26
 export const canvasTypes = ['rect', 'ellipse', 'frame', 'sticker', 'image', 'text', 'widget']
 export const stickers = ['✦', '☾', '♥', '✿', '✶', '☀', '🌿', '☁️', '✨', '🌙']
 const validId = (id) => typeof id === 'string' && /^[\w-]{1,64}$/.test(id)
+export const isCountdownLayer = (layer) => layer.type === 'widget' && layer.props?.kind === 'eventCountdown'
+export const countCountdownLayers = (layers) => layers.filter(isCountdownLayer).length
 
 export function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value))
@@ -26,6 +28,7 @@ export function normalizeAngle(angle) {
 export function readCanvas(value) {
   const layers = []
   const ids = new Set()
+  let countdowns = 0
   for (const item of Array.isArray(value?.layers) ? value.layers : []) {
     if (!canvasTypes.includes(item?.type) || !validId(item.id) || ids.has(item.id)) continue
     const width = number(item.width, minLayerSize, canvasSize.width, 240)
@@ -59,18 +62,22 @@ export function readCanvas(value) {
     if (item.type === 'widget') {
       const config = readWidget(props.kind, props.config)
       if (!config) continue
+      if (isCountdownLayer(item) && ++countdowns > countdownLimit) continue
+      const transparent = transparentWidgets.has(props.kind)
       Object.assign(layer.props, {
         kind: props.kind, config,
-        surface: ['glass', 'paper', 'clear'].includes(props.surface) ? props.surface : 'glass',
-        surfaceOpacity: number(props.surfaceOpacity, 0, 100, defaultWidgetSurfaceOpacity),
+        surface: transparent ? 'clear' : ['glass', 'paper', 'clear'].includes(props.surface) ? props.surface : 'glass',
+        ...(!transparent && { surfaceOpacity: number(props.surfaceOpacity, 0, 100, defaultWidgetSurfaceOpacity) }),
       })
-      if (!props.color) layer.props.color = '#fffdf4'
+      if (!props.color || (transparent && props.surface === 'paper' && props.color === '#202a25')) layer.props.color = '#fffdf4'
+      if (transparent) layer.opacity = 100
     }
     layers.push(layer)
     ids.add(item.id)
     if (layers.length === canvasLimit) break
   }
   const canvas = { layers: tidyGroups(layers) }
+  if (value?.clockManaged === true) canvas.clockManaged = true
   const widgetIds = new Set(layers.filter(({ type }) => type === 'widget').map(({ id }) => id))
   const layout = value?.widgetLayout
   const order = Array.isArray(layout?.order) ? layout.order.filter((id) => widgetIds.delete(id)) : []
@@ -109,7 +116,8 @@ export function tidyGroups(layers) {
 
 export function duplicateLayers(layers, ids, newId) {
   const groupIds = new Map()
-  const copies = layers.filter((layer) => ids.includes(layer.id)).map((layer) => {
+  let available = countdownLimit - countCountdownLayers(layers)
+  const copies = layers.filter((layer) => ids.includes(layer.id) && (!isCountdownLayer(layer) || available-- > 0)).map((layer) => {
     if (layer.groupId && !groupIds.has(layer.groupId)) groupIds.set(layer.groupId, newId())
     return {
       ...layer, id: newId(), locked: false,

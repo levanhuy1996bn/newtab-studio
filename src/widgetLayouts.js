@@ -1,11 +1,21 @@
-import { canvasLimit, canvasSize, makeLayer } from './canvasModel.js'
-import { widgetRegistry } from './widgetModel.js'
+import { canvasLimit, canvasSize, countCountdownLayers, makeLayer } from './canvasModel.js'
+import { countdownLimit, widgetRegistry } from './widgetModel.js'
+
+export const defaultClockLayer = {
+  id: 'default-clock', type: 'widget', props: { kind: 'digital' },
+  x: 58, y: 246, width: 360, height: 183,
+}
+
+export function isDefaultClockPosition(layer) {
+  return layer.type === 'widget' && layer.props.kind === 'digital'
+    && layer.rotation === 0 && ['x', 'y', 'width', 'height'].every((key) => layer[key] === defaultClockLayer[key])
+}
 
 export const layoutPresets = {
   minimal: [['digital', 400, 74, 400, 144], ['search', 340, 286, 520, 120], ['quote', 390, 460, 420, 130]],
   work: [['digital', 60, 52, 350, 126], ['search', 505, 52, 635, 126], ['todo', 60, 224, 416, 345],
     ['calendar', 510, 224, 340, 345], ['links', 880, 224, 260, 345]],
-  study: [['greeting', 65, 52, 390, 138], ['digital', 530, 52, 390, 138], ['pomodoro', 65, 228, 390, 254],
+  study: [['greeting', 65, 52, 390, 138], ['digital', 530, 52, 390, 138], ['eventCountdown', 65, 228, 390, 254],
     ['notes', 530, 228, 560, 330]],
 }
 
@@ -24,6 +34,7 @@ const overlaps = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x
 
 function place(existing, designs) {
   if (!designs.length || existing.length + designs.length > canvasLimit) return null
+  if (countCountdownLayers(existing) + designs.filter(([kind]) => kind === 'eventCountdown').length > countdownLimit) return null
   const occupied = existing.filter((layer) => !layer.hidden)
   const minX = Math.min(...designs.map(([, x]) => x))
   const minY = Math.min(...designs.map(([, , y]) => y))

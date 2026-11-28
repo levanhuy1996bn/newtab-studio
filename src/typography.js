@@ -56,18 +56,18 @@ const originalEntries = entries.map(([id, kind, en, vi, enText, viText]) => ({
 }))
 export const textEntries = [...originalEntries, ...scriptureQuotes]
 const entriesById = new Map(textEntries.map((entry) => [entry.id, entry]))
-const quotes = textEntries.filter((entry) => entry.kind === 'quote')
+export const bundledQuotes = textEntries.filter((entry) => entry.kind === 'quote')
 
 export function localDay(date) {
   return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000)
 }
 
-export function dailyQuote(day) {
+export function dailyQuote(day, quotes = bundledQuotes) {
   return quotes[((day % quotes.length) + quotes.length) % quotes.length]
 }
 
 export function randomQuote(excludedId, random = Math.random) {
-  const choices = quotes.filter((entry) => entry.id !== excludedId)
+  const choices = bundledQuotes.filter((entry) => entry.id !== excludedId)
   return choices[Math.floor(random() * choices.length)]
 }
 

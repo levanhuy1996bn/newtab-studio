@@ -7,7 +7,7 @@ import {
 import { bundledPictures } from './background.js'
 import { alignLayers, moveLayers } from './canvasGeometry.js'
 import { CanvasInspector, canvasLayerName } from './CanvasInspector.jsx'
-import { canvasHistory, canvasLimit, duplicateLayers, makeLayer, readCanvas, reorderLayers, tidyGroups } from './canvasModel.js'
+import { canvasHistory, canvasLimit, countCountdownLayers, duplicateLayers, makeLayer, readCanvas, reorderLayers, tidyGroups } from './canvasModel.js'
 import { t } from './i18n.js'
 import { listPictures, readThemeDesign, watchStudio } from './studioRepository.js'
 import { localized } from './themeCatalog.js'
@@ -15,8 +15,9 @@ import { Clock, ThemeScene } from './ThemeScene.jsx'
 import { useCanvasGesture } from './useCanvasGesture.js'
 import { exportLayout } from './layoutExport.js'
 import { insertPreset, insertWidget, layoutPresets, orderedWidgets } from './widgetLayouts.js'
-import { widgetKinds } from './widgetModel.js'
+import { countdownLimit, widgetKinds } from './widgetModel.js'
 import { WidgetFlow } from './Widgets.jsx'
+import { syncableTheme } from './cloudModel.js'
 
 const typeIcons = { rect: Square, ellipse: Circle, frame: Frame, sticker: Diamond, image: Image, text: Type }
 const editable = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
@@ -140,7 +141,7 @@ function CanvasWorkspace({ theme, current, design, language, error, onApply, onA
   const contextRef = useRef(null)
 
   const { layers } = history
-  const canvas = { layers, widgetLayout: { mode: widgetMode, order: widgetOrder } }
+  const canvas = { ...design.canvas, layers, widgetLayout: { mode: widgetMode, order: widgetOrder } }
   const draftStatus = useThemeDraft(theme.id, 'canvas', canvas)
   const widgetLayers = orderedWidgets(canvas)
   const widgets = widgetLayers.filter((layer) => !layer.hidden)
@@ -199,7 +200,9 @@ function CanvasWorkspace({ theme, current, design, language, error, onApply, onA
 
   function addWidgets(type, id) {
     const added = type === 'layout' ? insertPreset(layers, id) : insertWidget(layers, id)
-    setPlacementIssue(!added)
+    const countdownRequested = id === 'eventCountdown' || (type === 'layout' && id === 'study')
+    setPlacementIssue(!added && (countdownRequested && countCountdownLayers(layers) >= countdownLimit
+      ? 'countdownLimit' : 'widgetNoSpace'))
     if (!added) return
     commit([...layers, ...added])
     setSelection(added.map((layer) => layer.id))
@@ -208,6 +211,7 @@ function CanvasWorkspace({ theme, current, design, language, error, onApply, onA
   function duplicate(ids = editableIds) {
     if (full || !ids.length) return
     const copies = duplicateLayers(layers, ids, () => crypto.randomUUID())
+    if (!copies.length) return
     commit([...layers, ...copies])
     setSelection(copies.map((layer) => layer.id))
   }
@@ -366,6 +370,8 @@ function CanvasWorkspace({ theme, current, design, language, error, onApply, onA
         </div>
       </div>
       {error && <p role="alert" className="error-message">{t(error, language)}</p>}
+      {!syncableTheme({ id: theme.id, background, canvas }) &&
+        <p className="studio-muted" role="status">{t('cloudUploadTheme', language)}</p>}
       <div className="canvas-workspace" data-preview={preview}>
         <section className="canvas-stage-panel studio-panel" aria-label={t('canvasArea', language)}>
           <div className="canvas-toolbar">
@@ -420,7 +426,7 @@ function CanvasWorkspace({ theme, current, design, language, error, onApply, onA
           </fieldset>
           {addingImage && !preview && !full && !saving && <ImagePicker onAdd={(props, name) => add('image', props, name)} language={language} />}
           {addingWidgets && !preview && <WidgetPicker language={language} onInsert={addWidgets} disabled={busy} />}
-          {addingWidgets && placementIssue && !preview && <p role="status" className="widget-placement-issue">{t('widgetNoSpace', language)}</p>}
+          {addingWidgets && placementIssue && !preview && <p role="status" className="widget-placement-issue">{t(placementIssue, language)}</p>}
           <ThemeScene theme={theme} overrides={current?.overrides} background={background}
             textLayers={current?.textLayers ?? design.textLayers} canvas={display} canvasEditor={editor}
             dockWidgets={flowPreview} language={language} className="canvas-workscene">

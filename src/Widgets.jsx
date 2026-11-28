@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Plus, Search, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Pause, Play, Plus, Search, Trash2 } from 'lucide-react'
 import { t } from './i18n.js'
 import { loadWidgetData, saveWidgetData, watchStudio } from './studioRepository.js'
 import { dailyQuote, localDay } from './typography.js'
-import { calendarModel, readWidgetData, searchUrl, timerAction, timerRemaining } from './widgetModel.js'
+import { calendarModel, readWidgetData, searchUrl, transparentWidgets } from './widgetModel.js'
 import { Shortcuts } from './Shortcuts.jsx'
 import { AnalogDial } from './AnalogClock.jsx'
+import { Clock } from './Clock.jsx'
+import { useDailyQuoteCatalog } from './useDailyQuoteCatalog.js'
+import { Countdown } from './Countdown.jsx'
+import { Weather } from './Weather.jsx'
 
 const localeFor = (language) => language === 'vi' ? 'vi-VN' : 'en-US'
 
@@ -49,7 +53,7 @@ function usePersonal(id, kind, live) {
         if (alive && read === generation) setError('widgetReadError')
       }
     }
-    const stop = watchStudio((event) => { if (event === 'widget:' + id) void refresh() })
+    const stop = watchStudio((event) => { if (event === 'widget:' + id || event === 'cloud') void refresh() })
     const refreshOnReturn = () => { if (!document.hidden) void refresh() }
     document.addEventListener('visibilitychange', refreshOnReturn)
     void refresh()
@@ -73,15 +77,6 @@ function usePersonal(id, kind, live) {
   return { value: live ? data : readWidgetData(kind), mutate, error }
 }
 
-function Digital({ config, language }) {
-  const now = useNow(config.seconds ? 1000 : 10000)
-  const text = now.toLocaleTimeString(localeFor(language), {
-    hour: '2-digit', minute: '2-digit', ...(config.seconds && { second: '2-digit' }),
-    hourCycle: config.hourCycle === '12' ? 'h12' : 'h23',
-  })
-  return <time className="widget-time" dateTime={now.toISOString()}>{text}</time>
-}
-
 function Analog({ config, language }) {
   const now = useNow(config.seconds ? 1000 : 10000)
   return <AnalogDial config={config} now={now} locale={localeFor(language)} />
@@ -98,7 +93,7 @@ function Greeting({ config, language }) {
 function SearchBox({ config, language, live }) {
   const [query, setQuery] = useState('')
   return (
-    <form className="widget-form" onSubmit={(event) => {
+    <form className="widget-form widget-search-form" onSubmit={(event) => {
       event.preventDefault()
       const url = searchUrl(config.engine, query)
       if (live && url) window.location.assign(url)
@@ -211,13 +206,21 @@ function Notes({ id, language, live }) {
   </>
 }
 
-function Quote({ language, live }) {
+function Quote({ language, live, rotateQuotes }) {
+  const catalog = useDailyQuoteCatalog(live)
   const now = useNow(10000)
   const day = localDay(now)
   const [browse, setBrowse] = useState(null)
+  const [paused, setPaused] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
   const body = useRef(null)
-  const entry = dailyQuote(day + (browse?.day === day ? browse.offset : 0))
+  const offset = browse?.day === day ? browse.offset : 0
+  const entry = dailyQuote(day + offset, catalog)
   const locale = language === 'vi' ? 1 : 0
+  const delay = entry.texts[locale].length > 220 ? 20000 : 12000
+  const rotating = live && rotateQuotes && !paused && !hovered && !focused
+  const playbackLabel = t(paused ? 'widgetPlayQuotes' : 'widgetPauseQuotes', language)
 
   function move(step) {
     setBrowse((previous) => ({ day, offset: (previous?.day === day ? previous.offset : 0) + step }))
@@ -225,71 +228,78 @@ function Quote({ language, live }) {
 
   useEffect(() => { body.current.scrollTop = 0 }, [entry.id, language])
 
-  return <>
+  useEffect(() => {
+    if (!rotating) return
+    const timer = window.setTimeout(() => {
+      if (!document.hidden && localDay(new Date()) === day) setBrowse({ day, offset: offset + 1 })
+    }, delay)
+    return () => window.clearTimeout(timer)
+  }, [rotating, day, offset, delay, language])
+
+  return <div className="widget-quote-carousel"
+    onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHovered(true) }}
+    onPointerLeave={() => setHovered(false)}
+    onFocus={(event) => setFocused(event.target === body.current || event.target.matches(':focus-visible'))}
+    onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) }}>
     <div ref={body} className="widget-quote-body" tabIndex={live ? 0 : undefined} role="region"
-      aria-label={t('widget_quote', language)} aria-live={live ? 'polite' : undefined} aria-atomic={live || undefined}>
-      {entry.references && <cite>{entry.references[locale]}</cite>}
-      <blockquote>{entry.texts[locale]}</blockquote>
+      aria-label={t('widget_quote', language)} aria-live={live ? (rotating ? 'off' : 'polite') : undefined} aria-atomic={live || undefined}>
+      <div key={entry.id} className="widget-quote-slide">
+        {entry.references && <cite>{entry.references[locale]}</cite>}
+        <blockquote>{entry.texts[locale]}</blockquote>
+      </div>
     </div>
     {live && <div className="widget-quote-controls">
+      {rotateQuotes && <span className="widget-quote-progress" aria-hidden="true">
+        {rotating && <i key={day + ':' + offset + ':' + language} style={{ '--quote-delay': delay + 'ms' }} />}
+      </span>}
+      <button type="button" className="widget-quote-playback" aria-label={playbackLabel} title={playbackLabel}
+        onClick={() => {
+          if (paused) setFocused(false)
+          setPaused(!paused)
+        }} hidden={!rotateQuotes}>
+        {paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
+      </button>
       <button type="button" aria-label={t('widgetPreviousQuote', language)} title={t('widgetPreviousQuote', language)}
         onClick={() => move(-1)}><ArrowLeft size={14} aria-hidden="true" /></button>
       <button type="button" aria-label={t('widgetNextQuote', language)} title={t('widgetNextQuote', language)}
         onClick={() => move(1)}><ArrowRight size={14} aria-hidden="true" /></button>
     </div>}
-  </>
+  </div>
 }
 
-function Timer({ id, kind, config, language, live }) {
+function EventCountdown(props) {
   const now = useNow()
-  const { value, error, mutate } = usePersonal(id, kind, live)
-  const state = value ?? readWidgetData(kind)
-  const remaining = timerRemaining(config, state, Math.max(now.getTime(), Date.now()))
-  const seconds = Math.ceil(remaining / 1000)
-  const running = state.deadline !== null && seconds > 0
-  const done = state.deadline !== null && seconds === 0
-  const disabled = !live || !value
-  const act = (action) => void mutate((previous) => timerAction(previous, config, action, Date.now()))
-  return <>
-    <Feedback {...{ error, value, language }} />
-    {kind === 'pomodoro' && <span className="widget-muted">{t(state.phase === 'break' ? 'widgetRest' : 'widgetFocus', language)}</span>}
-    <span className="widget-time" role="timer">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>
-    {done && <span role="status">{t('widgetTimeUp', language)}</span>}
-    <div className="widget-timer-controls">
-      <button type="button" disabled={disabled} onClick={() => act(running ? 'pause' : 'start')}>
-        {t(running ? 'widgetPause' : 'widgetStart', language)}
-      </button>
-      <button type="button" disabled={disabled} onClick={() => act('reset')}>{t('widgetReset', language)}</button>
-      {kind === 'pomodoro' && <button type="button" disabled={disabled} onClick={() => act('switch')}>
-        {t(state.phase === 'break' ? 'widgetFocus' : 'widgetRest', language)}
-      </button>}
-    </div>
-  </>
+  return <Countdown {...props} now={now} />
 }
 
 const views = {
-  digital: Digital, analog: Analog, greeting: Greeting, search: SearchBox, links: Links,
-  calendar: Calendar, todo: Todo, notes: Notes, quote: Quote, pomodoro: Timer, countdown: Timer,
+  digital: Clock, analog: Analog, greeting: Greeting, search: SearchBox, links: Links,
+  calendar: Calendar, todo: Todo, notes: Notes, quote: Quote,
+  eventCountdown: EventCountdown, weather: Weather,
 }
 
-export function Widget({ layer, language, live = false }) {
+export function Widget({ layer, language, live = false, rotateQuotes = false }) {
   const { id, props: { kind, config, surface, color, surfaceOpacity } } = layer
   const View = views[kind]
   return <section className="widget-card" data-widget-kind={kind} data-surface={surface} data-live={live}
+    data-countdown-style={kind === 'eventCountdown' ? config.appearance : undefined}
+    data-plain={transparentWidgets.has(kind) || undefined}
     style={{ '--widget-color': color, '--widget-surface-opacity': surfaceOpacity === undefined ? undefined : `${surfaceOpacity}%` }}
     aria-label={config.title || t('widget_' + kind, language)}>
-    {(config.title || !['analog', 'greeting', 'digital'].includes(kind)) &&
+    {kind !== 'eventCountdown' && (config.title || !['analog', 'greeting', 'digital'].includes(kind)) &&
       <h3>{config.title || t('widget_' + kind, language)}</h3>}
-    <View {...{ id, kind, config, language, live }} />
+    <View {...{ id, kind, config, language, live, rotateQuotes }} />
   </section>
 }
 
-export function WidgetFlow({ layers, language, live = false, visibleIds, className = '' }) {
+export function WidgetFlow({ layers, language, live = false, rotateQuotes = false, visibleIds, className = '' }) {
   if (!layers.length) return null
   return <section className={`widget-flow ${className}`} aria-label={t('widgets', language)}>
     {layers.map((layer) => <div key={layer.id} data-widget-id={layer.id} hidden={visibleIds && !visibleIds.has(layer.id)}
       style={{ opacity: layer.opacity / 100 }}>
-      <Widget layer={layer} language={language} live={live} />
+      <Widget layer={layer} language={language}
+        live={live && (layer.props.kind !== 'weather' || !visibleIds || visibleIds.has(layer.id))}
+        rotateQuotes={rotateQuotes && (!visibleIds || visibleIds.has(layer.id))} />
     </div>)}
   </section>
 }

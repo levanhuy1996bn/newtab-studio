@@ -290,7 +290,7 @@ export function connectPreferences() {
     applyPreferences(values)
   })
   const unwatchStudio = watchStudio((kind) => {
-    if (kind === 'selection') void refreshSelection()
+    if (kind === 'selection' || kind === 'cloud') void refreshSelection()
     if (kind === 'restore') {
       rememberTabSelection(null)
       usePreferences.setState((state) => ({ tabSelection: null, restoreEpoch: state.restoreEpoch + 1 }))

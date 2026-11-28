@@ -1,5 +1,74 @@
 # Bàn giao phiên làm việc
 
+## 28/11/2026 · Ngày đích trên Countdown
+
+- Phase 5. `Countdown.jsx` chỉ hiện ngày giờ đích trên Thẻ tím và Tờ lịch. Kiểu Vòng tròn hiện tên, thời gian còn lại và cảnh báo sắp đến. Đã kiểm tra ba kiểu trên New Tab. `npm run check` đạt 46 bài và dựng `dist/`.
+
+## 28/11/2026 · Xem trước kiểu Countdown
+
+- Phase 5. Thẻ Countdown đã lưu không có nút sửa ở New Tab, kể cả sau khi đến hạn. Chọn widget trong Chỉnh tiện ích để sửa. Đổi kiểu cập nhật Canvas lập tức và dùng ngày minh họa khi chưa nhập ngày. Kiểu Vòng tròn rộng hơn và xuống dòng tựa đề bên trong.
+- `npm run check` đạt 46 bài. Chrome thử xác nhận cả ba kiểu đổi trực tiếp trước khi lưu, thẻ đã lưu và đã đến hạn không có nút sửa, kiểm tra tựa dài và phân trang hẹp. Bản build ở `dist/`.
+
+## 28/11/2026 · Ba kiểu Countdown và cảnh báo sắp đến
+
+- Phase 5. `Countdown.jsx` và `styles.css` có thẻ tím, vòng tròn và tờ lịch. Chọn một kiểu cho mỗi sự kiện, lưu kiểu cùng ngày giờ. Theme cũ mặc định dùng thẻ tím. Trong 72 giờ cuối hiện nhãn **Sắp đến**, với hiệu ứng đổi màu nhẹ khi chuyển động được phép.
+- `TabWidgetEditor.jsx`, `VisualEditor.jsx`, `widgetLayouts.js` và `canvasModel.js` cho tối đa ba Countdown trên mỗi theme, gồm cả widget đang ẩn. Có thể bật từng bộ đếm theo nhu cầu.
+- `npm run check` đạt 46 bài và tạo `dist/`. Chrome qua `chrome://newtab/` xác nhận thêm đủ ba, chặn thêm bộ thứ tư, lưu từng kiểu và ngày, giữ cảnh báo tĩnh khi bật giảm chuyển động, và hiển thị đủ qua phân trang ở 390 px.
+
+## 28/11/2026 · Countdown trên New Tab và widget trong suốt
+
+- Phase 5. `Countdown.jsx` cho chọn ngày, giờ và tên ngay trên thẻ New Tab. Nút **Đổi ngày** cập nhật cấu hình qua luồng lưu Canvas. `canvasModel.js` và trình chỉnh chuẩn hóa nền, độ đục của Đồng hồ kim, Ngày và lời chào, Tìm kiếm và Liên kết nhanh. Timer và Pomodoro rời danh sách widget. Khi mở bố cục cũ, giữ các lớp còn lại và bỏ qua widget đã gỡ.
+- `npm run check` đạt 44 bài và dựng `dist/`. Hồ sơ Chrome thử xác nhận bốn thẻ trong suốt, không có thanh chỉnh độ đục, bỏ hai mục hẹn giờ, lưu ngày trên thẻ và đổi ngày sau khi mở tab mới. Kiểm tra đồng bộ qua hai hồ sơ với API mô phỏng cũng đạt.
+
+## 28/11/2026 · Danh sách thiết kế đã đồng bộ
+
+- Phase 8. `CloudSyncPanel.jsx`, `cloudModel.js`, `cloudRepository.js` và `cloudSync.js` hiển thị thiết kế đã được xác nhận và thay đổi đang chờ, độc lập với lựa chọn theme đang dùng. Mục giải thích song ngữ nêu phạm vi đồng bộ. Không cần chạy lại SQL.
+- `npm run check` đạt 43 bài. Chrome qua `chrome://newtab/` với hai hồ sơ và máy chủ mô phỏng đã xác minh panel khi theme đang dùng khác theme vừa chỉnh, cùng tọa độ widget sau đồng bộ. Bản `dist/` sẵn sàng cho hồ sơ đã cài bản unpacked.
+
+## 28/11/2026 · Theme ảnh cá nhân và widget mới
+
+- Phase 2, 5, 7 và 8. `BackgroundStudio.jsx`, `AssetLibrary.jsx`, `MyThemes.jsx` và `studioRepository.js` tách tạo theme bằng ảnh tải lên khỏi chỉnh nền preset. Theme mới tự lưu trong workspace Cá nhân. Từ đó có thể áp dụng riêng. Preset mang ảnh từ phiên bản cũ giữ dữ liệu và cho khôi phục qua Nền gốc của theme.
+- `Weather.jsx` và `weather.js` lấy vị trí sau thao tác bật trong widget, gửi tọa độ làm tròn tới Open-Meteo, lưu dự báo cục bộ và xóa cache khi tắt. Manifest thêm `geolocation` và đúng origin Open-Meteo vào CSP. `Countdown.jsx` dùng bộ đếm từ ngày và giờ địa phương đã chọn, với trường tên tùy chọn trong chỉnh nhanh. Thiết kế cũ giữ bộ hẹn giờ phút.
+- `CloudSyncPanel.jsx` và `cloudRepository.js` phân biệt theme hiện tại và các theme chỉ lưu trên thiết bị. Xác nhận lựa chọn dùng phản hồi ghi nhận của Supabase. Bản phát hành vẫn là 1.1.0.
+- `npm run check` đạt 42 bài. Chrome qua hai bộ kiểm tra New Tab xác minh tạo theme độc lập, đếm ngược, thời tiết với vị trí thử và dữ liệu mô phỏng, đồng bộ hai hồ sơ và cảnh báo Forest Hour. API dự báo thật xác nhận HTTP 200 và CORS. Tài liệu quyền riêng tư và khai báo quyền Store đã cập nhật trong repo. Bước còn lại là tải lại bản `dist/` ở hồ sơ người dùng và thử Google OAuth thật khi cần.
+
+## 28/11/2026 · Đồng bộ bằng tài khoản Google
+
+- Phase 8 theo phạm vi được chủ dự án duyệt. New Tab → Cài đặt → Đồng bộ đám mây mở đăng nhập Google qua Supabase. `src/cloudAuth.js`, `src/cloudSync.js`, `src/cloudRepository.js` và `src/cloudModel.js` đồng bộ theme đủ điều kiện, ghi chú và Quick Links đã lưu. Thiết bị dùng cùng tài khoản sẽ nhận các bản cập nhật. Nếu hai thiết bị sửa cùng bản ghi, người dùng chọn phiên bản giữ lại.
+- Theme có ảnh tự tải lên chỉ lưu trên thiết bị. Thông báo xuất hiện khi chọn ảnh nền, thêm ảnh vào Canvas, lưu bản sao trong Theme của tôi và mở Đồng bộ đám mây. IndexedDB nâng lên v4 để lưu trạng thái đồng bộ. Phiên đăng nhập lưu trong `chrome.storage.local`.
+- Chủ dự án đã chạy `docs/supabase/cloud-sync.sql`. API thật xác nhận Google đã bật và trả 401 cho yêu cầu đồng bộ chưa đăng nhập. Kiểm thử PostgreSQL cục bộ xác minh phân tách hai tài khoản và chặn ảnh tự tải lên ở nền, slideshow và Canvas.
+- `npm run check` đạt 39 bài và tạo `dist/`. Chrome qua `chrome://newtab/` với hai hồ sơ và nhà cung cấp đăng nhập mô phỏng đã xác minh callback PKCE, đồng bộ dữ liệu, thông báo, xử lý xung đột và đăng xuất. Bước còn lại là đăng nhập bằng tài khoản Google thật trên bản đã tải lại để xác minh cấu hình OAuth đầu cuối.
+
+## 28/11/2026 · Supabase cho Daily Quote
+
+- Phase 5. `src/quoteFeed.js`, `src/useDailyQuoteCatalog.js` và `src/Widgets.jsx` nối Daily Quote với API `public.quotes` đang có. Vite đọc cấu hình từ `.env.local` và thêm chính xác origin Supabase vào CSP của bản build.
+- Một yêu cầu đọc danh sách công khai mỗi 24 giờ trên mỗi hồ sơ Chrome. Các tab dùng chung bản lưu gần nhất. API lỗi vẫn dùng dữ liệu đã lưu. Bản build khi thiếu cấu hình dùng 34 câu đóng gói.
+- `npm run check` đạt 36 bài. Chrome headless qua `chrome://newtab/` nhận HTTP 200 và lưu 36 dòng công khai. Câu thơ mới hiện trong carousel. Mở tab thứ hai không tải lại. Kiểm tra thêm dữ liệu cache hiện được trong Chrome mà không có lượt tải. Bản build ở `dist/`. Đã cập nhật nội dung Privacy trong repo. Chủ tài khoản cập nhật trang chính sách công khai nếu gửi bản có kết nối.
+
+## 28/11/2026 · Nhập châm ngôn vào Supabase
+
+- Phase 3 và 5. `docs/supabase/import-quotes.sql` nhập 34 châm ngôn từ `src/typography.js`, gồm nội dung và nguồn EN/VI. File giả định đã có bảng `public.quotes`. Mặc định nhập bản nháp. ID UUID ổn định giúp chạy lại và giữ các chỉnh sửa đã lưu.
+- Đối chiếu đủ 34 dòng với mã nguồn. Nhập thử hai lần trong SQLite với cú pháp ép UUID được điều chỉnh. Giữ câu mẫu và thay đổi đã lưu. `npm run check` đạt 33 bài và build. Chủ dự án chạy file trên Supabase. Phần kết nối extension sẽ thực hiện sau.
+
+## 28/11/2026 · Logo Quick links và favicon Chrome
+
+- Phase 5. `src/shortcutCatalog.js`, `src/Shortcuts.jsx` và `public/shortcut-icons/` cung cấp chín logo cục bộ với URL chính thức. Tám favicon lấy từ bộ favicon công khai của Google theo tên miền. Gmail dùng favicon từ `ssl.gstatic.com` để đúng logo. Nhãn lối tắt cho phép xuống dòng.
+- `src/studioData.js` mở rộng danh sách mặc định hoặc danh sách mẫu nguyên vẹn. Giữ liên kết người dùng đã sửa. Lối tắt tự thêm dùng favicon trong hồ sơ Chrome khi có quyền tùy chọn `favicon`. Mô tả quyền và chính sách EN/VI đã có trong tài liệu Store. Chủ tài khoản cập nhật Gist trước khi gửi.
+- `npm run check` đạt 33 bài. Chrome headless qua `chrome://newtab/` xác minh chín logo và URL, Wikipedia đủ chữ, lưới hai hàng, nút cấp quyền và lối tắt tự nhập. Favicon thực được kiểm tra với quyền cấp sẵn trong bản thử và trang fixture cục bộ. Bản build nằm ở `dist/`.
+
+## 28/11/2026 · Giao diện New Tab và Daily Quote tự chuyển
+
+- Phase 5. `src/styles.css` tinh chỉnh thanh công cụ, thẻ kính, ô tìm kiếm, nút bấm, chữ và lối tắt trên New Tab. Giao diện giữ các tùy chọn bề mặt và bố cục đã lưu.
+- `src/Widgets.jsx`, `src/App.jsx`, `src/CanvasScene.jsx`, `src/ThemeScene.jsx` và `src/i18n.js` thêm Daily Quote tự chuyển sau 12 giây, tăng lên 20 giây nếu đoạn đang đọc dài hơn 220 ký tự. Có nút tạm dừng, tiếp tục và thanh thời gian. Tự chuyển dừng khi rê chuột, đọc bằng bàn phím, chuyển tab, bật giảm chuyển động hoặc Chế độ hiệu năng. Trạng thái tạm dừng riêng cho phiên hiển thị của widget.
+- `npm run check` đạt 32 bài và build `dist/`. Chrome headless trên `chrome://newtab/` xác minh tự chuyển theo thời gian thực, tạm dừng và chuyển tay, vị trí nút, giảm chuyển động, giao diện EN/VI và bố cục 1280 × 800, 390 × 844. ZIP bản cập nhật chờ chủ dự án đóng.
+
+## 28/11/2026 · Widget Đồng hồ và bố cục New Tab mặc định
+
+- Phase 5. `src/Clock.jsx`, `src/App.jsx` và `src/ThemeScene.jsx` dùng chung đồng hồ chữ lớn và ngày cho widget Đồng hồ. Vị trí gốc vẫn nằm bên trái. `Chỉnh tiện ích` lưu được thao tác ẩn, hiện và di chuyển. Đồng hồ không có nền hoặc điều khiển độ đục.
+- `src/studioData.js` và `src/styles.css` đặt Search ở trên Quick links bên phải cho preset chưa có Canvas riêng, với lối tắt mẫu chỉnh được. Bố cục hẹp xếp thẻ dọc. Daily quote mặc định vẫn ở dưới bên phải.
+- Canvas cũ dùng đồng hồ từ lớp phủ sẽ có widget tương ứng khi đọc. `clockManaged` xác định canvas đã dùng widget để Canvas rỗng hoặc đồng hồ bị ẩn được giữ qua lần mở tiếp theo. Tệp xuất theme và bản nháp giữ cờ này.
+- `npm run check` đạt 32 bài kiểm thử và build `dist/`. Chrome headless qua `chrome://newtab/` kiểm tra bố cục 1280 × 800 và 390 × 844, giờ kèm ngày, bốn lối tắt mặc định cùng hàng trên desktop, ẩn và hiện đồng hồ qua tab mới, giao diện EN/VI và quyền lịch sử chưa được cấp. ZIP phát hành vẫn cần đóng lại cho bản build mới.
+
 ## 27/11/2026 · Mô tả Chrome Web Store · 1.1.0
 
 - Phase 7. `docs/chrome-web-store/LISTING.md` có bản mô tả dài EN/VI cập nhật tính năng châm ngôn mỗi ngày và hai nút chuyển câu. Đối chiếu tên, số hình nền và tóm tắt với manifest và metadata EN/VI. Chủ tài khoản dán mô tả vào Store listing của mục hiện có.

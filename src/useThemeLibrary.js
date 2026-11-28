@@ -23,7 +23,7 @@ export function useThemeLibrary() {
       }
     }
     const stop = watchStudio((event) => {
-      if (['library', 'selection', 'restore', 'draft'].includes(event)) void refresh()
+      if (['library', 'selection', 'restore', 'draft', 'cloud'].includes(event)) void refresh()
     })
     void refresh()
     return () => { alive = false; stop() }

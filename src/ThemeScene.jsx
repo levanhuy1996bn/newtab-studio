@@ -1,13 +1,16 @@
-import { useEffect, useState } from 'react'
 import { sceneColors } from './themeCatalog.js'
 import { SceneBackground } from './backgroundRendering.jsx'
 import { SceneText } from './TextLayers.jsx'
 import { SceneCanvas } from './CanvasScene.jsx'
 import { hasClockWidget } from './widgetModel.js'
 import { SceneEffects } from './SceneEffects.jsx'
+import { Clock } from './Clock.jsx'
+import { t } from './i18n.js'
+
+export { Clock } from './Clock.jsx'
 
 export function ThemeScene({ theme, overrides, background, textLayers, canvas, canvasEditor, language,
-  liveWidgets, dockWidgets, still, effects, motion, className = '', children }) {
+  liveWidgets, dockWidgets, sceneClock, still, effects, motion, className = '', children }) {
   const [base, mid, accent] = sceneColors(theme, overrides)
   const wallpaper = (!background || background.type === 'preset') ? theme.wallpaper : null
   const visualBackground = wallpaper ?? background
@@ -29,32 +32,14 @@ export function ThemeScene({ theme, overrides, background, textLayers, canvas, c
       <SceneBackground background={visualBackground} still={still} paused={motion?.disabled} />
       {wallpaper && overrides && <div className="scene-preset-palette" aria-hidden="true" />}
       {animate && <SceneEffects effects={effects} paused={motion?.paused} />}
-      <SceneText layers={textLayers} language={language}>{!hasClockWidget(canvas) && children}</SceneText>
-      <SceneCanvas canvas={canvas} editor={canvasEditor} language={language} liveWidgets={liveWidgets} dockWidgets={dockWidgets} />
-    </div>
-  )
-}
-
-export function Clock({ language }) {
-  const [now, setNow] = useState(() => new Date())
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000)
-    return () => window.clearInterval(timer)
-  }, [])
-
-  const locale = language === 'vi' ? 'vi-VN' : 'en-US'
-  const time = new Intl.DateTimeFormat(locale, {
-    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-  }).format(now)
-  const date = new Intl.DateTimeFormat(locale, {
-    weekday: 'long', month: 'long', day: 'numeric',
-  }).format(now)
-
-  return (
-    <div className="scene-clock">
-      <time className="clock-time" dateTime={now.toISOString()}>{time}</time>
-      <div className="clock-date">{date}</div>
+      <SceneText layers={textLayers} language={language}>
+        {sceneClock
+          ? <Clock language={language} config={sceneClock.props.config} color={sceneClock.props.color}
+            label={sceneClock.props.config.title || t('widget_digital', language)} />
+          : !canvas?.clockManaged && !hasClockWidget(canvas) && children}
+      </SceneText>
+      <SceneCanvas canvas={canvas} editor={canvasEditor} language={language} liveWidgets={liveWidgets}
+        dockWidgets={dockWidgets} sceneClockId={sceneClock?.id} rotateQuotes={!motion?.disabled && !motion?.paused} />
     </div>
   )
 }

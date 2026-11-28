@@ -3,8 +3,10 @@ import { createPortal } from 'react-dom'
 import { Link2, Pencil, Plus, Settings2, Trash2, X } from 'lucide-react'
 import { t } from './i18n.js'
 import { historyShortcuts, readShortcut, shortcutLimit, shortcutSources } from './widgetModel.js'
+import { bundledShortcutIcon } from './shortcutCatalog.js'
 
 const historyAccess = { permissions: ['history'] }
+const iconAccess = { permissions: ['favicon'] }
 const historyWindow = 90 * 24 * 60 * 60 * 1000
 
 function useHistoryShortcuts(source) {
@@ -67,16 +69,58 @@ function useHistoryShortcuts(source) {
   return result?.source === source ? result : null
 }
 
-function ShortcutMark({ url }) {
+function useShortcutIcons(live) {
+  const permissions = live && globalThis.chrome?.runtime?.id ? chrome.permissions : null
+  const [enabled, setEnabled] = useState(false)
+  useEffect(() => {
+    if (!permissions) return
+    let active = true
+    let revision = 0
+    async function refresh() {
+      const current = ++revision
+      const granted = await permissions.contains(iconAccess).catch(() => false)
+      if (active && current === revision) setEnabled(granted)
+    }
+    function changed(change) {
+      if (change.permissions?.includes('favicon')) void refresh()
+    }
+    permissions.onAdded.addListener(changed)
+    permissions.onRemoved.addListener(changed)
+    void refresh()
+    return () => {
+      active = false
+      permissions.onAdded.removeListener(changed)
+      permissions.onRemoved.removeListener(changed)
+    }
+  }, [permissions])
+  return { available: Boolean(permissions), enabled, request: async () => {
+    const granted = await permissions?.request(iconAccess)
+    if (granted) setEnabled(true)
+    return granted
+  } }
+}
+
+function ShortcutMark({ url, chromeIcons }) {
+  const [failed, setFailed] = useState(null)
   const host = new URL(url).hostname.replace(/^www\./, '')
   const letter = [...host][0]?.toUpperCase()
   const hue = [...host].reduce((sum, char) => (sum * 31 + char.codePointAt(0)) % 360, 0)
+  let image = bundledShortcutIcon(url)
+  if (!image && chromeIcons) {
+    const favicon = new URL(chrome.runtime.getURL('_favicon/'))
+    favicon.searchParams.set('pageUrl', url)
+    favicon.searchParams.set('size', '32')
+    image = favicon.href
+  }
+  if (image && image !== failed) return <span className="shortcut-mark shortcut-mark-image" aria-hidden="true">
+    <img src={image} alt="" draggable={false} onError={() => setFailed(image)} />
+  </span>
   return <span className="shortcut-mark" style={{ '--shortcut-hue': hue }} aria-hidden="true">
     {letter || <Link2 size={16} />}
   </span>
 }
 
-function ShortcutEditor({ section, links, source, language, mutate, config, error, onClose }) {
+function ShortcutEditor({ section, links, source, language, mutate, config, error, onClose, icons }) {
   const dialog = useRef(null)
   const heading = useId()
   const [form, setForm] = useState(section === 'add' ? { url: '', label: '' } : null)
@@ -153,6 +197,18 @@ function ShortcutEditor({ section, links, source, language, mutate, config, erro
     setSaving(false)
   }
 
+  async function activateIcons() {
+    setSaving(true)
+    setMessage(null)
+    try {
+      if (!await icons.request()) setMessage('shortcutsIconsPermission')
+    } catch {
+      setMessage('shortcutsIconsPermission')
+    } finally {
+      setSaving(false)
+    }
+  }
+
   return <dialog ref={dialog} className="shortcut-dialog" aria-labelledby={heading} onCancel={(event) => {
     event.preventDefault()
     if (!saving) onClose()
@@ -180,6 +236,11 @@ function ShortcutEditor({ section, links, source, language, mutate, config, erro
         </button>)}
       </div>
       <p className="shortcut-hint">{t(historyAvailable ? 'shortcutsHistoryHint' : 'shortcutsChromeOnly', language)}</p>
+      {icons.available && <div className="shortcut-icon-settings">
+        {!icons.enabled && <button className="secondary-button" type="button" disabled={saving}
+          onClick={activateIcons}>{t('shortcutsEnableIcons', language)}</button>}
+        <p className="shortcut-hint">{t('shortcutsIconsHint', language)}</p>
+      </div>}
       <ul className="shortcut-manage">
         {links.map((link) => <li key={link.url}>
           <span>{link.label}</span>
@@ -200,6 +261,7 @@ export function Shortcuts({ config, language, live, personal }) {
   const { value, mutate, error } = personal
   const [editing, setEditing] = useState(null)
   const opener = useRef(null)
+  const icons = useShortcutIcons(live)
   const source = value?.source ?? 'manual'
   const manual = value?.links ?? config.links
   const history = useHistoryShortcuts(live ? source : 'manual')
@@ -217,7 +279,7 @@ export function Shortcuts({ config, language, live, personal }) {
     <div className="shortcut-strip">
       <ul className="shortcut-tiles" aria-label={t('shortcuts_' + source, language)}>
         {links.map(({ url, label }, index) => {
-          const content = <><ShortcutMark url={url} /><span className="shortcut-label">{label}</span></>
+          const content = <><ShortcutMark url={url} chromeIcons={icons.enabled} /><span className="shortcut-label">{label}</span></>
           return <li key={url + index}>{live
             ? <a className="shortcut-tile" href={url} title={label} target="_blank" rel="noopener noreferrer">{content}</a>
             : <span className="shortcut-tile">{content}</span>}
@@ -237,7 +299,7 @@ export function Shortcuts({ config, language, live, personal }) {
     {live && source !== 'manual' && (!history || history.message) &&
       <p role="status" className="widget-muted">{t(history?.message ?? 'widgetLoading', language)}</p>}
     {live && error && !editing && <p className="widget-error" role="alert">{t(error, language)}</p>}
-    {editing && createPortal(<ShortcutEditor section={editing} links={manual} {...{ source, language, mutate, config, error }}
+    {editing && createPortal(<ShortcutEditor section={editing} links={manual} {...{ source, language, mutate, config, error, icons }}
       onClose={close} />, document.body)}
   </>
 }
