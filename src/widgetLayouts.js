@@ -1,4 +1,5 @@
-import { canvasLimit, canvasSize, countWidgetLayers, makeLayer } from './canvasModel.js'
+import { canvasLimit, canvasSize, countWidgetLayers, makeLayer, readCanvas } from './canvasModel.js'
+import { starterShortcuts } from './shortcutCatalog.js'
 import { widgetLimits, widgetRegistry } from './widgetModel.js'
 
 export const defaultClockLayer = {
@@ -17,6 +18,41 @@ export const layoutPresets = {
     ['calendar', 510, 224, 340, 345], ['links', 880, 224, 260, 345]],
   study: [['greeting', 65, 52, 390, 138], ['digital', 530, 52, 390, 138], ['eventCountdown', 65, 228, 390, 254],
     ['notes', 530, 228, 560, 330]],
+}
+
+export const defaultStarterLayout = 'everyday'
+export const starterLayouts = {
+  airy: [['digital', 58, 246, 360, 183]],
+  everyday: [
+    ['digital', 58, 212, 360, 148], ['weather', 62, 366, 340, 190],
+    ['search', 720, 214, 454, 93], ['links', 720, 315, 454, 147],
+  ],
+  focus: [
+    ['digital', 58, 72, 335, 133], ['calendar', 62, 216, 310, 270],
+    ['notes', 800, 60, 374, 208], ['todo', 800, 280, 374, 224],
+  ],
+  upcoming: [
+    ['digital', 58, 62, 255, 112], ['eventCountdown', 58, 406, 280, 245, { appearance: 'ring' }],
+    ['links', 720, 376, 454, 144],
+  ],
+  wallpaper: [],
+}
+
+const starterQuote = ['quote', 798, 521, 376, 134]
+const starterLinkLabels = ['YouTube', 'Facebook', 'ChatGPT', 'Instagram', 'Steam']
+const layoutLinks = starterLinkLabels.map((label) => starterShortcuts.find((link) => link.label === label))
+
+export function starterCanvas(layout, newIds = false) {
+  if (!Object.hasOwn(starterLayouts, layout)) return null
+  return readCanvas({
+    clockManaged: true,
+    layers: [...starterLayouts[layout], starterQuote].map(([kind, x, y, width, height, config]) => ({
+      id: newIds ? crypto.randomUUID() : 'starter-' + kind,
+      type: 'widget',
+      x, y, width, height,
+      props: { kind, config: kind === 'links' ? { links: layoutLinks } : config },
+    })),
+  })
 }
 
 export function orderedWidgets(canvas) {

@@ -2,18 +2,17 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { makeLayer, readCanvas } from '../src/canvasModel.js'
 import { exportLayout } from '../src/layoutExport.js'
-import { insertPreset, insertWidget, layoutPresets, orderedWidgets } from '../src/widgetLayouts.js'
-import { calendarModel, historyShortcuts, httpUrl, readWidget, readWidgetData, searchUrl, widgetKinds } from '../src/widgetModel.js'
+import { defaultStarterLayout, insertPreset, insertWidget, layoutPresets, orderedWidgets, starterCanvas } from '../src/widgetLayouts.js'
+import { calendarModel, historyShortcuts, httpUrl, readWidget, readWidgetData, widgetKinds } from '../src/widgetModel.js'
 
-test('widget settings validate links and encode user search as query data', () => {
+test('widget settings validate links and preserve old Search widgets without a provider override', () => {
   assert.equal(httpUrl('javascript:alert(1)'), null)
   assert.equal(httpUrl('data:text/html,hi'), null)
   assert.equal(httpUrl('https://someone:secret@example.com'), null)
   assert.equal(readWidget('missing', {}), null)
   assert.deepEqual(readWidget('links', { links: [{ url: 'https://example.com' }, { url: 'file:///tmp/a' }] }).links,
     [{ url: 'https://example.com/', label: 'example.com' }])
-  const query = 'Hà Nội & q=khác #'
-  assert.equal(new URL(searchUrl('duckduckgo', query)).searchParams.get('q'), query)
+  assert.deepEqual(readWidget('search', { title: 'Search my way', engine: 'bing' }), { title: 'Search my way' })
 })
 
 test('calendar uses locale starting days and supports month rollover', () => {
@@ -61,6 +60,30 @@ test('preset insertion finds space, preserves existing layers and creates distin
   const occupied = [{ ...makeLayer('rect', 0), x: 0, y: 0, width: 1200, height: 675 }]
   assert.equal(insertWidget(occupied, 'notes'), null)
   for (const key of Object.keys(layoutPresets)) assert.ok(insertPreset([], key))
+})
+
+test('starter layouts keep one Daily Quote in the same corner and save with independent widget IDs', () => {
+  const expected = {
+    airy: ['digital'],
+    everyday: ['digital', 'weather', 'search', 'links'],
+    focus: ['digital', 'calendar', 'notes', 'todo'],
+    upcoming: ['digital', 'eventCountdown', 'links'],
+    wallpaper: [],
+  }
+  assert.equal(defaultStarterLayout, 'everyday')
+  const reference = starterCanvas('wallpaper').layers[0]
+  for (const [id, kinds] of Object.entries(expected)) {
+    const preview = starterCanvas(id)
+    assert.deepEqual(preview.layers.map(({ props }) => props.kind), [...kinds, 'quote'])
+    assert.deepEqual(preview.layers.at(-1), reference)
+    const saved = starterCanvas(id, true)
+    assert.equal(saved.clockManaged, true)
+    assert.deepEqual(readCanvas(saved), saved)
+    assert.ok(saved.layers.every(({ id: layerId }, index) => layerId !== preview.layers[index].id))
+  }
+  const countdown = starterCanvas('upcoming').layers.find(({ props }) => props.kind === 'eventCountdown')
+  assert.equal(countdown.props.config.appearance, 'ring')
+  assert.equal(countdown.props.config.date, '')
 })
 
 test('layout export retains widget configuration and excludes private widget data', () => {

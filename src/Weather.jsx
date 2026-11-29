@@ -18,7 +18,7 @@ function WeatherIcon({ point }) {
   return <Icon aria-hidden="true" className="weather-icon" />
 }
 
-export function Weather({ language, live }) {
+export function Weather({ language, live, sample }) {
   const [state, setState] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -60,6 +60,14 @@ export function Weather({ language, live }) {
     }
   }
 
+  if (sample) return <div className="weather-current">
+    <div>
+      <p className="weather-location"><MapPin size={14} aria-hidden="true" /> {t('starterWeatherExample', language)}</p>
+      <p>{t('weatherPartlyCloudy', language)}</p>
+    </div>
+    <WeatherIcon point={{ code: 2, day: true }} />
+    <strong>28°</strong>
+  </div>
   if (!live) return <p className="widget-muted">{t('weatherHint', language)}</p>
   const problem = error ?? state?.error
   const forecast = state?.forecast

@@ -1,5 +1,15 @@
 # Bàn giao phiên làm việc
 
+## 29/11/2026 · Bố cục có sẵn
+
+- Phase 2, 5 và 7. `App.jsx`, `BackgroundStudio.jsx` và `LayoutPicker.jsx` xem trước Thoáng, Hằng ngày, Tập trung, Sắp tới và Chỉ hình nền. `widgetLayouts.js` khởi tạo Canvas với Daily Quote ở góc dưới phải và ID riêng khi lưu. `studioRepository.js` giữ thiết kế nguồn và lưu bản sao cùng lựa chọn áp dụng trong một transaction khi theme đã có Canvas hoặc bản nháp. Dùng schema hiện tại.
+- `npm run check` đạt 49 bài. Chrome hồ sơ thử qua New Tab xác minh cả năm bố cục, giữ hình nền khi đổi mẫu, lưu qua lần mở lại, tạo bản sao an toàn, Daily Quote ở khung 390 px, tải ảnh riêng và giao diện tiếng Việt. Bản build 1.2.0 ở `dist/`. Chủ dự án có thể nạp lại để xem và đóng ZIP.
+
+## 29/11/2026 · Khôi phục Chrome Search cho 1.2.0
+
+- Phase 5 và 7. Widget Search dùng `chrome.search.query` ở tab hiện tại. Quyền `search` và văn bản giải trình cho Store đã được cập nhật. Thiết kế cũ giữ widget và bố cục. Phạm vi không gồm gợi ý hoặc lưu truy vấn.
+- `npm run check` đạt 48 bài. Chrome thử qua New Tab xác nhận truy vấn tiếng Việt chuyển đúng tới Google hoặc DuckDuckGo theo lựa chọn trong cài đặt của từng hồ sơ. Bản build 1.2.0 nằm ở `dist/`.
+
 ## 29/11/2026 · Phiên bản 1.2.0
 
 - Phase 7. Đổi version trong package, lockfile, manifest. Changelog 1.2.0 ghi các tính năng mới sau ZIP 1.1.0. Tài liệu phát hành đã chỉ tới tên gói 1.2.0.

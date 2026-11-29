@@ -11,10 +11,10 @@ function CanvasImage({ id, name }) {
   return url ? <img src={url} alt={name} draggable={false} /> : null
 }
 
-function artwork(layer, language, live, rotateQuotes) {
+function artwork(layer, language, live, rotateQuotes, sample) {
   const { type, props, name } = layer
   if (type === 'image') return <CanvasImage id={props.assetId} name={name} />
-  if (type === 'widget') return <Widget layer={layer} language={language} live={live} rotateQuotes={rotateQuotes} />
+  if (type === 'widget') return <Widget layer={layer} language={language} live={live} rotateQuotes={rotateQuotes} sample={sample} />
   if (type === 'sticker') return <span className="canvas-symbol" aria-hidden="true">{props.symbol}</span>
   if (type === 'text') return <span className="canvas-lettering" style={{
     fontFamily: textFonts[props.font].stack, fontSize: `calc(${props.size / 12} * var(--canvas-unit))`,
@@ -33,7 +33,7 @@ function boxStyle(box) {
   }
 }
 
-export function SceneCanvas({ canvas, editor, language, liveWidgets = false, dockWidgets = false, sceneClockId, rotateQuotes }) {
+export function SceneCanvas({ canvas, editor, language, liveWidgets = false, dockWidgets = false, sceneClockId, rotateQuotes, sampleWidgets }) {
   const layers = (canvas?.layers ?? []).filter((layer) => layer.id !== sceneClockId && (!dockWidgets || layer.type !== 'widget'))
   if (!editor && !layers.some((layer) => !layer.hidden)) return null
   const selected = editor ? layers.filter((layer) => editor.selected.includes(layer.id) && !layer.hidden && !layer.locked) : []
@@ -55,7 +55,7 @@ export function SceneCanvas({ canvas, editor, language, liveWidgets = false, doc
             }}
             onPointerDown={editor && ((event) => editor.onLayer(event, layer.id))}
             onContextMenu={editor?.onMenu && ((event) => editor.onMenu(event, layer.id))}>
-            {artwork(layer, language, liveWidgets, rotateQuotes)}
+            {artwork(layer, language, liveWidgets, rotateQuotes, sampleWidgets)}
             {editor?.widgetsOnly && layer.type === 'widget' && !layer.locked &&
               <span className="canvas-widget-grip" aria-hidden="true"><Move size={14} /></span>}
           </div>

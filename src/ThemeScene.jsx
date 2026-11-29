@@ -10,7 +10,7 @@ import { t } from './i18n.js'
 export { Clock } from './Clock.jsx'
 
 export function ThemeScene({ theme, overrides, background, textLayers, canvas, canvasEditor, language,
-  liveWidgets, dockWidgets, sceneClock, still, effects, motion, className = '', children }) {
+  liveWidgets, dockWidgets, sceneClock, still, effects, motion, sampleWidgets, className = '', children }) {
   const [base, mid, accent] = sceneColors(theme, overrides)
   const wallpaper = (!background || background.type === 'preset') ? theme.wallpaper : null
   const visualBackground = wallpaper ?? background
@@ -39,7 +39,7 @@ export function ThemeScene({ theme, overrides, background, textLayers, canvas, c
           : !canvas?.clockManaged && !hasClockWidget(canvas) && children}
       </SceneText>
       <SceneCanvas canvas={canvas} editor={canvasEditor} language={language} liveWidgets={liveWidgets}
-        dockWidgets={dockWidgets} sceneClockId={sceneClock?.id} rotateQuotes={!motion?.disabled && !motion?.paused} />
+        dockWidgets={dockWidgets} sceneClockId={sceneClock?.id} rotateQuotes={!motion?.disabled && !motion?.paused} sampleWidgets={sampleWidgets} />
     </div>
   )
 }

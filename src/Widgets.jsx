@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Pause, Play, Plus, Search, Trash2 } from 'lucide
 import { t } from './i18n.js'
 import { loadWidgetData, saveWidgetData, watchStudio } from './studioRepository.js'
 import { dailyQuote, localDay } from './typography.js'
-import { calendarModel, readWidgetData, searchUrl, transparentWidgets } from './widgetModel.js'
+import { calendarModel, readWidgetData, transparentWidgets } from './widgetModel.js'
 import { Shortcuts } from './Shortcuts.jsx'
 import { AnalogDial } from './AnalogClock.jsx'
 import { Clock } from './Clock.jsx'
@@ -91,19 +91,28 @@ function Greeting({ config, language }) {
     <time dateTime={now.toISOString()}>{now.toLocaleDateString(localeFor(language), { dateStyle: 'full' })}</time></>
 }
 
-function SearchBox({ config, language, live }) {
+function SearchBox({ language, live }) {
   const [query, setQuery] = useState('')
-  return (
-    <form className="widget-form widget-search-form" onSubmit={(event) => {
-      event.preventDefault()
-      const url = searchUrl(config.engine, query)
-      if (live && url) window.location.assign(url)
-    }}>
+  const [failed, setFailed] = useState(false)
+  async function search(event) {
+    event.preventDefault()
+    const text = query.trim()
+    if (!live || !text) return
+    setFailed(false)
+    try {
+      await chrome.search.query({ text, disposition: 'CURRENT_TAB' })
+    } catch {
+      setFailed(true)
+    }
+  }
+  return <>
+    <form className="widget-form widget-search-form" onSubmit={search}>
       <input type="search" value={query} disabled={!live} aria-label={t('widget_search', language)} maxLength={300}
-        onChange={(event) => setQuery(event.target.value)} placeholder={t('widgetSearchHint', language)} />
+        onChange={(event) => { setQuery(event.target.value); setFailed(false) }} placeholder={t('widgetSearchHint', language)} />
       <button type="submit" disabled={!live} aria-label={t('widget_search', language)}><Search size={16} aria-hidden="true" /></button>
     </form>
-  )
+    {failed && <p className="widget-muted" role="alert">{t('widgetSearchFailed', language)}</p>}
+  </>
 }
 
 function Links({ id, config, language, live }) {
@@ -149,7 +158,7 @@ function Feedback({ error, value, language }) {
   return null
 }
 
-function Todo({ id, language, live }) {
+function Todo({ id, language, live, sample }) {
   const { value, error, mutate } = usePersonal(id, 'todo', live)
   const [input, setInput] = useState('')
   const adding = useRef(false)
@@ -165,6 +174,11 @@ function Todo({ id, language, live }) {
     })) setInput((current) => current.trim() === text ? '' : current)
     adding.current = false
   }
+  if (sample) return <ul className="widget-tasks">
+    {['starterTaskExample', 'starterTaskDone'].map((key, index) => <li key={key}>
+      <label><input type="checkbox" checked={index === 1} disabled /><span>{t(key, language)}</span></label>
+    </li>)}
+  </ul>
   return <>
     <Feedback {...{ error, value, language }} />
     <form className="widget-form" onSubmit={add}>
@@ -186,7 +200,7 @@ function Todo({ id, language, live }) {
   </>
 }
 
-function Notes({ id, language, live }) {
+function Notes({ id, language, live, sample }) {
   const { value, error, mutate } = usePersonal(id, 'notes', live)
   const [draft, setDraft] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -197,6 +211,7 @@ function Notes({ id, language, live }) {
     if (await mutate(() => ({ text: draft }))) setDraft(null)
     setSaving(false)
   }
+  if (sample) return <p className="widget-muted">{t('starterNotesExample', language)}</p>
   return <>
     <Feedback {...{ error, value, language }} />
     <form className="widget-notes" onSubmit={save}>
@@ -207,7 +222,7 @@ function Notes({ id, language, live }) {
   </>
 }
 
-function Quote({ language, live, rotateQuotes }) {
+function Quote({ language, live, rotateQuotes, sample }) {
   const catalog = useDailyQuoteCatalog(live)
   const now = useNow(10000)
   const day = localDay(now)
@@ -236,6 +251,16 @@ function Quote({ language, live, rotateQuotes }) {
     }, delay)
     return () => window.clearTimeout(timer)
   }, [rotating, day, offset, delay, language])
+
+  if (sample) return <div className="widget-quote-carousel">
+    <div ref={body} className="widget-quote-body">
+      <div className="widget-quote-slide"><blockquote>{t('starterQuoteExample', language)}</blockquote></div>
+    </div>
+    <div className="widget-quote-controls" aria-hidden="true">
+      <button disabled type="button"><ArrowLeft size={14} /></button>
+      <button disabled type="button"><ArrowRight size={14} /></button>
+    </div>
+  </div>
 
   return <div className="widget-quote-carousel"
     onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHovered(true) }}
@@ -279,7 +304,7 @@ const views = {
   eventCountdown: EventCountdown, weather: Weather, youtube: YouTube,
 }
 
-export function Widget({ layer, language, live = false, rotateQuotes = false }) {
+export function Widget({ layer, language, live = false, rotateQuotes = false, sample = false }) {
   const { id, props: { kind, config, surface, color, surfaceOpacity } } = layer
   const View = views[kind]
   return <section className="widget-card" data-widget-kind={kind} data-surface={surface} data-live={live}
@@ -289,7 +314,8 @@ export function Widget({ layer, language, live = false, rotateQuotes = false }) 
     aria-label={config.title || t('widget_' + kind, language)}>
     {kind !== 'eventCountdown' && (config.title || !['analog', 'greeting', 'digital'].includes(kind)) &&
       <h3>{config.title || t('widget_' + kind, language)}</h3>}
-    <View key={kind === 'youtube' ? config.videoId + ':' + live : undefined} {...{ id, kind, config, language, live, rotateQuotes }} />
+    <View key={kind === 'youtube' ? config.videoId + ':' + live : undefined}
+      {...{ id, kind, config, language, live, rotateQuotes, sample }} />
   </section>
 }
 

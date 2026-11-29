@@ -1,5 +1,15 @@
 # Tiến độ
 
+## 2026-11-29 · Xem trước bố cục trên hình nền
+
+- Thư viện và luồng tạo theme từ ảnh có năm bố cục EN/VI. Hằng ngày được chọn sẵn khi tạo theme mới. Cả năm mẫu đặt Daily Quote dưới bên phải, gồm Chỉ hình nền. Áp dụng mẫu khác cho theme đã có bố cục hoặc bản nháp canvas lưu thành bản sao.
+- `npm run check` đạt 49 bài và build `dist/`. Kiểm tra Chrome qua `chrome://newtab/` xác nhận năm mẫu đổi trực tiếp trên cùng wallpaper, lưu và giữ bố cục sau khi mở lại, giữ mẫu nguồn khi tạo bản sao, hiển thị Daily Quote tại chiều rộng 390 px, lưu theme từ ảnh WebP tải lên và chuyển nhãn sang tiếng Việt. ZIP chờ chủ dự án đóng.
+
+## 2026-11-29 · Search theo cài đặt Chrome
+
+- Khôi phục Search qua Chrome Search API cho bản 1.2.0. Manifest khai báo quyền `search`, kèm giải trình và chính sách riêng tư trong repo. Không có lưu lịch sử truy vấn hoặc gợi ý trong widget.
+- `npm run check` qua 48 bài. Hai hồ sơ Chrome thử mở đúng công cụ mặc định Google và DuckDuckGo sau khi gửi truy vấn từ New Tab.
+
 ## 2026-11-29 · Chốt số phiên bản 1.2.0
 
 - Đồng bộ package, lockfile, manifest và tài liệu phát hành lên 1.2.0. Đối chiếu ZIP 1.1.0 để tách các mục đồng bộ, Thời tiết, Countdown, YouTube và cải tiến widget sang changelog 1.2.0.

@@ -4,6 +4,7 @@ import { localCanvasPictures, readCanvas } from './canvasModel.js'
 import { personalTypes, readWidgetData } from './widgetModel.js'
 import { hasEffects, readEffects } from './effects.js'
 import { defaultThemeId } from './themeCatalog.js'
+import { defaultStarterLayout, starterCanvas } from './widgetLayouts.js'
 import { assetReferences, catalogTheme, cleanName, defaultWorkspace, defaultWorkspaceId, designParts,
   isCustomThemeId, isThemeId, readDesign, readDesignPart, readThemeCanvas, remapDesign, themeRecord } from './studioData.js'
 
@@ -145,12 +146,26 @@ export function readThemeDesign(themeId, part) {
   })
 }
 
+export function readThemePreview(themeId) {
+  return transaction(['themes', 'drafts'], 'readonly', async (store) => {
+    const theme = await result(store('themes').get(themeId))
+    const draft = await result(store('drafts').getKey(draftId(themeId, 'canvas')))
+    return {
+      ...readDesign(theme),
+      canvas: readThemeCanvas(themeId, theme?.canvas),
+      hasOwnLayout: Boolean(theme?.canvas || draft || isCustomThemeId(themeId)),
+    }
+  })
+}
+
 export async function saveActiveSelection(selection, {
-  background, textLayers, canvas, effects, draftPart, keepBackground = false, sessionOnly = false, previousSelection,
+  background, textLayers, canvas, effects, draftPart, keepBackground = false, sessionOnly = false, previousSelection, layout,
 } = {}) {
+  const layoutCanvas = layout && starterCanvas(layout.id, true)
+  if (layout && !layoutCanvas) throw new StudioError('saveError')
   const editingBackground = background !== undefined
   const editingText = textLayers !== undefined
-  const editingCanvas = canvas !== undefined
+  const editingCanvas = canvas !== undefined || Boolean(layoutCanvas)
   const editingEffects = effects !== undefined
   const editingDesign = editingText || editingCanvas || editingEffects
   const editedBackground = editingBackground ? readBackground(background) : null
@@ -171,7 +186,21 @@ export async function saveActiveSelection(selection, {
       ? editedBackground.type === 'preset' ? null : editedBackground
       : saved?.background ?? null
 
-    const canvasInput = typeof canvas === 'function' ? canvas(readThemeCanvas(selection.themeId, saved?.canvas)) : canvas
+    if (layoutCanvas && (saved?.canvas || custom || await result(store('drafts').getKey(draftId(selection.themeId, 'canvas'))))) {
+      const themeId = newThemeId()
+      const copyBackground = sameTheme && !current.useBackground ? null : nextBackground
+      const copy = themeRecord({
+        ...saved, name: layout.copyName, presetId: saved?.presetId ?? selection.themeId,
+        background: copyBackground, canvas: layoutCanvas, overrides: selection.overrides, updatedAt: Date.now(),
+      }, themeId)
+      if (!copy?.name) throw new StudioError('saveError')
+      await result(themes.add(copy))
+      const applied = { ...selection, themeId, id: activeId, useBackground: Boolean(copyBackground) }
+      if (!sessionOnly) await result(settings.put(applied))
+      return applied
+    }
+
+    const canvasInput = layoutCanvas ?? (typeof canvas === 'function' ? canvas(readThemeCanvas(selection.themeId, saved?.canvas)) : canvas)
     const nextCanvas = readCanvas(editingCanvas ? canvasInput : saved?.canvas)
     const referenced = new Set([
       ...localPictureIds(editedBackground),
@@ -200,7 +229,7 @@ export async function saveActiveSelection(selection, {
     }
     const useBackground = Boolean(nextBackground && (editingBackground
       || (sameTheme ? current.useBackground && (keepBackground || editingDesign) : keepBackground || editingDesign)))
-    const overrides = sameTheme && (editingBackground || editingDesign) ? current.overrides : selection.overrides
+    const overrides = sameTheme && !layoutCanvas && (editingBackground || editingDesign) ? current.overrides : selection.overrides
     if (custom && !editingBackground && !editingDesign) await result(themes.put({ ...saved, overrides }))
     const applied = { ...selection, id: activeId, overrides, useBackground }
     if (designParts.includes(draftPart)) await result(store('drafts').delete(draftId(selection.themeId, draftPart)))
@@ -353,15 +382,15 @@ export async function saveCustomTheme({ id, sourceId, workspaceId, name, overrid
   return record
 }
 
-export async function createPhotoTheme(name, value) {
+export async function createPhotoTheme(name, value, layout = defaultStarterLayout) {
   const background = readBackground(value)
   const ids = localPictureIds(background)
   if (ids.length === 0) throw new StudioError('selectImage')
   const id = newThemeId()
-  const design = readThemeCanvas(defaultThemeId)
-  const layers = new Map(design.layers.map((layer) => [layer.id, crypto.randomUUID()]))
+  const canvas = starterCanvas(layout, true)
+  if (!canvas) throw new StudioError('saveError')
   const theme = themeRecord({
-    ...remapDesign({ canvas: design }, new Map(), layers), background, name, presetId: defaultThemeId,
+    canvas, background, name, presetId: defaultThemeId,
   }, id)
   if (!theme?.name) throw new StudioError('phaseNameRequired')
   await transaction(['assets', 'themes'], 'readwrite', async (store) => {

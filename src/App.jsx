@@ -7,9 +7,10 @@ import { Clock, ThemeScene } from './ThemeScene.jsx'
 import { BackgroundStudio, PhotoThemeStudio } from './BackgroundStudio.jsx'
 import { TextEditor } from './TextEditor.jsx'
 import { VisualEditor } from './VisualEditor.jsx'
-import { readThemeDesign, StudioError } from './studioRepository.js'
+import { readThemePreview, StudioError } from './studioRepository.js'
 import { WidgetFlow } from './Widgets.jsx'
-import { isDefaultClockPosition, orderedWidgets } from './widgetLayouts.js'
+import { defaultStarterLayout, isDefaultClockPosition, orderedWidgets, starterCanvas } from './widgetLayouts.js'
+import { LayoutPicker } from './LayoutPicker.jsx'
 import { hasClockWidget } from './widgetModel.js'
 import { EffectsStudio } from './EffectsStudio.jsx'
 import { motionAttributes, useMotionPreference } from './SceneEffects.jsx'
@@ -94,13 +95,18 @@ function ThemePreview({ theme, active, language, motion, scheduled, tabSelection
   const [accent, setAccent] = useState(initial?.accent ?? theme.colors[2])
   const [saving, setSaving] = useState(false)
   const [savedDesign, setSavedDesign] = useState(null)
+  const [picked, setPicked] = useState(null)
   const isActive = theme.id === active.themeId
   const previewDesign = isActive ? active : savedDesign
-  const autoArrange = previewDesign?.canvas?.widgetLayout?.mode === 'auto'
-  const sceneClock = !autoArrange && previewDesign?.canvas?.layers.find((layer) => !layer.hidden && isDefaultClockPosition(layer))
+  const hasOwnLayout = isActive || savedDesign?.hasOwnLayout
+  const layout = picked ?? (hasOwnLayout ? 'current' : defaultStarterLayout)
+  const starter = layout !== 'current'
+  const canvas = starter ? starterCanvas(layout) : previewDesign?.canvas
+  const autoArrange = canvas?.widgetLayout?.mode === 'auto'
+  const sceneClock = !starter && !autoArrange && canvas?.layers.find((layer) => !layer.hidden && isDefaultClockPosition(layer))
   const background = isActive ? active.background : savedDesign?.background
   const custom = base !== theme.colors[0] || accent !== theme.colors[2]
-  const alreadyApplied = (!scheduled || tabSelection?.themeId === theme.id) && theme.id === active.themeId
+  const alreadyApplied = !starter && (!scheduled || tabSelection?.themeId === theme.id) && isActive
     && base === (active.overrides?.base ?? theme.colors[0])
     && accent === (active.overrides?.accent ?? theme.colors[2])
 
@@ -115,19 +121,23 @@ function ThemePreview({ theme, active, language, motion, scheduled, tabSelection
   }, [])
 
   useEffect(() => {
-    if (isActive) return
     let alive = true
-    readThemeDesign(theme.id).then((design) => {
+    readThemePreview(theme.id).then((design) => {
       if (alive) setSavedDesign(design)
     }).catch(() => {
-      // Keep the preset preview usable when the saved design cannot be loaded.
+      if (alive) setSavedDesign({ hasOwnLayout: true })
     })
     return () => { alive = false }
-  }, [theme.id, isActive])
+  }, [theme.id])
 
   async function apply() {
     setSaving(true)
-    if (await onApply(theme.id, custom ? { base, accent } : null, { keepBackground: true })) {
+    const suffix = ' · ' + t('starter_' + layout, language)
+    const options = {
+      keepBackground: true,
+      ...(starter && { layout: { id: layout, copyName: name.slice(0, 60 - suffix.length).trimEnd() + suffix } }),
+    }
+    if (await onApply(theme.id, custom ? { base, accent } : null, options)) {
       onClose()
       onApplied()
     } else setSaving(false)
@@ -147,12 +157,20 @@ function ThemePreview({ theme, active, language, motion, scheduled, tabSelection
       </div>
       <div {...motionAttributes(previewDesign?.effects, motion)}>
         <ThemeScene theme={theme} overrides={custom ? { base, accent } : null} background={background}
-          textLayers={previewDesign?.textLayers} canvas={previewDesign?.canvas} dockWidgets={autoArrange} sceneClock={sceneClock}
-          effects={previewDesign?.effects} motion={motion} language={language} className="dialog-scene">
+          textLayers={previewDesign?.textLayers} canvas={canvas} dockWidgets={autoArrange} sceneClock={sceneClock}
+          effects={previewDesign?.effects} motion={motion} language={language} className="dialog-scene" sampleWidgets={starter}>
           <Clock language={language} />
         </ThemeScene>
-        {autoArrange && <WidgetFlow layers={orderedWidgets(previewDesign.canvas).filter((layer) => !layer.hidden)} language={language} />}
+        {autoArrange && <WidgetFlow layers={orderedWidgets(canvas).filter((layer) => !layer.hidden)} language={language} />}
       </div>
+      <LayoutPicker value={layout} onChange={setPicked} language={language}
+        showCurrent={hasOwnLayout} disabled={saving || !savedDesign}>
+        <button type="button" className="primary-button starter-apply" disabled={saving || !savedDesign || alreadyApplied} onClick={apply}>
+          <Check size={17} aria-hidden="true" />
+          {t(alreadyApplied ? 'applied' : starter && savedDesign?.hasOwnLayout
+            ? 'starterApplyCopy' : scheduled ? 'scheduleApplySession' : 'apply', language)}
+        </button>
+      </LayoutPicker>
       <fieldset className="customization" disabled={saving}>
         <legend>{t('customize', language)}</legend>
         <div className="color-options">
@@ -176,9 +194,6 @@ function ThemePreview({ theme, active, language, motion, scheduled, tabSelection
         </button>
         <button className="secondary-button" disabled={saving} onClick={() => onEdit(theme.id, 'effects')}>
           <Sparkles size={16} aria-hidden="true" /> {t('effectTitle', language)}
-        </button>
-        <button className="primary-button" disabled={saving || alreadyApplied} onClick={apply}>
-          <Check size={17} aria-hidden="true" /> {t(alreadyApplied ? 'applied' : scheduled ? 'scheduleApplySession' : 'apply', language)}
         </button>
       </div>
     </dialog>
@@ -305,7 +320,7 @@ function TabRail({ language, focusMode, onFocus, showResume, onResume, onCustomi
 function TabWidgetPages({ widgets, language, themeId, width, height, compact, rotateQuotes }) {
   const [page, setPage] = useState(0)
   const quoteIds = [defaultQuoteId, defaultWidgetId(defaultQuoteId, themeId)]
-  const defaultQuoteOnly = widgets.length === 1 && quoteIds.includes(widgets[0].id)
+  const defaultQuoteOnly = widgets.length === 1 && widgets[0].props.kind === 'quote'
   const starterIds = [...quoteIds, defaultWidgetId(defaultSearchId, themeId), defaultWidgetId(defaultLinksId, themeId)]
   const starterStack = compact && widgets.every(({ id }) => starterIds.includes(id))
   const singleColumn = defaultQuoteOnly || starterStack
