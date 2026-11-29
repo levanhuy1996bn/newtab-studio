@@ -114,6 +114,12 @@ The extension uses geolocation only after the user turns on location in the Weat
 When the user chooses Play here in the optional YouTube widget, the extension requests access to www.youtube.com. A rule adds Mango's app identifier as the Referer for YouTube embed subframes initiated by this extension. This identifies the embed client to YouTube and leaves ordinary browsing and other YouTube requests outside that rule.
 ```
 
+### Lý do yêu cầu quyền search
+
+```text
+The New Tab Search widget calls chrome.search only when the user submits a search. Chrome sends the query to the user's default search provider. Mango does not store or sync the query.
+```
+
 ### Mã từ xa
 
 No. All executable code is included in the extension package. User-initiated searches and shortcuts open external web pages in Chrome.
@@ -134,9 +140,9 @@ Trước khi gửi bản 1.2.0, chủ tài khoản cập nhật Gist bằng chí
 
 ### Khai báo sử dụng dữ liệu và ba ô xác nhận
 
-Thiết kế, ảnh, ghi chú, công việc và tùy chọn được lưu trong hồ sơ Chrome. Khi bật Đồng bộ đám mây, Supabase Auth và Google xử lý đăng nhập. Tiện ích đồng bộ dữ liệu tài khoản, theme đủ điều kiện, ghi chú và liên kết nhanh đã lưu. Tiện ích giữ ảnh tải lên và lịch sử duyệt web trên máy. Khi người dùng gửi tìm kiếm hoặc mở lối tắt, Chrome điều hướng đến dịch vụ họ chọn. Truy vấn được gửi đến công cụ tìm kiếm đã chọn.
+Thiết kế, ảnh, ghi chú, công việc và tùy chọn được lưu trong hồ sơ Chrome. Khi bật Đồng bộ đám mây, Supabase Auth và Google xử lý đăng nhập. Tiện ích đồng bộ dữ liệu tài khoản, theme đủ điều kiện, ghi chú và liên kết nhanh đã lưu. Tiện ích giữ ảnh tải lên và lịch sử duyệt web trên máy. Khi người dùng gửi tìm kiếm hoặc mở lối tắt, Chrome điều hướng đến dịch vụ họ chọn. Chrome gửi truy vấn tới công cụ tìm kiếm mặc định.
 
-Ba ô trong ảnh là phần xác nhận của chủ tài khoản Developer Dashboard. Đối chiếu chính sách và gói tải lên rồi tự xác nhận các nội dung về bán hoặc chuyển dữ liệu, giới hạn sử dụng theo mục đích duy nhất và không sử dụng dữ liệu cho mục đích tín dụng hoặc cho vay. Gói hiện tại khai báo `storage`, `identity`, `geolocation`, `declarativeNetRequestWithHostAccess`, cùng quyền tùy chọn `history`, `favicon` và quyền truy cập YouTube theo thao tác phát. Khi điền khai báo, đối chiếu dữ liệu xác thực, nội dung đồng bộ và vị trí gửi đến Open-Meteo với cách sử dụng nêu trong chính sách. [Hướng dẫn điền Privacy](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy)
+Ba ô trong ảnh là phần xác nhận của chủ tài khoản Developer Dashboard. Đối chiếu chính sách và gói tải lên rồi tự xác nhận các nội dung về bán hoặc chuyển dữ liệu, giới hạn sử dụng theo mục đích duy nhất và không sử dụng dữ liệu cho mục đích tín dụng hoặc cho vay. Gói hiện tại khai báo `storage`, `identity`, `geolocation`, `search`, `declarativeNetRequestWithHostAccess`, cùng quyền tùy chọn `history`, `favicon` và quyền truy cập YouTube theo thao tác phát. Khi điền khai báo, đối chiếu dữ liệu xác thực, nội dung đồng bộ và vị trí gửi đến Open-Meteo với cách sử dụng nêu trong chính sách. [Hướng dẫn điền Privacy](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy)
 
 ## Tài nguyên hình ảnh
 

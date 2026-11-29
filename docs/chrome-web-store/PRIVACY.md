@@ -32,7 +32,7 @@ Daily Quote may connect to Supabase once per 24 hours from each active Chrome pr
 
 If you enable Use Chrome site icons in Shortcut settings, the extension asks for optional favicon access. It uses the current Chrome profile’s favicon cache to display icons for shortcuts. The extension reads these icons locally and does not send shortcut addresses to an icon service.
 
-When you submit a search, Chrome navigates to the selected search provider and the query is sent to that provider. When you open a shortcut or a link, Chrome navigates to the chosen site. Those services handle the visit under their own privacy policies.
+When you submit a search, Chrome sends the query to your default search engine. Mango does not store or sync queries. When you open a shortcut or a link, Chrome navigates to the chosen site. Those services handle the visit under their own privacy policies.
 
 A theme export can include design text, links configured in the design, and images used by the theme. A full backup can also include uploaded images, drafts, saved shortcuts, notes, to-do items, timer state, and preferences. These files are saved to a location you choose and can be imported into another Chrome profile. The extension does not send these files to a server.
 
@@ -78,7 +78,7 @@ Daily Quote có thể kết nối Supabase tối đa một lần mỗi 24 giờ 
 
 Khi bạn bật Dùng biểu tượng trang web của Chrome trong Cài đặt lối tắt, tiện ích yêu cầu quyền favicon tùy chọn. Tiện ích đọc biểu tượng đã lưu trong hồ sơ Chrome hiện tại để hiển thị trên lối tắt. Việc đọc thực hiện trên thiết bị và địa chỉ lối tắt không được gửi đến dịch vụ biểu tượng.
 
-Khi bạn gửi tìm kiếm, Chrome mở công cụ tìm kiếm đã chọn và gửi truy vấn đến dịch vụ đó. Khi bạn mở lối tắt hoặc liên kết, Chrome điều hướng đến trang tương ứng. Các dịch vụ này xử lý lượt truy cập theo chính sách quyền riêng tư của họ.
+Khi bạn gửi tìm kiếm, Chrome chuyển truy vấn tới công cụ tìm kiếm mặc định. Mango không lưu hoặc đồng bộ truy vấn. Khi bạn mở lối tắt hoặc liên kết, Chrome điều hướng đến trang tương ứng. Các dịch vụ này xử lý lượt truy cập theo chính sách quyền riêng tư của họ.
 
 Tệp xuất theme có thể chứa văn bản thiết kế, liên kết trong thiết kế và ảnh theme sử dụng. Bản sao lưu đầy đủ có thể chứa thêm ảnh tải lên, bản nháp, lối tắt đã lưu, ghi chú, việc cần làm, trạng thái bộ đếm và tùy chọn. Bạn chọn nơi lưu tệp và có thể nhập vào hồ sơ Chrome khác. Tiện ích không gửi các tệp này đến máy chủ.
 

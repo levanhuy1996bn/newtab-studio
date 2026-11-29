@@ -25,13 +25,13 @@ export function CountdownFields({ config, language, onChange, disabled, showTitl
   </div>
 }
 
-export function Countdown({ id, config, language, now, live }) {
+export function Countdown({ id, config, language, now, live, sample }) {
   const save = useContext(CountdownSaveContext)
   const [draft, setDraft] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   const target = eventTime(config)
-  const title = config.title || t('widget_eventCountdown', language)
+  const title = config.title || t(sample ? 'starterCountdownExample' : 'widget_eventCountdown', language)
   const fields = draft ?? config
 
   async function submit(event) {

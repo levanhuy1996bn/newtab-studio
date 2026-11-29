@@ -15,7 +15,7 @@
       "32": "icons/icon-32.png"
     }
   },
-  "permissions": ["storage", "identity", "geolocation", "declarativeNetRequestWithHostAccess"],
+  "permissions": ["storage", "identity", "geolocation", "search", "declarativeNetRequestWithHostAccess"],
   "optional_permissions": ["history", "favicon"],
   "optional_host_permissions": ["https://www.youtube.com/*"],
   "content_security_policy": {

@@ -8,7 +8,7 @@ export const widgetRegistry = {
   digital: { size: [320, 142], defaults: { ...heading, hourCycle: '24', seconds: false } },
   analog: { size: [210, 210], defaults: { ...heading, seconds: true, face: 'ivory', markings: 'numbers' } },
   greeting: { size: [360, 156], defaults: { ...heading, name: '' } },
-  search: { size: [460, 114], defaults: { ...heading, engine: 'google' } },
+  search: { size: [460, 114], defaults: heading },
   links: { size: [330, 160], defaults: { ...heading, links: [] } },
   calendar: { size: [335, 300], defaults: heading },
   todo: { size: [340, 250], defaults: heading },
@@ -24,11 +24,6 @@ export const transparentWidgets = new Set(['digital', 'greeting', 'analog', 'sea
 export const countdownAppearances = ['gradient', 'ring', 'calendar']
 export const countdownLimit = 3
 export const widgetLimits = { eventCountdown: countdownLimit, youtube: 1 }
-export const searchEngines = {
-  google: ['Google', 'https://www.google.com/search', 'q'],
-  duckduckgo: ['DuckDuckGo', 'https://duckduckgo.com/', 'q'],
-  bing: ['Bing', 'https://www.bing.com/search', 'q'],
-}
 
 const trim = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : ''
 export const shortcutLimit = 12
@@ -42,15 +37,6 @@ export function httpUrl(value) {
   } catch {
     return null
   }
-}
-
-export function searchUrl(engine, query) {
-  const value = trim(query, 300)
-  if (!value) return null
-  const [, address, key] = searchEngines[Object.hasOwn(searchEngines, engine) ? engine : 'google']
-  const url = new URL(address)
-  url.searchParams.set(key, value)
-  return url.href
 }
 
 export function readShortcut(link) {
@@ -89,7 +75,6 @@ export function readWidget(kind, input) {
     config.markings = analogMarkings.includes(value.markings) ? value.markings : defaults.markings
   }
   if (kind === 'greeting') config.name = trim(value.name, 36)
-  if (kind === 'search' && Object.hasOwn(searchEngines, value.engine)) config.engine = value.engine
   if (kind === 'links' && Array.isArray(value.links)) {
     config.links = value.links.slice(0, shortcutLimit).flatMap((link) => {
       const url = httpUrl(link?.url)

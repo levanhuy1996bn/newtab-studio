@@ -5,7 +5,7 @@ import { canvasSize, clamp, minLayerSize, stickers } from './canvasModel.js'
 import { t } from './i18n.js'
 import { StudioColor, StudioRange } from './StudioFields.jsx'
 import { textFonts } from './typography.js'
-import { httpUrl, searchEngines, shortcutLimit, transparentWidgets } from './widgetModel.js'
+import { httpUrl, shortcutLimit, transparentWidgets } from './widgetModel.js'
 import { AnalogOptions } from './AnalogClock.jsx'
 
 export function canvasLayerName(layer, language) {
@@ -79,7 +79,7 @@ function WidgetSettings({ props, update, language }) {
     </label>}
     {kind === 'greeting' && <Field text label={t('widgetDisplayName', language)} value={config.name}
       update={(name) => patch({ name })} />}
-    {kind === 'search' && field('engine', Object.entries(searchEngines).map(([id, [name]]) => [id, name]))}
+    {kind === 'search' && <p className="studio-muted">{t('widgetSearchProvider', language)}</p>}
     {kind === 'links' && <LinkFields links={config.links} update={(links) => patch({ links })} language={language} />}
     {kind === 'eventCountdown' && <CountdownFields config={config} language={language} onChange={patch} />}
     {kind === 'youtube' && <YouTubeField videoId={config.videoId} language={language}

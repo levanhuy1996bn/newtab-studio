@@ -9,6 +9,8 @@ import { Clock, ThemeScene } from './ThemeScene.jsx'
 import { createPhotoTheme, readThemeDesign, StudioError } from './studioRepository.js'
 import { defaultThemeId, isCustomThemeId, localized, sceneColors, themesById } from './themeCatalog.js'
 import { syncableTheme } from './cloudModel.js'
+import { LayoutPicker } from './LayoutPicker.jsx'
+import { defaultStarterLayout, starterCanvas } from './widgetLayouts.js'
 
 const modes = [
   ['preset', Layers, 'presetBackground'],
@@ -206,6 +208,7 @@ export function BackgroundStudio({ theme, overrides, language, onApply, onApplie
 
 export function PhotoThemeStudio({ language, onCreated }) {
   const [background, setBackground] = useState(() => readBackground({ type: 'image' }))
+  const [layout, setLayout] = useState(defaultStarterLayout)
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -216,7 +219,7 @@ export function PhotoThemeStudio({ language, onCreated }) {
     setBusy(true)
     setError(null)
     try {
-      await createPhotoTheme(name, background)
+      await createPhotoTheme(name, background, layout)
       onCreated()
     } catch (problem) {
       setError(problem instanceof StudioError ? problem.code : 'saveError')
@@ -229,10 +232,11 @@ export function PhotoThemeStudio({ language, onCreated }) {
       <div><h1>{t('photoThemeNew', language)}</h1><p>{t('photoThemeHint', language)}</p></div>
     </div>
     <div className="studio-workspace">
-      <ThemeScene theme={themesById.get(defaultThemeId)} background={needsImage(background) ? { type: 'solid', color: '#172b28' } : background}
-        language={language} className="studio-scene">
-        <Clock language={language} />
-      </ThemeScene>
+      <div className="photo-layout-preview">
+        <ThemeScene theme={themesById.get(defaultThemeId)} background={needsImage(background) ? { type: 'solid', color: '#172b28' } : background}
+          language={language} className="dialog-scene" canvas={starterCanvas(layout)} sampleWidgets />
+        <LayoutPicker value={layout} onChange={setLayout} language={language} disabled={busy} />
+      </div>
       <form className="studio-panel studio-settings" onSubmit={save}>
         <fieldset className="studio-controls" disabled={busy}>
           <label className="text-field"><span>{t('phaseName', language)}</span>

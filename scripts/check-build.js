@@ -13,7 +13,7 @@ const pkg = await readJson('../package.json')
 
 assert.equal(manifest.manifest_version, 3)
 assert.equal(manifest.version, pkg.version)
-assert.deepEqual(manifest.permissions, ['storage', 'identity', 'geolocation', 'declarativeNetRequestWithHostAccess'])
+assert.deepEqual(manifest.permissions, ['storage', 'identity', 'geolocation', 'search', 'declarativeNetRequestWithHostAccess'])
 assert.deepEqual(manifest.optional_permissions, ['history', 'favicon'])
 assert.deepEqual(manifest.chrome_url_overrides, { newtab: 'index.html' })
 assert.equal(manifest.host_permissions, undefined)
