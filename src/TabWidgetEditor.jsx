@@ -1,21 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, X } from 'lucide-react'
-import { canvasLimit, makeLayer, readCanvas } from './canvasModel.js'
+import { ChevronDown, Plus, X } from 'lucide-react'
+import { canvasLimit, countWidgetLayers, makeLayer, readCanvas, widgetAtLimit } from './canvasModel.js'
 import { moveLayers, resizeLayers } from './canvasGeometry.js'
 import { t } from './i18n.js'
 import { StudioError } from './studioRepository.js'
 import { useCanvasGesture } from './useCanvasGesture.js'
 import { insertWidget } from './widgetLayouts.js'
-import { widgetKinds } from './widgetModel.js'
+import { countdownLimit, widgetKinds, widgetLimits } from './widgetModel.js'
 import { AnalogOptions } from './AnalogClock.jsx'
+import { CountdownFields } from './Countdown.jsx'
+import { YouTubeField } from './YouTube.jsx'
 
 const directions = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }
+const quickConfig = { analog: ['face', 'markings', 'seconds'], eventCountdown: ['title', 'date', 'time', 'appearance'], youtube: ['videoId'] }
 
 function applyWidgetDraft(saved, original, draft, layoutChanged) {
   const before = new Map(original.layers.map((layer) => [layer.id, layer]))
   const after = new Map(draft.map((layer) => [layer.id, layer]))
   const additions = draft.filter((layer) => !before.has(layer.id))
   if (saved.layers.length + additions.length > canvasLimit) throw new StudioError('widgetNoSpace')
+  for (const [kind, limit] of Object.entries(widgetLimits)) {
+    if (countWidgetLayers(saved.layers, kind) + countWidgetLayers(additions, kind) > limit) throw new StudioError(kind + 'Limit')
+  }
   const layers = saved.layers.map((layer) => {
     const previous = before.get(layer.id)
     const next = after.get(layer.id)
@@ -30,9 +36,10 @@ function applyWidgetDraft(saved, original, draft, layoutChanged) {
     if (previous.props.surfaceOpacity !== next.props.surfaceOpacity) {
       changes.props = { ...layer.props, surfaceOpacity: next.props.surfaceOpacity }
     }
-    if (layer.props.kind === 'analog' && next.props.config !== previous.props.config) {
+    const configKeys = quickConfig[layer.props.kind]
+    if (configKeys && next.props.config !== previous.props.config) {
       const config = { ...layer.props.config }
-      for (const key of ['face', 'markings', 'seconds']) {
+      for (const key of configKeys) {
         if (previous.props.config[key] !== next.props.config[key]) config[key] = next.props.config[key]
       }
       changes.props = { ...(changes.props ?? layer.props), config }
@@ -72,6 +79,10 @@ export function TabWidgetEditor({ active, language, onApply, onClose, children }
   function chooseWidget(kind, id, show) {
     setError('')
     if (!id) {
+      if (widgetAtLimit(layers, kind)) {
+        setError(kind + 'Limit')
+        return
+      }
       if (layers.length >= canvasLimit) {
         setError('widgetNoSpace')
         return
@@ -138,6 +149,13 @@ export function TabWidgetEditor({ active, language, onApply, onClose, children }
   }
   const name = (layer) => layer.props.config.title || t('widget_' + layer.props.kind, language)
   const canvas = { ...original, layers: gesture.preview?.layers ?? layers }
+  const configDisabled = saving || Boolean(gesture.preview)
+  function changeConfig(values) {
+    if (values.appearance) showPicker(false)
+    setLayers((current) => current.map((layer) => layer.id === selected?.id ? {
+      ...layer, props: { ...layer.props, config: { ...layer.props.config, ...values } },
+    } : layer))
+  }
 
   return children(canvas, editor, <section id="tab-widget-editor" className="tab-widget-editor"
     aria-label={t('widgetEditTab', language)} onKeyDown={(event) => {
@@ -159,11 +177,19 @@ export function TabWidgetEditor({ active, language, onApply, onClose, children }
           {widgetKinds.map((kind) => {
             const existing = widgets.filter((layer) => layer.props.kind === kind)
             const options = existing.length ? existing : [null]
-            return options.map((layer, index) => <label key={layer?.id ?? kind}>
+            const controls = options.map((layer, index) => <label key={layer?.id ?? kind}>
               <input type="checkbox" checked={Boolean(layer && !layer.hidden)} disabled={saving || Boolean(gesture.preview)}
                 onChange={(event) => chooseWidget(kind, layer?.id, event.target.checked)} />
               <span>{layer ? name(layer) : t('widget_' + kind, language)}{existing.length > 1 && ` (${index + 1})`}</span>
             </label>)
+            if (kind === 'eventCountdown' && existing.length > 0) {
+              controls.push(<button key="add-countdown" type="button" className="tab-add-countdown"
+                disabled={configDisabled || existing.length >= countdownLimit}
+                onClick={() => chooseWidget(kind)}>
+                <Plus size={14} aria-hidden="true" /> {t('countdownAdd', language)} ({existing.length}/{countdownLimit})
+              </button>)
+            }
+            return controls
           })}
         </div>
       </div>
@@ -188,11 +214,11 @@ export function TabWidgetEditor({ active, language, onApply, onClose, children }
         <output>{selected.props.surfaceOpacity}%</output>
       </label>}
       {selected?.props.kind === 'analog' && <AnalogOptions config={selected.props.config} language={language}
-        disabled={saving || Boolean(gesture.preview)} onChange={(values) => {
-          setLayers(layers.map((layer) => layer.id === selected.id ? {
-            ...layer, props: { ...layer.props, config: { ...layer.props.config, ...values } },
-          } : layer))
-        }} />}
+        disabled={configDisabled} onChange={changeConfig} />}
+      {selected?.props.kind === 'eventCountdown' && <CountdownFields config={selected.props.config} language={language}
+        disabled={configDisabled} onChange={changeConfig} showTitle />}
+      {selected?.props.kind === 'youtube' && <YouTubeField key={selected.id} videoId={selected.props.config.videoId}
+        language={language} disabled={configDisabled} onChange={(videoId) => changeConfig({ videoId })} />}
       <button type="button" className="tab-widget-tool tab-widget-save" disabled={!dirty || saving || Boolean(gesture.preview)}
         onClick={save}>{t(saving ? 'widgetSavingTab' : 'widgetSaveTab', language)}</button>
       <button type="button" className="tab-widget-tool" aria-label={t('cancel', language)} title={t('cancel', language)}

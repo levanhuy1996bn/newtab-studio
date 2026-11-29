@@ -10,7 +10,7 @@ Phase 7 tạo bản phát hành. Kiểm tra chính sách và yêu cầu dashboar
 4. Chuẩn bị chính sách riêng tư phù hợp các tính năng thực tế, mô tả storage, tệp nhập/xuất, cách xóa dữ liệu và trường hợp mở công cụ tìm kiếm hoặc lối tắt bên ngoài.
 5. Giải trình quyền `storage` để lưu tùy chọn và quyền tùy chọn `history` cho Liên kết nhanh. Kiểm tra mục đích duy nhất là cá nhân hóa New Tab và rà toàn bộ mã/asset chạy local.
 
-## Tài liệu và ảnh bản 1.1.0
+## Tài liệu và ảnh bản 1.2.0
 
 - [Store Listing EN/VI và nội dung điền Privacy](chrome-web-store/LISTING.md)
 - [Logo xoài chữ X mẫu 01–03](chrome-web-store/logo-preview.png), [mẫu 04–06](chrome-web-store/logo-preview-v2.png) và [tệp SVG/PNG](chrome-web-store/logos/)
@@ -18,6 +18,10 @@ Phase 7 tạo bản phát hành. Kiểm tra chính sách và yêu cầu dashboar
 - Chủ dự án đã cung cấp Gist cho [chính sách riêng tư EN/VI](chrome-web-store/PRIVACY.md). URL để điền và trạng thái xác minh nằm trong [Store Listing](chrome-web-store/LISTING.md#url-chính-sách-riêng-tư).
 
 ## Đóng gói và gửi
+
+Để build có cập nhật Daily Quote từ Supabase, đặt `VITE_SUPABASE_URL` và `VITE_SUPABASE_PUBLISHABLE_KEY` trong `.env.local`. Lấy ở Connect trong Dashboard và dùng khóa bắt đầu bằng `sb_publishable_`. Bảng `public.quotes` cấp quyền đọc với RLS giới hạn các dòng đã xuất bản. Vite thêm đúng nguồn Supabase vào CSP khi dựng bản cài. [Khóa API Supabase](https://supabase.com/docs/guides/getting-started/api-keys#find-your-keys)
+
+Đồng bộ cá nhân dùng cùng cấu hình trên. Chạy [cloud-sync.sql](supabase/cloud-sync.sql) trong Supabase, bật nhà cung cấp Google và thêm URL chuyển hướng `https://EXTENSION_ID.chromiumapp.org/auth/callback` cho từng ID cài đặt. Trước khi gửi lên Chrome Web Store, cập nhật phần khai báo `identity` và chính sách quyền riêng tư theo [Store Listing](chrome-web-store/LISTING.md).
 
 ```bash
 npm run package

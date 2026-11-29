@@ -33,10 +33,10 @@ function AssetCard({ picture, selected, order, onSelect, onDelete, language, dis
   )
 }
 
-export function AssetLibrary({ background, onSelect, language, disabled }) {
+export function AssetLibrary({ background, onSelect, language, disabled, source }) {
   const fileInput = useRef(null)
   const operation = useRef(false)
-  const [tab, setTab] = useState('bundled')
+  const [tab, setTab] = useState(source ?? 'bundled')
   const [library, setLibrary] = useState(null)
   const [problem, setProblem] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -48,6 +48,7 @@ export function AssetLibrary({ background, onSelect, language, disabled }) {
   const selectionFull = background.type === 'slideshow' && ids.length >= maxSlides
 
   useEffect(() => {
+    if (source === 'bundled') return
     let alive = true
     let generation = 0
     async function refresh() {
@@ -71,7 +72,7 @@ export function AssetLibrary({ background, onSelect, language, disabled }) {
       alive = false
       unsubscribe()
     }
-  }, [])
+  }, [source])
 
   async function run(task, fallback) {
     if (operation.current || disabled) return
@@ -108,16 +109,16 @@ export function AssetLibrary({ background, onSelect, language, disabled }) {
     <section className="studio-panel asset-library" aria-labelledby="asset-library-title">
       <div className="asset-library-heading">
         <h2 id="asset-library-title">{t('assetLibrary', language)}</h2>
-        <div className="asset-tabs" role="group" aria-label={t('assetLibrary', language)}>
+        {!source && <div className="asset-tabs" role="group" aria-label={t('assetLibrary', language)}>
           {['bundled', 'uploads'].map((key) => (
             <button key={key} className="chip" type="button" aria-pressed={tab === key}
               onClick={() => { setTab(key); setProblem(null); setPendingDelete(null) }}>
               {t(key, language)}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
-      <div className="upload-zone" data-dragging={dragging}
+      {source !== 'bundled' && <div className="upload-zone" data-dragging={dragging}
         onDragOver={(event) => { event.preventDefault(); setDragging(true) }}
         onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setDragging(false) }}
         onDrop={(event) => { event.preventDefault(); setDragging(false); upload(event.dataTransfer.files[0]) }}>
@@ -129,7 +130,7 @@ export function AssetLibrary({ background, onSelect, language, disabled }) {
           <ImagePlus size={17} aria-hidden="true" /> {t(busy ? 'working' : 'uploadImage', language)}
         </button>
         <span>{t('uploadHint', language)}</span>
-      </div>
+      </div>}
       {problem && <p className="error-message" role="alert">{t(problem, language)}</p>}
       {selectionFull && <p className="studio-muted" role="status">{t('slideLimit', language)}</p>}
       {pendingDelete && (

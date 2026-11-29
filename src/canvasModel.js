@@ -1,6 +1,6 @@
 import { bundledById } from './background.js'
 import { textFonts } from './typography.js'
-import { readWidget, widgetRegistry } from './widgetModel.js'
+import { readWidget, transparentWidgets, widgetLimits, widgetRegistry } from './widgetModel.js'
 
 export const canvasSize = { width: 1200, height: 675 }
 export const canvasLimit = 64
@@ -10,6 +10,10 @@ export const defaultWidgetSurfaceOpacity = 26
 export const canvasTypes = ['rect', 'ellipse', 'frame', 'sticker', 'image', 'text', 'widget']
 export const stickers = ['✦', '☾', '♥', '✿', '✶', '☀', '🌿', '☁️', '✨', '🌙']
 const validId = (id) => typeof id === 'string' && /^[\w-]{1,64}$/.test(id)
+export const countWidgetLayers = (layers, kind) =>
+  layers.filter((layer) => layer.type === 'widget' && layer.props?.kind === kind).length
+export const widgetAtLimit = (layers, kind) =>
+  Object.hasOwn(widgetLimits, kind) && countWidgetLayers(layers, kind) >= widgetLimits[kind]
 
 export function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value))
@@ -59,18 +63,22 @@ export function readCanvas(value) {
     if (item.type === 'widget') {
       const config = readWidget(props.kind, props.config)
       if (!config) continue
+      if (widgetAtLimit(layers, props.kind)) continue
+      const transparent = transparentWidgets.has(props.kind)
       Object.assign(layer.props, {
         kind: props.kind, config,
-        surface: ['glass', 'paper', 'clear'].includes(props.surface) ? props.surface : 'glass',
-        surfaceOpacity: number(props.surfaceOpacity, 0, 100, defaultWidgetSurfaceOpacity),
+        surface: transparent ? 'clear' : ['glass', 'paper', 'clear'].includes(props.surface) ? props.surface : 'glass',
+        ...(!transparent && { surfaceOpacity: number(props.surfaceOpacity, 0, 100, defaultWidgetSurfaceOpacity) }),
       })
-      if (!props.color) layer.props.color = '#fffdf4'
+      if (!props.color || (transparent && props.surface === 'paper' && props.color === '#202a25')) layer.props.color = '#fffdf4'
+      if (transparent) layer.opacity = 100
     }
     layers.push(layer)
     ids.add(item.id)
     if (layers.length === canvasLimit) break
   }
   const canvas = { layers: tidyGroups(layers) }
+  if (value?.clockManaged === true) canvas.clockManaged = true
   const widgetIds = new Set(layers.filter(({ type }) => type === 'widget').map(({ id }) => id))
   const layout = value?.widgetLayout
   const order = Array.isArray(layout?.order) ? layout.order.filter((id) => widgetIds.delete(id)) : []
@@ -109,16 +117,19 @@ export function tidyGroups(layers) {
 
 export function duplicateLayers(layers, ids, newId) {
   const groupIds = new Map()
-  const copies = layers.filter((layer) => ids.includes(layer.id)).map((layer) => {
+  const copies = []
+  for (const layer of layers) {
+    if (!ids.includes(layer.id) || copies.length + layers.length >= canvasLimit) continue
+    if (layer.type === 'widget' && widgetAtLimit([...layers, ...copies], layer.props.kind)) continue
     if (layer.groupId && !groupIds.has(layer.groupId)) groupIds.set(layer.groupId, newId())
-    return {
+    copies.push({
       ...layer, id: newId(), locked: false,
       x: clamp(layer.x + canvasGrid, 0, canvasSize.width - layer.width),
       y: clamp(layer.y + canvasGrid, 0, canvasSize.height - layer.height),
       groupId: groupIds.get(layer.groupId) ?? null,
-    }
-  })
-  return tidyGroups(copies.slice(0, Math.max(0, canvasLimit - layers.length)))
+    })
+  }
+  return tidyGroups(copies)
 }
 
 export function reorderLayers(layers, ids, direction) {

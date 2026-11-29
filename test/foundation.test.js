@@ -4,20 +4,47 @@ import { readActiveTheme } from '../src/preferences.js'
 import { defaultThemeId, filterThemes, galleryCategories, themes, themesById } from '../src/themeCatalog.js'
 import { bundledById } from '../src/background.js'
 import { canvasSize } from '../src/canvasModel.js'
-import { defaultQuoteId, readThemeCanvas } from '../src/studioData.js'
+import { defaultQuoteId, defaultWidgetId, readThemeCanvas } from '../src/studioData.js'
+import { isDefaultClockPosition } from '../src/widgetLayouts.js'
+import { bundledShortcutIcon, starterShortcuts } from '../src/shortcutCatalog.js'
 
-test('presets default to a Daily quote in the lower right until a canvas is saved', () => {
+test('presets place the Clock, Search, Quick links and Daily quote in the default layout', () => {
   const canvas = readThemeCanvas(defaultThemeId)
-  assert.equal(canvas.layers.length, 1)
-  const [quote] = canvas.layers
-  assert.equal(quote.id, defaultQuoteId)
+  assert.deepEqual(canvas.layers.map(({ props }) => props.kind), ['digital', 'search', 'links', 'quote'])
+  const [clock, search, links, quote] = canvas.layers
+  assert.equal(isDefaultClockPosition(clock), true)
+  assert.equal(clock.props.surface, 'clear')
+  assert.equal(search.x, links.x)
+  assert.ok(search.y + search.height <= links.y)
+  assert.deepEqual(links.props.config.links, starterShortcuts)
+  assert.equal(quote.id, defaultWidgetId(defaultQuoteId, defaultThemeId))
   assert.equal(quote.props.kind, 'quote')
   assert.equal(quote.x + quote.width, canvasSize.width)
   assert.equal(quote.y + quote.height, canvasSize.height)
-  assert.equal(readThemeCanvas(defaultThemeId, { layers: [] }).layers.length, 0)
-  assert.equal(readThemeCanvas('theme:custom').layers.length, 0)
-  const edited = { ...quote, x: 50, y: 40, hidden: true }
-  assert.deepEqual(readThemeCanvas(defaultThemeId, { layers: [edited] }).layers, [edited])
+})
+
+test('older layouts retain their widgets and manage Clock visibility after saving', () => {
+  const [clock, , , quote] = readThemeCanvas(defaultThemeId).layers
+  const editedQuote = { ...quote, x: 50, y: 40, hidden: true }
+  assert.deepEqual(readThemeCanvas(defaultThemeId, { layers: [editedQuote] }).layers, [clock, editedQuote])
+  const hiddenClock = { ...clock, hidden: true }
+  assert.deepEqual(readThemeCanvas(defaultThemeId, { clockManaged: true, layers: [hiddenClock] }).layers, [hiddenClock])
+  assert.deepEqual(readThemeCanvas(defaultThemeId, { clockManaged: true, layers: [] }).layers, [])
+  assert.deepEqual(readThemeCanvas('theme:custom').layers, [{ ...clock, id: defaultWidgetId('default-clock', 'theme:custom') }])
+  const analog = { ...clock, id: 'analog', props: { kind: 'analog' } }
+  assert.deepEqual(readThemeCanvas(defaultThemeId, { layers: [analog] }).layers.map(({ id }) => id), ['analog'])
+})
+
+test('bundled shortcut icons resolve official hosts and expand only the original starter list', () => {
+  const { layers } = readThemeCanvas(defaultThemeId)
+  const links = layers.find(({ props }) => props.kind === 'links')
+  const withLinks = (values) => ({ ...links, props: { ...links.props, config: { ...links.props.config, links: values } } })
+  const upgrade = (values) => readThemeCanvas(defaultThemeId, { clockManaged: true, layers: [withLinks(values)] }).layers[0].props.config.links
+  assert.deepEqual(upgrade(starterShortcuts.slice(0, 4)), starterShortcuts)
+  assert.deepEqual(upgrade(starterShortcuts.slice(1, 4)), starterShortcuts.slice(1, 4))
+  assert.equal(bundledShortcutIcon('https://en.wikipedia.org/wiki/Favicon'), './shortcut-icons/wikipedia.png')
+  assert.equal(bundledShortcutIcon('https://www.google.com/maps/place/example'), './shortcut-icons/maps.png')
+  assert.equal(bundledShortcutIcon('https://facebook.com.example.org/'), null)
 })
 
 test('gallery presets have bilingual names and wallpaper assets', () => {

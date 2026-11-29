@@ -1,10 +1,10 @@
 # Bối cảnh Mango New Tab Studio
 
-Mango New Tab Studio là Chrome Extension Manifest V3 thay thế trang New Tab bằng giao diện cá nhân hóa. Bản miễn phí triển khai Phase 1–7, hoạt động local-first, hỗ trợ tiếng Anh và tiếng Việt, dùng React, Vite, JavaScript, Tailwind CSS và Zustand. Phase 8–9 là lộ trình tương lai. [Đặc tả sản phẩm](docs/PRODUCT_SPEC.md) · [Lộ trình](ROADMAP.md)
+Mango New Tab Studio là Chrome Extension Manifest V3 thay thế trang New Tab bằng giao diện cá nhân hóa. Bản miễn phí triển khai Phase 1–7, hoạt động local-first, hỗ trợ tiếng Anh và tiếng Việt, dùng React, Vite, JavaScript, Tailwind CSS và Zustand. Đồng bộ cá nhân tùy chọn là phần đã triển khai của Phase 8. Tính năng cộng đồng và Phase 9 thuộc lộ trình tương lai. [Đặc tả sản phẩm](docs/PRODUCT_SPEC.md) · [Lộ trình](ROADMAP.md)
 
 ## Trạng thái khi bàn giao
 
-Bản **1.1.0** hoàn thành các tính năng Phase 7, gồm My Themes, workspace, bản nháp và sao lưu/khôi phục. Thư viện có 51 preset, gồm các nhóm Conan và Doraemon. Có thể chỉnh widget trực tiếp trên New Tab, dùng Tự sắp xếp phân trang, hai cách đặt ảnh, hiệu ứng và lịch đổi theme. Tài nguyên phát hành đã chuẩn bị. Gói ZIP của bản hiện tại chờ đóng lại từ mã nguồn. Xem [HANDOVER.md](HANDOVER.md), [PROGRESS.md](PROGRESS.md) và [CHANGELOG.md](CHANGELOG.md).
+Bản **1.1.0** hoàn thành các tính năng Phase 7, gồm My Themes, workspace, bản nháp và sao lưu/khôi phục. Thư viện có 51 preset, gồm các nhóm Conan và Doraemon. Có thể chỉnh widget trực tiếp trên New Tab, dùng Tự sắp xếp phân trang, hai cách đặt ảnh, hiệu ứng và lịch đổi theme. Tài nguyên phát hành đã chuẩn bị. Mã nguồn 1.2.0 bổ sung đồng bộ tùy chọn, Thời tiết, Countdown và YouTube. Bản 1.2.0 chờ hoàn tất kiểm tra phát hành và đóng ZIP. Xem [HANDOVER.md](HANDOVER.md), [PROGRESS.md](PROGRESS.md) và [CHANGELOG.md](CHANGELOG.md).
 
 ## Điểm vào mã nguồn
 

@@ -43,3 +43,14 @@ test('merge remaps canvas picture and widget order references', () => {
   assert.deepEqual(merged.canvas.widgetLayout.order, ['new-notes'])
   assert.equal(design.canvas.layers[0].props.assetId, 'asset:a')
 })
+
+test('older backups can restore active widgets alongside discarded minute timers', async () => {
+  const kinds = ['notes', 'pomodoro', 'countdown']
+  const data = await parse({
+    ...backup,
+    themes: [{ ...theme, canvas: { layers: kinds.map((kind) => ({ id: kind, type: 'widget', props: { kind } })) } }],
+    widgets: kinds.map((kind) => ({ id: kind, kind, value: { text: 'Saved note', deadline: 1000 } })),
+  })
+  assert.deepEqual(data.themes[0].canvas.layers.map(({ id }) => id), ['notes'])
+  assert.deepEqual(data.widgets, [{ id: 'notes', kind: 'notes', value: { text: 'Saved note' } }])
+})

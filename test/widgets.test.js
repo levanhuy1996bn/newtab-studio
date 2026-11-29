@@ -3,7 +3,7 @@ import test from 'node:test'
 import { makeLayer, readCanvas } from '../src/canvasModel.js'
 import { exportLayout } from '../src/layoutExport.js'
 import { insertPreset, insertWidget, layoutPresets, orderedWidgets } from '../src/widgetLayouts.js'
-import { calendarModel, historyShortcuts, httpUrl, readWidget, readWidgetData, searchUrl, timerAction, timerRemaining } from '../src/widgetModel.js'
+import { calendarModel, historyShortcuts, httpUrl, readWidget, readWidgetData, searchUrl, widgetKinds } from '../src/widgetModel.js'
 
 test('widget settings validate links and encode user search as query data', () => {
   assert.equal(httpUrl('javascript:alert(1)'), null)
@@ -24,15 +24,21 @@ test('calendar uses locale starting days and supports month rollover', () => {
   assert.deepEqual(calendarModel(new Date(2026, 12, 1), true), { year: 2027, month: 0, offset: 4, days: 31 })
 })
 
-test('timer persists a deadline and resumes based on elapsed time', () => {
-  const config = readWidget('pomodoro', { minutes: 25, breakMinutes: 5 })
-  const start = timerAction(readWidgetData('pomodoro'), config, 'start', 10000)
-  assert.equal(start.deadline, 1510000)
-  assert.equal(timerRemaining(config, start, 100000), 1410000)
-  const paused = timerAction(start, config, 'pause', 100000)
-  assert.equal(timerRemaining(config, paused, 999000), 1410000)
-  assert.equal(timerRemaining(config, start, 1510001), 0)
-  assert.equal(timerRemaining(config, timerAction(start, config, 'switch', 0), 0), 300000)
+test('older widget layouts drop retired timers and clear legacy surfaces for plain widgets', () => {
+  const kinds = ['digital', 'analog', 'greeting', 'links', 'search', 'notes', 'countdown', 'pomodoro']
+  const { layers } = readCanvas({ layers: kinds.map((kind) => ({
+    id: kind, type: 'widget', opacity: 20, props: { kind, surface: 'paper', surfaceOpacity: 80, color: '#202a25' },
+  })) })
+  assert.deepEqual(layers.map(({ id }) => id), kinds.slice(0, 6))
+  for (const layer of layers.slice(0, 5)) {
+    assert.equal(layer.opacity, 100)
+    assert.equal(layer.props.surface, 'clear')
+    assert.equal(layer.props.surfaceOpacity, undefined)
+    assert.equal(layer.props.color, '#fffdf4')
+  }
+  assert.equal(layers.at(-1).props.surface, 'paper')
+  assert.ok(widgetKinds.includes('eventCountdown'))
+  assert.ok(!widgetKinds.includes('pomodoro') && !widgetKinds.includes('countdown'))
 })
 
 test('shortcuts preserve legacy fallback, deliberate removal, and safe history ordering', () => {

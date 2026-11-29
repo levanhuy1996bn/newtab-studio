@@ -13,7 +13,12 @@
 | Biển tên Học viện trên wallpaper | Đã khôi phục cả chữ VWA xanh và hàng chữ đỏ trên hai cạnh mái trong ảnh Đại lộ dưới mây nhạt và ảnh thu nhỏ của bản 1.1.0. |
 | Biểu tượng Chrome hiển thị xám | Đã xác minh logo màu trên nhãn NewTab Studio và nút cạnh thanh địa chỉ sau khi bật và nạp lại tiện ích 1.1.0 trong hồ sơ Chrome người dùng. |
 | Đồng hồ kim có thanh cuộn | Đã xử lý ở 1.1.0. Mặt đồng hồ vừa với khung và tắt cuộn ngang/dọc ở Canvas tự do và chế độ thẻ hẹp. |
-| Weather | Widget thời tiết là phần tùy chọn và hiện để lại cho đánh giá nguồn, điều khoản và quyền riêng tư. [Đặc tả Phase 5](docs/phases/PHASE_05_WIDGETS.md) |
+| Countdown chỉ có lời nhắc chọn ngày | Đã xử lý ở 1.1.0. Thẻ Countdown trên New Tab mở ô chọn ngày ngay khi được bật và dùng Chỉnh tiện ích để đổi ngày đã lưu. |
+| Countdown giữ kiểu tím khi đang chỉnh | Đã xử lý ở 1.1.0. Chọn kiểu cập nhật mẫu ngay cả khi ngày còn trống. Tựa dài của kiểu Vòng tròn xuống dòng trong mặt vòng. |
+| Thời tiết | Vị trí phụ thuộc cài đặt Chrome và hệ điều hành. Khi Open-Meteo tạm không phản hồi, widget có thể hiện dự báo gần nhất kèm thông báo. [Đặc tả Phase 5](docs/phases/PHASE_05_WIDGETS.md) |
+| YouTube | Video bị chủ kênh chặn nhúng và khung dưới 200 × 200 px có thể mở bằng liên kết **Mở trên YouTube**. Trình phát nhúng cần quyền tùy chọn cho YouTube. |
+| Search trên bản gửi Store | Widget Search mặc định mở Google trực tiếp. Chrome Web Store yêu cầu New Tab dùng Chrome Search API và tôn trọng nhà cung cấp mặc định của người dùng. [FAQ Chrome Web Store](https://developer.chrome.com/docs/webstore/program-policies/quality-guidelines-faq) |
+| Forest Hour vẫn hiện cảnh báo khi đổi theme | 1.1.0 tách trạng thái của theme đang dùng khỏi danh sách mọi theme dùng ảnh riêng. Preset đã lưu ảnh bằng bản cũ có thể lấy lại hình nền qua Nền gốc của theme. |
 | Phạm vi QA | Smoke test Phase 1–5 đã chạy trên Chrome headless với hồ sơ tạm. Phạm vi kiểm tra và kết quả theo từng mốc nằm trong PROGRESS.md. |
 
 Ghi lỗi mới kèm cách tái hiện, ảnh hưởng và trạng thái sửa. [Tiến độ](PROGRESS.md) · [Bàn giao](HANDOVER.md)

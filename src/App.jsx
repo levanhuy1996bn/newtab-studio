@@ -4,18 +4,20 @@ import { t, resultCount } from './i18n.js'
 import { connectPreferences, usePreferences } from './preferences.js'
 import { categories, defaultThemeId, filterThemes, galleryCategories, localized, themesById } from './themeCatalog.js'
 import { Clock, ThemeScene } from './ThemeScene.jsx'
-import { BackgroundStudio } from './BackgroundStudio.jsx'
+import { BackgroundStudio, PhotoThemeStudio } from './BackgroundStudio.jsx'
 import { TextEditor } from './TextEditor.jsx'
 import { VisualEditor } from './VisualEditor.jsx'
-import { readThemeDesign } from './studioRepository.js'
+import { readThemeDesign, StudioError } from './studioRepository.js'
 import { WidgetFlow } from './Widgets.jsx'
-import { orderedWidgets } from './widgetLayouts.js'
+import { isDefaultClockPosition, orderedWidgets } from './widgetLayouts.js'
 import { hasClockWidget } from './widgetModel.js'
 import { EffectsStudio } from './EffectsStudio.jsx'
 import { motionAttributes, useMotionPreference } from './SceneEffects.jsx'
 import { TabWidgetEditor } from './TabWidgetEditor.jsx'
 import { CreatorProjects } from './CreatorProjects.jsx'
-import { defaultQuoteId } from './studioData.js'
+import { CountdownSaveContext } from './Countdown.jsx'
+import { connectCloudSync } from './cloudSync.js'
+import { defaultLinksId, defaultQuoteId, defaultSearchId, defaultWidgetId } from './studioData.js'
 import { useThemeLibrary } from './useThemeLibrary.js'
 
 const MyThemes = lazy(() => import('./MyThemes.jsx').then((module) => ({ default: module.MyThemes })))
@@ -95,6 +97,7 @@ function ThemePreview({ theme, active, language, motion, scheduled, tabSelection
   const isActive = theme.id === active.themeId
   const previewDesign = isActive ? active : savedDesign
   const autoArrange = previewDesign?.canvas?.widgetLayout?.mode === 'auto'
+  const sceneClock = !autoArrange && previewDesign?.canvas?.layers.find((layer) => !layer.hidden && isDefaultClockPosition(layer))
   const background = isActive ? active.background : savedDesign?.background
   const custom = base !== theme.colors[0] || accent !== theme.colors[2]
   const alreadyApplied = (!scheduled || tabSelection?.themeId === theme.id) && theme.id === active.themeId
@@ -144,7 +147,7 @@ function ThemePreview({ theme, active, language, motion, scheduled, tabSelection
       </div>
       <div {...motionAttributes(previewDesign?.effects, motion)}>
         <ThemeScene theme={theme} overrides={custom ? { base, accent } : null} background={background}
-          textLayers={previewDesign?.textLayers} canvas={previewDesign?.canvas} dockWidgets={autoArrange}
+          textLayers={previewDesign?.textLayers} canvas={previewDesign?.canvas} dockWidgets={autoArrange} sceneClock={sceneClock}
           effects={previewDesign?.effects} motion={motion} language={language} className="dialog-scene">
           <Clock language={language} />
         </ThemeScene>
@@ -182,7 +185,7 @@ function ThemePreview({ theme, active, language, motion, scheduled, tabSelection
   )
 }
 
-function Gallery({ active, favorites, language, openPreview, toggleFavorite }) {
+function Gallery({ active, favorites, language, openPreview, toggleFavorite, onCreatePhoto }) {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
   const [favoritesOnly, setFavoritesOnly] = useState(false)
@@ -201,6 +204,9 @@ function Gallery({ active, favorites, language, openPreview, toggleFavorite }) {
           <h1>{t('gallery', language)}</h1>
           <p>{t('galleryDescription', language)}</p>
         </div>
+        <button type="button" className="primary-button" onClick={onCreatePhoto}>
+          <Image size={17} aria-hidden="true" /> {t('photoThemeNew', language)}
+        </button>
         <label className="search-field">
           <Search size={18} aria-hidden="true" />
           <input type="search" value={query} onChange={(event) => setQuery(event.target.value)}
@@ -245,7 +251,7 @@ function TabRail({ language, focusMode, onFocus, showResume, onResume, onCustomi
   widgetEditing, onToggleWidgets, widgetButton }) {
   const menu = useRef(null)
   const tools = [
-    ['studio', Image, 'studio'], ['text', Type, 'textEditor'],
+    ['studio', Image, 'studio'], ['photo', SquarePlus, 'photoThemeNew'], ['text', Type, 'textEditor'],
     ['canvas', PanelsTopLeft, 'visualEditor'], ['effects', Sparkles, 'effectTitle'],
     ['themes', FolderOpen, 'phaseThemes'], ['settings', Settings2, 'phaseSettings'],
   ]
@@ -296,17 +302,21 @@ function TabRail({ language, focusMode, onFocus, showResume, onResume, onCustomi
   </nav>
 }
 
-function TabWidgetPages({ widgets, language, width, height, compact }) {
+function TabWidgetPages({ widgets, language, themeId, width, height, compact, rotateQuotes }) {
   const [page, setPage] = useState(0)
-  const defaultQuoteOnly = widgets.length === 1 && widgets[0].id === defaultQuoteId
-  const columns = defaultQuoteOnly ? 1 : Math.max(1, Math.min(4, Math.floor((Math.min(width - 76, 920) + 10) / 220)))
-  const perPage = columns * (height < 620 ? 1 : 2)
+  const quoteIds = [defaultQuoteId, defaultWidgetId(defaultQuoteId, themeId)]
+  const defaultQuoteOnly = widgets.length === 1 && quoteIds.includes(widgets[0].id)
+  const starterIds = [...quoteIds, defaultWidgetId(defaultSearchId, themeId), defaultWidgetId(defaultLinksId, themeId)]
+  const starterStack = compact && widgets.every(({ id }) => starterIds.includes(id))
+  const singleColumn = defaultQuoteOnly || starterStack
+  const columns = singleColumn ? 1 : Math.max(1, Math.min(4, Math.floor((Math.min(width - 76, 920) + 10) / 220)))
+  const perPage = starterStack && height >= 700 ? 3 : columns * (height < 620 ? 1 : 2)
   const total = Math.ceil(widgets.length / perPage)
   const current = Math.min(page, total - 1)
   const visible = widgets.slice(current * perPage, (current + 1) * perPage)
-  return <div className={defaultQuoteOnly ? 'tab-widget-pages tab-widget-pages-default-quote' : 'tab-widget-pages'}
+  return <div className={singleColumn ? 'tab-widget-pages tab-widget-pages-aligned' : 'tab-widget-pages'}
     style={{ '--widget-columns': columns }}>
-    <WidgetFlow layers={widgets} visibleIds={new Set(visible.map(({ id }) => id))} language={language} live
+    <WidgetFlow layers={widgets} visibleIds={new Set(visible.map(({ id }) => id))} language={language} rotateQuotes={rotateQuotes} live
       className={compact ? 'tab-widget-flow widget-dock' : 'tab-widget-flow'} />
     {total > 1 && <div className="widget-pager" role="group" aria-label={t('widgetPage', language)}>
       <button type="button" className="tab-rail-button" disabled={current === 0}
@@ -318,7 +328,7 @@ function TabWidgetPages({ widgets, language, width, height, compact }) {
   </div>
 }
 
-function NewTab({ theme, active, language, motion, focusMode, canvas = active.canvas, canvasEditor, widgetTools }) {
+function NewTab({ theme, active, language, motion, focusMode, saveCountdown, canvas = active.canvas, canvasEditor, widgetTools }) {
   const readViewport = () => ({ width: window.innerWidth, height: window.innerHeight })
   const [{ width, height }, setViewport] = useState(readViewport)
   useEffect(() => {
@@ -330,25 +340,31 @@ function NewTab({ theme, active, language, motion, focusMode, canvas = active.ca
   const autoArrange = canvas?.widgetLayout?.mode === 'auto'
   const widgets = (autoArrange ? orderedWidgets(canvas)
     : canvas?.layers.filter((layer) => layer.type === 'widget') ?? []).filter((layer) => !layer.hidden)
+  const sceneClock = !canvasEditor && !autoArrange && widgets.find(isDefaultClockPosition)
+  const docked = sceneClock ? widgets.filter(({ id }) => id !== sceneClock.id) : widgets
   const dockWidgets = !canvasEditor && (autoArrange || compact)
-  const flow = dockWidgets && widgets.length > 0
-  const hasSceneContent = !hasClockWidget(canvas) || active.textLayers?.some((layer) => layer.mode === 'daily' || layer.text.trim())
+  const flow = dockWidgets && docked.length > 0
+  const hasSceneContent = sceneClock || (!canvas?.clockManaged && !hasClockWidget(canvas))
+    || active.textLayers?.some((layer) => layer.mode === 'daily' || layer.text.trim())
     || canvas?.layers.some((layer) => layer.type !== 'widget' && !layer.hidden)
   return (
-    <main id="main" tabIndex={-1} className="new-tab" {...motionAttributes(active.effects, motion)}>
-      {widgetTools}
-      <ThemeScene theme={theme} overrides={active.overrides} background={active.background}
-        textLayers={active.textLayers} canvas={canvas} canvasEditor={canvasEditor} effects={active.effects} motion={motion} language={language}
-        className={flow ? `tab-scene tab-scene-flow${hasSceneContent ? '' : ' tab-scene-empty'}` : 'tab-scene'}
-        liveWidgets={!canvasEditor} dockWidgets={dockWidgets}>
-        <Clock language={language} />
-      </ThemeScene>
-      {flow && <TabWidgetPages key={theme.id} {...{ widgets, language, width, height, compact }} />}
-      {!focusMode && <div className="tab-bottom-bar">
-        {!canvasEditor && <CreatorProjects />}
-        <div className="tab-caption"><h1>{localized(theme.names, language)}</h1></div>
-      </div>}
-    </main>
+    <CountdownSaveContext.Provider value={saveCountdown}>
+      <main id="main" tabIndex={-1} className="new-tab" {...motionAttributes(active.effects, motion)}>
+        {widgetTools}
+        <ThemeScene theme={theme} overrides={active.overrides} background={active.background}
+          textLayers={active.textLayers} canvas={canvas} canvasEditor={canvasEditor} effects={active.effects} motion={motion} language={language}
+          className={flow ? `tab-scene tab-scene-flow${hasSceneContent ? '' : ' tab-scene-empty'}` : 'tab-scene'}
+          liveWidgets={!canvasEditor} dockWidgets={dockWidgets} sceneClock={sceneClock}>
+          <Clock language={language} />
+        </ThemeScene>
+        {flow && <TabWidgetPages key={theme.id} themeId={theme.id} widgets={docked}
+          rotateQuotes={!motion.disabled && !motion.paused} {...{ language, width, height, compact }} />}
+        {!focusMode && <div className="tab-bottom-bar">
+          {!canvasEditor && <CreatorProjects />}
+          <div className="tab-caption"><h1>{localized(theme.names, language)}</h1></div>
+        </div>}
+      </main>
+    </CountdownSaveContext.Provider>
   )
 }
 
@@ -370,6 +386,7 @@ export function App() {
   const editorKey = editorTheme.id + ':' + restoreEpoch
 
   useEffect(connectPreferences, [])
+  useEffect(connectCloudSync, [])
   useEffect(() => { document.documentElement.lang = language }, [language])
   useEffect(() => {
     if (!restoreEpoch) return
@@ -405,7 +422,17 @@ export function App() {
     widgetButton.current?.focus()
   }
 
-  const tabProps = { theme: activeTheme, active, language, motion, focusMode }
+  function saveCountdown(id, config) {
+    return applyTheme(activeTheme.id, active.overrides, { keepBackground: true, canvas: (latest) => {
+      if (!latest.layers.some((layer) => layer.id === id && layer.props.kind === 'eventCountdown')) {
+        throw new StudioError('widgetSaveError')
+      }
+      return { ...latest, layers: latest.layers.map((layer) => layer.id === id
+        ? { ...layer, props: { ...layer.props, config } } : layer) }
+    } })
+  }
+  const tabProps = { theme: activeTheme, active, language, motion, focusMode, saveCountdown }
+  const openPhotoStudio = () => navigate('photo')
   return (
     <div className={isTab ? (focusMode ? 'immersive-tab focus-tab' : 'immersive-tab') : undefined}
       data-performance={isTab && performanceMode || undefined}>
@@ -431,11 +458,12 @@ export function App() {
             : <NewTab key={restoreEpoch} {...tabProps} />
           : page === 'themes' ? <MyThemes {...{ activeTheme, active, library, language, applyTheme, navigate }}
             onPreview={setPreview} onEditor={openEditor} />
-          : page === 'settings' ? <StudioSettings preferences={preferences} />
+          : page === 'settings' ? <StudioSettings {...{ preferences, library, activeTheme }} />
+          : page === 'photo' ? <PhotoThemeStudio language={language} onCreated={() => navigate('themes')} />
           : page === 'studio'
             ? <BackgroundStudio key={editorKey} theme={editorTheme}
               overrides={editorActive?.overrides ?? editorTheme.overrides ?? null} language={language}
-              onApply={applyTheme} onApplied={() => navigate('tab')} error={error} />
+              onApply={applyTheme} onApplied={() => navigate('tab')} onCreatePhoto={openPhotoStudio} error={error} />
             : page === 'text'
               ? <TextEditor key={editorKey} theme={editorTheme} current={editorActive} language={language}
                 onApply={applyTheme} onApplied={() => navigate('tab')} error={error} />
@@ -446,7 +474,7 @@ export function App() {
                   ? <EffectsStudio key={editorKey} theme={editorTheme} current={editorActive} motion={motion} language={language}
                     onApply={applyTheme} onApplied={() => navigate('tab')} preferences={preferences} customThemes={library.custom} />
                   : <Gallery active={active} favorites={favorites} language={language}
-                    openPreview={setPreview} toggleFavorite={toggleFavorite} />}
+                    openPreview={setPreview} toggleFavorite={toggleFavorite} onCreatePhoto={openPhotoStudio} />}
       </Suspense>
       {preview && <ThemePreview key={preview.id} theme={preview} active={active} language={language} motion={motion}
         scheduled={schedule.mode !== 'off'} tabSelection={tabSelection}
