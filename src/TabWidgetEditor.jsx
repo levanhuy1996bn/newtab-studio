@@ -1,24 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Plus, X } from 'lucide-react'
-import { canvasLimit, countCountdownLayers, makeLayer, readCanvas } from './canvasModel.js'
+import { canvasLimit, countWidgetLayers, makeLayer, readCanvas, widgetAtLimit } from './canvasModel.js'
 import { moveLayers, resizeLayers } from './canvasGeometry.js'
 import { t } from './i18n.js'
 import { StudioError } from './studioRepository.js'
 import { useCanvasGesture } from './useCanvasGesture.js'
 import { insertWidget } from './widgetLayouts.js'
-import { countdownLimit, widgetKinds } from './widgetModel.js'
+import { countdownLimit, widgetKinds, widgetLimits } from './widgetModel.js'
 import { AnalogOptions } from './AnalogClock.jsx'
 import { CountdownFields } from './Countdown.jsx'
+import { YouTubeField } from './YouTube.jsx'
 
 const directions = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }
-const quickConfig = { analog: ['face', 'markings', 'seconds'], eventCountdown: ['title', 'date', 'time', 'appearance'] }
+const quickConfig = { analog: ['face', 'markings', 'seconds'], eventCountdown: ['title', 'date', 'time', 'appearance'], youtube: ['videoId'] }
 
 function applyWidgetDraft(saved, original, draft, layoutChanged) {
   const before = new Map(original.layers.map((layer) => [layer.id, layer]))
   const after = new Map(draft.map((layer) => [layer.id, layer]))
   const additions = draft.filter((layer) => !before.has(layer.id))
   if (saved.layers.length + additions.length > canvasLimit) throw new StudioError('widgetNoSpace')
-  if (countCountdownLayers(saved.layers) + countCountdownLayers(additions) > countdownLimit) throw new StudioError('countdownLimit')
+  for (const [kind, limit] of Object.entries(widgetLimits)) {
+    if (countWidgetLayers(saved.layers, kind) + countWidgetLayers(additions, kind) > limit) throw new StudioError(kind + 'Limit')
+  }
   const layers = saved.layers.map((layer) => {
     const previous = before.get(layer.id)
     const next = after.get(layer.id)
@@ -76,8 +79,8 @@ export function TabWidgetEditor({ active, language, onApply, onClose, children }
   function chooseWidget(kind, id, show) {
     setError('')
     if (!id) {
-      if (kind === 'eventCountdown' && countCountdownLayers(layers) >= countdownLimit) {
-        setError('countdownLimit')
+      if (widgetAtLimit(layers, kind)) {
+        setError(kind + 'Limit')
         return
       }
       if (layers.length >= canvasLimit) {
@@ -214,6 +217,8 @@ export function TabWidgetEditor({ active, language, onApply, onClose, children }
         disabled={configDisabled} onChange={changeConfig} />}
       {selected?.props.kind === 'eventCountdown' && <CountdownFields config={selected.props.config} language={language}
         disabled={configDisabled} onChange={changeConfig} showTitle />}
+      {selected?.props.kind === 'youtube' && <YouTubeField key={selected.id} videoId={selected.props.config.videoId}
+        language={language} disabled={configDisabled} onChange={(videoId) => changeConfig({ videoId })} />}
       <button type="button" className="tab-widget-tool tab-widget-save" disabled={!dirty || saving || Boolean(gesture.preview)}
         onClick={save}>{t(saving ? 'widgetSavingTab' : 'widgetSaveTab', language)}</button>
       <button type="button" className="tab-widget-tool" aria-label={t('cancel', language)} title={t('cancel', language)}

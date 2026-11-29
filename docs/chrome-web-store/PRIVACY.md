@@ -26,6 +26,8 @@ When you select Use my location in Weather, Mango uses Chrome’s geolocation pe
 
 ## Searches, links, and exported layouts
 
+The optional YouTube widget stores the chosen video ID as part of the theme design, which may sync if Cloud Sync is enabled and the theme is eligible. When you select Play here, Mango asks for optional access to YouTube if needed and loads the YouTube player. YouTube receives the video request and an identifier for the Mango extension. Playback and any cookies are handled by YouTube.
+
 Daily Quote may connect to Supabase once per 24 hours from each active Chrome profile to read published quote text. The extension sends a public app key and the quote query. Personal preferences, browsing history, and saved designs are kept out of that request. The last retrieved quotes are cached locally and can be displayed offline.
 
 If you enable Use Chrome site icons in Shortcut settings, the extension asks for optional favicon access. It uses the current Chrome profile’s favicon cache to display icons for shortcuts. The extension reads these icons locally and does not send shortcut addresses to an icon service.
@@ -69,6 +71,8 @@ Khi bạn chọn Hay truy cập hoặc Mới truy cập trong widget Liên kết
 Khi bạn chọn Dùng vị trí của tôi trong Thời tiết, Mango dùng quyền vị trí của Chrome và gửi tọa độ làm tròn đến hai chữ số thập phân trực tiếp đến Open-Meteo để lấy dự báo. Mango lưu dự báo gần nhất và lựa chọn bật Thời tiết trong hồ sơ Chrome hiện tại. Tọa độ chỉ phục vụ yêu cầu dự báo và không được đưa vào tùy chọn đã lưu, tệp xuất hay Đồng bộ đám mây. Chọn Tắt vị trí để dừng yêu cầu tiếp theo và xóa dự báo đã lưu.
 
 ## Tìm kiếm, liên kết và xuất bố cục
+
+Widget YouTube tùy chọn lưu mã video cùng thiết kế theme. Mã này có thể đồng bộ nếu bạn bật Đồng bộ đám mây và theme đủ điều kiện. Khi bạn chọn Phát tại đây, Mango hỏi quyền tùy chọn nếu cần và tải trình phát YouTube. YouTube nhận yêu cầu phát video và mã nhận diện tiện ích Mango. YouTube xử lý việc phát và cookie theo chính sách của mình.
 
 Daily Quote có thể kết nối Supabase tối đa một lần mỗi 24 giờ từ mỗi hồ sơ Chrome đang dùng để đọc châm ngôn đã xuất bản. Yêu cầu gồm khóa công khai của ứng dụng và truy vấn câu. Tùy chọn cá nhân, lịch sử duyệt web và thiết kế đã lưu không nằm trong yêu cầu. Các câu đọc được lưu trên thiết bị để hiển thị khi mất mạng.
 

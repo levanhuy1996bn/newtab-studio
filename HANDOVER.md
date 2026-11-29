@@ -1,5 +1,16 @@
 # Bàn giao phiên làm việc
 
+## 29/11/2026 · Phiên bản 1.2.0
+
+- Phase 7. Đổi version trong package, lockfile, manifest. Changelog 1.2.0 ghi các tính năng mới sau ZIP 1.1.0. Tài liệu phát hành đã chỉ tới tên gói 1.2.0.
+- `npm run check` đạt 48 bài. Chrome trên hồ sơ thử đọc được version 1.2.0 và widget YouTube trong New Tab. Việc còn lại trước khi gửi là cập nhật Search sang Chrome Search API, chốt khai báo quyền và đóng ZIP.
+
+## Widget YouTube trên New Tab
+
+- Phase 5. `YouTube.jsx`, `youtube.js`, hai trình chỉnh và bộ chuẩn hóa Canvas lưu tối đa một widget YouTube mỗi theme. Kéo và đổi kích thước theo luồng widget hiện có. Bản lưu gồm mã video và bố cục, có thể đồng bộ cùng theme đủ điều kiện. Trình phát chỉ tải khi bấm Phát tại đây.
+- Manifest cho phép nhúng YouTube và xin quyền host tùy chọn lúc phát. Quy tắc phiên DNR nhận diện Mango với YouTube trong đúng khung nhúng. Đã cập nhật hướng dẫn khai báo và quyền riêng tư trong tài liệu Store.
+- `npm run check` đạt 48 bài và tạo `dist/`. Chrome thử qua `chrome://newtab/` xác minh kéo bằng chuột, đổi kích thước, không tải iframe trước khi bấm, video YouTube thật chạy, đóng trình phát và tab mới trở lại trạng thái chờ. Hồ sơ thử đã cấp sẵn quyền YouTube để bỏ qua hộp thoại.
+
 ## 28/11/2026 · Ngày đích trên Countdown
 
 - Phase 5. `Countdown.jsx` chỉ hiện ngày giờ đích trên Thẻ tím và Tờ lịch. Kiểu Vòng tròn hiện tên, thời gian còn lại và cảnh báo sắp đến. Đã kiểm tra ba kiểu trên New Tab. `npm run check` đạt 46 bài và dựng `dist/`.

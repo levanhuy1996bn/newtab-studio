@@ -1,4 +1,5 @@
 import { CountdownFields } from './Countdown.jsx'
+import { YouTubeField } from './YouTube.jsx'
 import { useEffect, useState } from 'react'
 import { canvasSize, clamp, minLayerSize, stickers } from './canvasModel.js'
 import { t } from './i18n.js'
@@ -81,6 +82,8 @@ function WidgetSettings({ props, update, language }) {
     {kind === 'search' && field('engine', Object.entries(searchEngines).map(([id, [name]]) => [id, name]))}
     {kind === 'links' && <LinkFields links={config.links} update={(links) => patch({ links })} language={language} />}
     {kind === 'eventCountdown' && <CountdownFields config={config} language={language} onChange={patch} />}
+    {kind === 'youtube' && <YouTubeField videoId={config.videoId} language={language}
+      onChange={(videoId) => patch({ videoId })} />}
   </div>
 }
 

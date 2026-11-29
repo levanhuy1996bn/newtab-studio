@@ -6,6 +6,7 @@
 | Tên hiển thị | Mango New Tab Studio Wallpapers & Widgets là tên công khai. Nhãn tab và giao diện dùng Mango New Tab Studio. Chrome có tên rút gọn Mango Studio. Tên gói kỹ thuật và khóa lưu trữ giữ nguyên để dùng lại quy trình đóng gói và đọc dữ liệu đã có. |
 | Biểu tượng Chrome | Nhãn tab và nút cạnh thanh địa chỉ cùng dùng PNG 16/32 px. Nút mở trang Mango New Tab Studio trong tab mới qua service worker MV3. |
 | CSP của tiện ích | Các trang extension tải script cục bộ. CSP cho phép kết nối tới origin của tiện ích, Open-Meteo và dự án Supabase cấu hình lúc build. Ảnh nền tải lên dùng URL `blob:`. |
+| Widget YouTube | Mỗi theme lưu một mã video trong Canvas. Tải iframe từ YouTube khi bấm phát và sau khi được cấp quyền host tùy chọn. Quy tắc theo phiên gửi mã định danh Mango trong Referer chỉ cho khung nhúng do chính tiện ích mở. |
 | Phạm vi miễn phí | Phase 1–7 theo hướng local-first, sử dụng ngoại tuyến, có giao diện EN/VI. Cloud, AI và thương mại hóa thuộc lộ trình Phase 8–9. |
 | Phân chia lưu trữ | `chrome.storage.local` lưu ngôn ngữ và yêu thích. Giao diện dùng tiếng Anh khi chưa có lựa chọn hợp lệ. Bản Vite dùng `localStorage` cho các mục này. IndexedDB lưu theme đang dùng, hình nền, ảnh, chữ và canvas. Lựa chọn Phase 1 vẫn được đọc làm fallback. |
 | Tính nhất quán | Repository ghi các phần của theme và lựa chọn đang dùng cùng transaction. Cập nhật nền, chữ hoặc canvas giữ các phần khác. BroadcastChannel báo thay đổi giữa tab sau khi ghi. Asset đang được nền hoặc canvas tham chiếu được bảo vệ khỏi thao tác xóa. |

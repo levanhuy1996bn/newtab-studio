@@ -10,6 +10,7 @@ import { Clock } from './Clock.jsx'
 import { useDailyQuoteCatalog } from './useDailyQuoteCatalog.js'
 import { Countdown } from './Countdown.jsx'
 import { Weather } from './Weather.jsx'
+import { YouTube } from './YouTube.jsx'
 
 const localeFor = (language) => language === 'vi' ? 'vi-VN' : 'en-US'
 
@@ -275,7 +276,7 @@ function EventCountdown(props) {
 const views = {
   digital: Clock, analog: Analog, greeting: Greeting, search: SearchBox, links: Links,
   calendar: Calendar, todo: Todo, notes: Notes, quote: Quote,
-  eventCountdown: EventCountdown, weather: Weather,
+  eventCountdown: EventCountdown, weather: Weather, youtube: YouTube,
 }
 
 export function Widget({ layer, language, live = false, rotateQuotes = false }) {
@@ -288,7 +289,7 @@ export function Widget({ layer, language, live = false, rotateQuotes = false }) 
     aria-label={config.title || t('widget_' + kind, language)}>
     {kind !== 'eventCountdown' && (config.title || !['analog', 'greeting', 'digital'].includes(kind)) &&
       <h3>{config.title || t('widget_' + kind, language)}</h3>}
-    <View {...{ id, kind, config, language, live, rotateQuotes }} />
+    <View key={kind === 'youtube' ? config.videoId + ':' + live : undefined} {...{ id, kind, config, language, live, rotateQuotes }} />
   </section>
 }
 
@@ -298,7 +299,7 @@ export function WidgetFlow({ layers, language, live = false, rotateQuotes = fals
     {layers.map((layer) => <div key={layer.id} data-widget-id={layer.id} hidden={visibleIds && !visibleIds.has(layer.id)}
       style={{ opacity: layer.opacity / 100 }}>
       <Widget layer={layer} language={language}
-        live={live && (layer.props.kind !== 'weather' || !visibleIds || visibleIds.has(layer.id))}
+        live={live && (!['weather', 'youtube'].includes(layer.props.kind) || !visibleIds || visibleIds.has(layer.id))}
         rotateQuotes={rotateQuotes && (!visibleIds || visibleIds.has(layer.id))} />
     </div>)}
   </section>

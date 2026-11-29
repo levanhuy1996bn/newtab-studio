@@ -1,13 +1,13 @@
 # Mango New Tab Studio Wallpapers & Widgets trên Chrome Web Store
 
-Nội dung để điền Developer Dashboard cho bản 1.1.0. Hình ảnh sử dụng logo **04 · Xoài thuôn**.
+Nội dung để điền Developer Dashboard cho bản 1.2.0. Hình ảnh sử dụng logo **04 · Xoài thuôn**.
 
 ## Thông tin gói
 
 | Trường | Nội dung |
 | --- | --- |
 | Tên trong gói | Mango New Tab Studio Wallpapers & Widgets |
-| Gói tiện ích | `newtab-studio-1.1.0.zip` sau khi đóng gói từ mã nguồn hiện tại |
+| Gói tiện ích | `newtab-studio-1.2.0.zip` sau khi đóng gói từ mã nguồn hiện tại |
 | Ngôn ngữ mặc định | English. Thêm phần mô tả tiếng Việt ở ngôn ngữ Vietnamese. |
 | Danh mục đề xuất | Functionality & UI |
 | Video quảng cáo | Để trống nếu chưa có video. |
@@ -108,6 +108,12 @@ The identity permission starts the Google sign-in flow when the user turns on Cl
 The extension uses geolocation only after the user turns on location in the Weather widget. It sends coordinates rounded to two decimal places to Open-Meteo to retrieve the forecast. The extension does not store or sync coordinates.
 ```
 
+### Lý do yêu cầu quyền declarativeNetRequestWithHostAccess và YouTube tùy chọn
+
+```text
+When the user chooses Play here in the optional YouTube widget, the extension requests access to www.youtube.com. A rule adds Mango's app identifier as the Referer for YouTube embed subframes initiated by this extension. This identifies the embed client to YouTube and leaves ordinary browsing and other YouTube requests outside that rule.
+```
+
 ### Mã từ xa
 
 No. All executable code is included in the extension package. User-initiated searches and shortcuts open external web pages in Chrome.
@@ -124,13 +130,13 @@ When the user enables Use Chrome site icons, the extension requests the optional
 https://gist.github.com/levanhuy1996bn/bacf71a7bbb6f358a9cc332e5ecf9d27
 ```
 
-Trước khi gửi bản 1.1.0, chủ tài khoản cập nhật Gist bằng chính sách [PRIVACY.md](PRIVACY.md), gồm đăng nhập Google và đồng bộ tùy chọn, vị trí cho Thời tiết, quyền lịch sử và favicon, cùng phần bản sao lưu.
+Trước khi gửi bản 1.2.0, chủ tài khoản cập nhật Gist bằng chính sách [PRIVACY.md](PRIVACY.md), gồm đăng nhập Google và đồng bộ tùy chọn, vị trí cho Thời tiết, quyền lịch sử và favicon, cùng phần bản sao lưu.
 
 ### Khai báo sử dụng dữ liệu và ba ô xác nhận
 
 Thiết kế, ảnh, ghi chú, công việc và tùy chọn được lưu trong hồ sơ Chrome. Khi bật Đồng bộ đám mây, Supabase Auth và Google xử lý đăng nhập. Tiện ích đồng bộ dữ liệu tài khoản, theme đủ điều kiện, ghi chú và liên kết nhanh đã lưu. Tiện ích giữ ảnh tải lên và lịch sử duyệt web trên máy. Khi người dùng gửi tìm kiếm hoặc mở lối tắt, Chrome điều hướng đến dịch vụ họ chọn. Truy vấn được gửi đến công cụ tìm kiếm đã chọn.
 
-Ba ô trong ảnh là phần xác nhận của chủ tài khoản Developer Dashboard. Đối chiếu chính sách và gói tải lên rồi tự xác nhận các nội dung về bán hoặc chuyển dữ liệu, giới hạn sử dụng theo mục đích duy nhất và không sử dụng dữ liệu cho mục đích tín dụng hoặc cho vay. Bản 1.1.0 khai báo `storage`, `identity`, `geolocation` và quyền tùy chọn `history`, `favicon`. Khi điền khai báo, đối chiếu dữ liệu xác thực, nội dung đồng bộ và vị trí gửi đến Open-Meteo với cách sử dụng nêu trong chính sách. [Hướng dẫn điền Privacy](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy)
+Ba ô trong ảnh là phần xác nhận của chủ tài khoản Developer Dashboard. Đối chiếu chính sách và gói tải lên rồi tự xác nhận các nội dung về bán hoặc chuyển dữ liệu, giới hạn sử dụng theo mục đích duy nhất và không sử dụng dữ liệu cho mục đích tín dụng hoặc cho vay. Gói hiện tại khai báo `storage`, `identity`, `geolocation`, `declarativeNetRequestWithHostAccess`, cùng quyền tùy chọn `history`, `favicon` và quyền truy cập YouTube theo thao tác phát. Khi điền khai báo, đối chiếu dữ liệu xác thực, nội dung đồng bộ và vị trí gửi đến Open-Meteo với cách sử dụng nêu trong chính sách. [Hướng dẫn điền Privacy](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy)
 
 ## Tài nguyên hình ảnh
 
@@ -145,7 +151,7 @@ Google yêu cầu icon và ít nhất một ảnh chụp màn hình, cho phép t
 
 ## Distribution và ghi chú review
 
-Tiện ích miễn phí. Chủ tài khoản chọn phạm vi hiển thị và khu vực phát hành trong Dashboard. Dùng bản 1.1.0 cho bộ nội dung này. [Hướng dẫn Distribution](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution)
+Tiện ích miễn phí. Chủ tài khoản chọn phạm vi hiển thị và khu vực phát hành trong Dashboard. Dùng bản 1.2.0 cho bộ nội dung này. [Hướng dẫn Distribution](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution)
 
 Nếu điền trường **Test instructions**, dùng đoạn sau.
 

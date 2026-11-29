@@ -1,3 +1,5 @@
+import { youtubeIdPattern } from './youtube.js'
+
 const heading = { title: '' }
 export const analogFaces = ['ivory', 'midnight', 'sage', 'copper']
 export const analogMarkings = ['numbers', 'ticks', 'dots']
@@ -14,12 +16,14 @@ export const widgetRegistry = {
   quote: { size: [350, 144], defaults: heading },
   eventCountdown: { size: [358, 238], defaults: { ...heading, date: '', time: '', appearance: 'gradient' } },
   weather: { size: [374, 218], defaults: heading },
+  youtube: { size: [530, 350], defaults: { ...heading, videoId: '' } },
 }
 
 export const widgetKinds = Object.keys(widgetRegistry)
 export const transparentWidgets = new Set(['digital', 'greeting', 'analog', 'search', 'links'])
 export const countdownAppearances = ['gradient', 'ring', 'calendar']
 export const countdownLimit = 3
+export const widgetLimits = { eventCountdown: countdownLimit, youtube: 1 }
 export const searchEngines = {
   google: ['Google', 'https://www.google.com/search', 'q'],
   duckduckgo: ['DuckDuckGo', 'https://duckduckgo.com/', 'q'],
@@ -99,6 +103,9 @@ export function readWidget(kind, input) {
       if (Number.isFinite(+date) && date.toISOString().slice(0, 10) === value.date) config.date = value.date
     }
     if (typeof value.time === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value.time)) config.time = value.time
+  }
+  if (kind === 'youtube' && typeof value.videoId === 'string' && youtubeIdPattern.test(value.videoId)) {
+    config.videoId = value.videoId
   }
   return config
 }

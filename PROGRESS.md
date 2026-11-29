@@ -1,5 +1,21 @@
 # Tiến độ
 
+## 2026-11-29 · Chốt số phiên bản 1.2.0
+
+- Đồng bộ package, lockfile, manifest và tài liệu phát hành lên 1.2.0. Đối chiếu ZIP 1.1.0 để tách các mục đồng bộ, Thời tiết, Countdown, YouTube và cải tiến widget sang changelog 1.2.0.
+- `npm run check` đạt 48 bài. Chrome thử xác nhận đăng ký bản 1.2.0 và widget YouTube trong `chrome://newtab/`. Còn xử lý Search theo yêu cầu Chrome Web Store và chuẩn bị khai báo quyền, chính sách riêng tư khi gửi.
+
+## 2026-11-29 · Rà bản cập nhật có YouTube trước khi gửi Store
+
+- Store công khai đang hiển thị 1.1.0. Manifest mã nguồn và manifest bản build cũng là 1.1.0. ZIP hiện có chưa chứa widget YouTube. Muốn gửi bản cập nhật cần tăng phiên bản và đóng ZIP mới.
+- YouTube dùng cấu hình Canvas và cơ chế đồng bộ JSON hiện có. Không phát hiện thay đổi SQL, Supabase Auth hoặc RPC. Bản build xác nhận có cấu hình kết nối Supabase.
+- Widget Search hiện mở Google theo mặc định từ link trực tiếp. Tài liệu Chrome yêu cầu dùng Chrome Search API và tôn trọng công cụ tìm kiếm người dùng đã đặt. Cần xử lý trước khi gửi lại. Cập nhật khai báo quyền YouTube và chính sách riêng tư công khai từ bản trong repo.
+
+## Widget YouTube
+
+- Thêm một widget YouTube mỗi theme với link video, vị trí và kích thước lưu cùng Canvas. Có trạng thái chờ, nút Phát tại đây, Đóng trình phát và Mở trên YouTube.
+- `npm run check` đạt 48 bài và xác minh manifest. Chrome qua New Tab xác nhận kéo, đổi kích thước bằng chuột, bấm phát video trên mạng và thấy thời gian phát tăng. Mở tab mới giữ link và không khởi tạo iframe. Bản thử đã cấp quyền YouTube trước. Bản `dist/` xin quyền tùy chọn lúc bấm phát.
+
 ## 2026-11-28 · Kiểm tra tìm kiếm Chrome Web Store
 
 - Kiểm tra khi chưa đăng nhập. Cửa hàng trả đúng listing Mango New Tab Studio Wallpapers & Widgets khi tìm theo ID, trang chi tiết có nút Add to Chrome và hiển thị bản 1.1.0 cập nhật ngày 28/11/2026. Tìm theo tên đầy đủ và tên ngắn Mango New Tab Studio đều trả về thông báo không có kết quả.

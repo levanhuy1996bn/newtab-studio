@@ -7,7 +7,7 @@ import {
 import { bundledPictures } from './background.js'
 import { alignLayers, moveLayers } from './canvasGeometry.js'
 import { CanvasInspector, canvasLayerName } from './CanvasInspector.jsx'
-import { canvasHistory, canvasLimit, countCountdownLayers, duplicateLayers, makeLayer, readCanvas, reorderLayers, tidyGroups } from './canvasModel.js'
+import { canvasHistory, canvasLimit, duplicateLayers, makeLayer, readCanvas, reorderLayers, tidyGroups, widgetAtLimit } from './canvasModel.js'
 import { t } from './i18n.js'
 import { listPictures, readThemeDesign, watchStudio } from './studioRepository.js'
 import { localized } from './themeCatalog.js'
@@ -15,7 +15,7 @@ import { Clock, ThemeScene } from './ThemeScene.jsx'
 import { useCanvasGesture } from './useCanvasGesture.js'
 import { exportLayout } from './layoutExport.js'
 import { insertPreset, insertWidget, layoutPresets, orderedWidgets } from './widgetLayouts.js'
-import { countdownLimit, widgetKinds } from './widgetModel.js'
+import { widgetKinds } from './widgetModel.js'
 import { WidgetFlow } from './Widgets.jsx'
 import { syncableTheme } from './cloudModel.js'
 
@@ -200,9 +200,8 @@ function CanvasWorkspace({ theme, current, design, language, error, onApply, onA
 
   function addWidgets(type, id) {
     const added = type === 'layout' ? insertPreset(layers, id) : insertWidget(layers, id)
-    const countdownRequested = id === 'eventCountdown' || (type === 'layout' && id === 'study')
-    setPlacementIssue(!added && (countdownRequested && countCountdownLayers(layers) >= countdownLimit
-      ? 'countdownLimit' : 'widgetNoSpace'))
+    const kind = type === 'layout' && id === 'study' ? 'eventCountdown' : id
+    setPlacementIssue(!added && (widgetAtLimit(layers, kind) ? kind + 'Limit' : 'widgetNoSpace'))
     if (!added) return
     commit([...layers, ...added])
     setSelection(added.map((layer) => layer.id))

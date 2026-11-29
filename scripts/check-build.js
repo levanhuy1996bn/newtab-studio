@@ -13,10 +13,12 @@ const pkg = await readJson('../package.json')
 
 assert.equal(manifest.manifest_version, 3)
 assert.equal(manifest.version, pkg.version)
-assert.deepEqual(manifest.permissions, ['storage', 'identity', 'geolocation'])
+assert.deepEqual(manifest.permissions, ['storage', 'identity', 'geolocation', 'declarativeNetRequestWithHostAccess'])
 assert.deepEqual(manifest.optional_permissions, ['history', 'favicon'])
 assert.deepEqual(manifest.chrome_url_overrides, { newtab: 'index.html' })
 assert.equal(manifest.host_permissions, undefined)
+assert.deepEqual(manifest.optional_host_permissions, ['https://www.youtube.com/*'])
+assert.match(manifest.content_security_policy.extension_pages, /\bframe-src https:\/\/www\.youtube\.com;/)
 const quoteFeed = readQuoteFeedConfig(loadEnv('production', process.cwd(), 'VITE_SUPABASE_'))
 const connectSource = manifest.content_security_policy.extension_pages.match(/(?:^|;)\s*connect-src ([^;]+);/)?.[1]
 assert.equal(connectSource, ["'self'", 'https://api.open-meteo.com', quoteFeed?.origin].filter(Boolean).join(' '))
