@@ -6,7 +6,7 @@ import { hasClockWidget } from './widgetModel.js'
 import { SceneEffects } from './SceneEffects.jsx'
 import { Clock } from './Clock.jsx'
 import { t } from './i18n.js'
-import { liveWallpaperEnabled, supportsWallpaperRain } from './effects.js'
+import { cloudsOnlyWindWallpaperId, liveWallpaperEnabled, supportsWallpaperRain } from './effects.js'
 
 export { Clock } from './Clock.jsx'
 
@@ -38,7 +38,8 @@ export function ThemeScene({ theme, overrides, background, textLayers, canvas, c
           liveWallpaper, wallpaperRain, windSpeed: effects.windSpeed, paused: motion?.paused,
         } : undefined} />
       {wallpaper && overrides && <div className="scene-preset-palette" aria-hidden="true" />}
-      {animate && <SceneEffects effects={effects} paused={motion?.paused} />}
+      {animate && <SceneEffects effects={effects} paused={motion?.paused}
+        windDecoration={visualBackground?.assetId !== cloudsOnlyWindWallpaperId} />}
       <SceneText layers={textLayers} language={language}>
         {sceneClock
           ? <Clock language={language} config={sceneClock.props.config} color={sceneClock.props.color}

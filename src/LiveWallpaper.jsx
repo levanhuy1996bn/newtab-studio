@@ -56,7 +56,7 @@ function lightTexture(image, { x, y, width, height }) {
   return texture
 }
 
-function createMotionLayer(image, points, { amount, phase, kind, anchor = 'top' }) {
+function createMotionLayer(image, points, { amount, phase, kind, anchor = 'top', lift = 0, windOnly = kind === 'cloth', leafColor }) {
   const x = Math.min(...points.map(([x]) => x))
   const y = Math.min(...points.map(([, y]) => y))
   const width = Math.max(...points.map(([x]) => x)) - x
@@ -74,7 +74,7 @@ function createMotionLayer(image, points, { amount, phase, kind, anchor = 'top' 
   })
   outline.closePath()
   // Feather inward so no frame can paint outside the traced region.
-  const feather = kind === 'sky' ? 20 : kind === 'cloth' ? 3 : 7
+  const feather = kind === 'sky' ? 20 : kind === 'cloth' ? Math.min(3, Math.min(width, height) / 8) : 7
   matte.filter = `blur(${feather}px)`
   matte.fill(outline)
   matte.globalCompositeOperation = 'destination-out'
@@ -86,6 +86,20 @@ function createMotionLayer(image, points, { amount, phase, kind, anchor = 'top' 
   buffer.fill(outline)
   matte.drawImage(canvas, 0, 0)
 
+  if (leafColor) {
+    buffer.clearRect(0, 0, width, height)
+    buffer.drawImage(image, x, y, width, height, 0, 0, width, height)
+    const colors = buffer.getImageData(0, 0, width, height).data
+    const edge = matte.getImageData(0, 0, width, height)
+    for (let i = 0; i < colors.length; i += 4) {
+      const green = colors[i + 1]
+      const foliage = Math.min(1, Math.max(0, (green - colors[i] * 0.90 - 2) / 20))
+        * Math.min(1, Math.max(0, (green - colors[i + 2] - 2) / 14))
+      edge.data[i + 3] = Math.round(edge.data[i + 3] * foliage)
+    }
+    matte.putImageData(edge, 0, 0)
+  }
+
   let cloud
   if (kind === 'sky') {
     cloud = canvas.cloneNode()
@@ -94,12 +108,12 @@ function createMotionLayer(image, points, { amount, phase, kind, anchor = 'top' 
     texture.globalCompositeOperation = 'destination-in'
     texture.drawImage(mask, 0, 0)
   }
-  return { x, y, width, height, canvas, buffer, mask, cloud, amount, phase, kind, anchor }
+  return { x, y, width, height, canvas, buffer, mask, cloud, amount, phase, kind, anchor, lift, windOnly }
 }
 
 function paintMotionLayer(context, image, layer, time, strength, windy) {
-  const { x, y, width, height, buffer, canvas, mask, cloud, amount, phase, kind, anchor } = layer
-  if (kind === 'cloth' && !windy) return
+  const { x, y, width, height, buffer, canvas, mask, cloud, amount, phase, kind, anchor, lift, windOnly } = layer
+  if (windOnly && !windy) return
   buffer.clearRect(0, 0, width, height)
   if (cloud) {
     // Two copies travel in the same direction. Dissolve between them as the
@@ -127,7 +141,9 @@ function paintMotionLayer(context, image, layer, time, strength, windy) {
       const band = Math.min(2, height - row)
       const sourceX = Math.max(0, x - offset)
       const span = Math.min(width, image.naturalWidth - sourceX)
-      buffer.drawImage(image, sourceX, y + row, span, band, Math.max(0, offset - x), row, span, band)
+      const rise = lift * strength * exposure * (gust * 0.7 + flutter * 0.3)
+      const sourceY = Math.max(0, Math.min(image.naturalHeight - band, y + row - rise))
+      buffer.drawImage(image, sourceX, sourceY, span, band, Math.max(0, offset - x), row, span, band)
     }
   }
   buffer.globalCompositeOperation = 'destination-in'

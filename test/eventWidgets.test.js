@@ -3,7 +3,7 @@ import test from 'node:test'
 import { countdownIsSoon, eventTime, eventTimeLeft, readWidget } from '../src/widgetModel.js'
 import { duplicateLayers, readCanvas } from '../src/canvasModel.js'
 import { insertPreset, insertWidget } from '../src/widgetLayouts.js'
-import { forecastUrl, readForecast } from '../src/weather.js'
+import { forecastUrl, readCurrentWeather, readLocalWeather, weatherCities } from '../src/weather.js'
 
 test('event countdown validates calendar dates and stays at zero after the deadline', () => {
   assert.equal(readWidget('eventCountdown', { date: '2030-02-29', time: '24:00' }).date, '')
@@ -41,19 +41,28 @@ test('the countdown limit includes hidden widgets and applies to presets and dup
   assert.deepEqual(duplicateLayers(saved, [saved[2].id], () => 'copy'), [])
 })
 
-test('weather rounds coordinates and extracts four future points without persisting provider coordinates', () => {
-  const url = forecastUrl(10.82312, 106.62966)
+test('weather only requests current data and batches the six cities with aligned coordinates', () => {
+  const url = forecastUrl([{ latitude: 10.82312, longitude: 106.62966 }])
   assert.equal(url.searchParams.get('latitude'), '10.82')
   assert.equal(url.searchParams.get('longitude'), '106.63')
-  const time = Array.from({ length: 15 }, (_, index) => index * 3600)
-  const forecast = readForecast({
+  assert.equal(url.searchParams.has('hourly'), false)
+  assert.equal(url.searchParams.has('forecast_hours'), false)
+  const batch = forecastUrl(Object.values(weatherCities))
+  assert.deepEqual(batch.searchParams.get('latitude').split(','), ['10.82', '35.68', '1.29', '48.86', '51.51', '40.71'])
+  assert.deepEqual(batch.searchParams.get('longitude').split(','), ['106.63', '139.69', '103.85', '2.35', '-0.13', '-74.01'])
+  assert.deepEqual(readCurrentWeather({
     latitude: 10.82,
-    current: { time: 1800, temperature_2m: 31.5, weather_code: 61, is_day: 1 },
-    hourly: { time, temperature_2m: time.map(() => 29), weather_code: time.map(() => 3), is_day: time.map(() => 0) },
-  })
-  assert.equal(forecast.now.temperature, 32)
-  assert.deepEqual(forecast.next.map((point) => point.time), [10800, 21600, 32400, 43200])
-  assert.ok(forecast.next.every((point) => !point.day))
-  assert.equal(Object.hasOwn(forecast, 'latitude'), false)
-  assert.throws(() => readForecast({}), /Invalid forecast/)
+    current: { time: 1800, temperature_2m: 31.5, weather_code: 61, is_day: 0 },
+  }), { temperature: 32, code: 61, day: false })
+  assert.equal(readCurrentWeather(null), null)
+  assert.equal(readCurrentWeather({ current: { weather_code: 1 } }), null)
+})
+
+test('existing geolocation settings keep the current weather and discard the hourly data', () => {
+  const now = { temperature: 32, code: 61, day: true }
+  const enabled = { enabled: true, forecast: { now, next: [{ temperature: 28 }] }, error: null, nextTry: 99 }
+  assert.deepEqual(readLocalWeather(enabled), { location: 'local', current: now, error: null, nextTry: 99 })
+  assert.deepEqual(readLocalWeather({ ...enabled, enabled: undefined, location: 'local' }), readLocalWeather(enabled))
+  assert.equal(readLocalWeather({ enabled: false }), null)
+  assert.equal(readLocalWeather({ location: 'paris', forecast: { now } }), null)
 })

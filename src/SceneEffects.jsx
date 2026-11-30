@@ -91,7 +91,7 @@ function Parallax({ strength, speed, paused }) {
   return <span ref={marker} hidden />
 }
 
-export function SceneEffects({ effects, paused }) {
+export function SceneEffects({ effects, paused, windDecoration = true }) {
   const strength = strengths[effects.strength]
   const speed = speedFactors[effects.speed]
   const type = effects.backdrop
@@ -105,9 +105,9 @@ export function SceneEffects({ effects, paused }) {
         '--effect-strength': strength,
         ...(wind && precipitation && { '--wind-drift': wind.drift, '--rain-angle': wind.angle }),
       }} />}
-    {wind && !precipitation && <ParticleEffect type="wind" count={wind.count} paused={paused}
+    {windDecoration && wind && !precipitation && <ParticleEffect type="wind" count={wind.count} paused={paused}
       style={{ '--effect-duration': wind.duration + 's' }} />}
-    {wind && <Suspense fallback={null}><WindTrails {...{ wind, precipitation, paused }} /></Suspense>}
+    {windDecoration && wind && <Suspense fallback={null}><WindTrails {...{ wind, precipitation, paused }} /></Suspense>}
   </>
 }
 

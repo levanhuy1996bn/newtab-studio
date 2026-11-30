@@ -9,11 +9,21 @@ export const scheduleLimit = 8
 export const forestWallpaperId = 'bundled:forest-road'
 const lanternWallpaperId = 'bundled:lanterns-after-rain'
 const villageWallpaperId = 'bundled:village-after-rain'
+export const cloudsOnlyWindWallpaperId = 'bundled:avenue-at-night'
+const stillWallpaperId = 'bundled:moss-roof-hamlet'
 const windReactiveWallpapers = new Set([
-  forestWallpaperId, 'bundled:cedar-path', 'bundled:pine-footpath', 'bundled:coastal-train',
+  forestWallpaperId, villageWallpaperId, 'bundled:cedar-path', 'bundled:pine-footpath', 'bundled:coastal-train',
   'bundled:evening-ferry', 'bundled:pine-at-the-shore', 'bundled:figure-by-the-sea', 'bundled:valley-through-leaves',
+  'bundled:moonlit-rooftop-rendezvous', 'bundled:conan-night-chase',
+  'bundled:roofs-in-the-clouds', 'bundled:castle-at-blue-hour', 'bundled:stone-village-square',
+  'bundled:avenue-under-soft-clouds', 'bundled:watching-the-reservoir', 'bundled:conan-coastal-platform',
+  'bundled:doraemon-treetop-picnic', 'bundled:valley-from-above', 'bundled:meadow-between-ridges',
+  cloudsOnlyWindWallpaperId, 'bundled:islands-in-blue',
+  'bundled:last-light-on-rocks', 'bundled:arms-open-above-valley', 'bundled:doraemon-paper-planes',
+  'bundled:doraemon-city-flight', 'bundled:conan-sunlit-kick', 'bundled:terraces-in-the-mist',
+  'bundled:temple-in-mist',
 ])
-const animatedWallpaperIds = new Set(themes.map(({ wallpaper }) => wallpaper?.assetId).filter(Boolean))
+const animatedWallpaperIds = new Set(themes.map(({ wallpaper }) => wallpaper?.assetId).filter((id) => id && id !== stillWallpaperId))
 export const animatedWallpaperSizes = {
   [forestWallpaperId]: [1672, 941],
   [lanternWallpaperId]: [1881, 836],
@@ -29,8 +39,9 @@ export const animatedWallpaperSizes = {
 const suggestedWeather = {
   [forestWallpaperId]: { backdrop: 'rain', speed: 'slow', strength: 'subtle', windSpeed: 'slow', liveWallpaper: true },
   [lanternWallpaperId]: { backdrop: 'rain', speed: 'slow', strength: 'subtle', windSpeed: 'slow', liveWallpaper: true },
-  [villageWallpaperId]: { backdrop: 'rain', speed: 'slow', strength: 'subtle', liveWallpaper: true },
-  'bundled:islands-in-blue': { liveWallpaper: true },
+  [villageWallpaperId]: { backdrop: 'rain', speed: 'slow', strength: 'subtle', windSpeed: 'slow', liveWallpaper: true },
+  'bundled:islands-in-blue': { liveWallpaper: true, windSpeed: 'slow' },
+  [cloudsOnlyWindWallpaperId]: { liveWallpaper: true, windSpeed: 'slow' },
   'bundled:cedar-path': { windSpeed: 'slow', liveWallpaper: true },
   'bundled:pine-footpath': { windSpeed: 'normal', liveWallpaper: true },
   'bundled:coastal-train': { windSpeed: 'normal', liveWallpaper: true },
@@ -38,6 +49,8 @@ const suggestedWeather = {
   'bundled:pine-at-the-shore': { liveWallpaper: true },
   'bundled:figure-by-the-sea': { windSpeed: 'normal', liveWallpaper: true },
   'bundled:valley-through-leaves': { windSpeed: 'slow', liveWallpaper: true },
+  'bundled:moonlit-rooftop-rendezvous': { windSpeed: 'normal', liveWallpaper: true },
+  'bundled:conan-night-chase': { windSpeed: 'normal', liveWallpaper: true },
   'bundled:summit-view': { backdrop: 'snow', speed: 'slow', strength: 'subtle', windSpeed: 'normal', liveWallpaper: true },
 }
 

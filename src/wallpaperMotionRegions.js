@@ -41,6 +41,8 @@ const forest = [
 
 // Water polygons start below the horizon, with room around boats and shorelines.
 const islands = [
+  { points: [[0, 1], [1672, 1], [1672, 492], [1381, 493], [1064, 459],
+    [977, 438], [571, 430], [288, 471], [0, 473]], kind: 'sky', windOnly: true, amount: 30, phase: 0.4 },
   { points: [[309, 600], [675, 599], [1015, 598], [1672, 598], [1672, 651], [1050, 660], [720, 657], [309, 652]],
     crest: 0.52, amount: 10, phase: 1.4, water: true },
   { points: [[0, 600], [175, 600], [178, 637], [0, 638]],
@@ -66,15 +68,15 @@ const cedar = [
 
 const pineFootpath = [
   { points: [[1339, 175], [1432, 152], [1503, 181], [1553, 234], [1533, 314],
-    [1465, 335], [1411, 303], [1353, 264]], crest: 0.26, amount: 38, phase: 0.5 },
+    [1465, 335], [1411, 303], [1353, 264]], kind: 'reeds', anchor: 'bottom', amount: 22, phase: 0.5 },
   { points: [[1511, 112], [1597, 82], [1670, 111], [1672, 243], [1631, 273],
-    [1558, 218]], crest: 0.26, amount: 36, phase: 1.3 },
+    [1558, 218]], kind: 'reeds', anchor: 'bottom', amount: 21, phase: 1.3 },
   { points: [[1243, 354], [1328, 322], [1423, 341], [1473, 387], [1459, 461],
-    [1387, 489], [1292, 463], [1249, 414]], crest: 0.31, amount: 34, phase: 2.1 },
+    [1387, 489], [1292, 463], [1249, 414]], kind: 'reeds', anchor: 'bottom', amount: 20, phase: 2.1 },
   { points: [[1085, 469], [1121, 447], [1187, 465], [1200, 499], [1143, 523],
-    [1100, 520]], crest: 0.32, amount: 23, phase: 1.7 },
+    [1100, 520]], kind: 'foliage', leafColor: true, amount: 15, phase: 1.7 },
   { points: [[792, 185], [869, 179], [946, 219], [991, 255], [964, 286],
-    [891, 269], [813, 243]], crest: 0.69, amount: 25, phase: 0.9 },
+    [891, 269], [813, 243]], kind: 'foliage', leafColor: true, amount: 12, phase: 0.9 },
 ]
 
 const coastalTrain = [

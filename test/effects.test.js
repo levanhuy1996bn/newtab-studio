@@ -42,11 +42,13 @@ test('recommendations match the active built-in artwork and keep wind independen
 })
 
 test('authored wallpaper motion stays within the published artwork and is selectable in the gallery', () => {
+  const stillWallpaper = themesById.get('moss-roof-hamlet').wallpaper
+  assert.equal(supportsLiveWallpaper(stillWallpaper), false)
+  assert.equal(liveWallpaperEnabled(stillWallpaper, readEffects({ liveWallpaper: true })), false)
   assert.deepEqual([...Object.keys(wallpaperRegions), ...Object.keys(galleryMotionRegions)].sort(),
-    themes.map(({ wallpaper }) => wallpaper.assetId).sort())
+    themes.map(({ wallpaper }) => wallpaper).filter(supportsLiveWallpaper).map(({ assetId }) => assetId).sort())
   for (const { wallpaper } of themes) {
-    assert.equal(supportsLiveWallpaper(wallpaper), true)
-    assert.equal(liveWallpaperEnabled(wallpaper, suggestedEffects(wallpaper)), true)
+    assert.equal(liveWallpaperEnabled(wallpaper, suggestedEffects(wallpaper)), supportsLiveWallpaper(wallpaper))
   }
   for (const [id, regions] of Object.entries(wallpaperRegions)) {
     assert.ok(themes.some(({ wallpaper }) => wallpaper?.assetId === id), id)

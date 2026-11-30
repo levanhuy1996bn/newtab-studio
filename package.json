@@ -1,6 +1,6 @@
 {
   "name": "newtab-studio",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "engines": { "node": "^22.12.0 || >=24.0.0" },
@@ -11,7 +11,7 @@
     "test": "node --test",
     "test:watch": "node --test --watch test/*.test.js",
     "check": "npm test && npm run build && node scripts/check-build.js",
-    "package": "npm run check && (archive=\"newtab-studio-$npm_package_version.zip\" && temp=$(mktemp .newtab-studio-package.XXXXXX) && trap 'rm -f \"$temp\"' 0 && (cd dist && zip -qr - .) > \"$temp\" && unzip -tq \"$temp\" && mv -f \"$temp\" \"$archive\" && echo \"Created $archive\")"
+    "package": "npm run check && (archive=\"newtab-studio-$npm_package_version.zip\" && temp=$(mktemp .newtab-studio-package.XXXXXX) && trap 'rm -f \"$temp\"' 0 && (cd dist && zip -qr - . -x '.DS_Store' '*/.DS_Store' '__MACOSX/*' '*/__MACOSX/*') > \"$temp\" && unzip -tq \"$temp\" && mv -f \"$temp\" \"$archive\" && echo \"Created $archive\")"
   },
   "dependencies": {
     "lucide-react": "0.539.0",

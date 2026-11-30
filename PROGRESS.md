@@ -1,5 +1,38 @@
 # Tiến độ
 
+## 2026-11-30 · Thời tiết hiện tại và vùng ảnh động
+
+- Mẫu C liệt kê điều kiện hiện tại của sáu thành phố cùng Vị trí của tôi, loại bỏ bộ chọn và dự báo theo giờ. Dòng ghi nguồn chuyển thành biểu tượng thông tin ở tiêu đề. `npm run check` đạt 54 bài. Chrome xác nhận sáu thành phố dùng một yêu cầu, EN/VI, dữ liệu sau khi mở lại, dữ liệu thành phố vẫn hiện khi từ chối hoặc tắt vị trí. Sau khi tăng khoảng đệm và giãn dòng, kiểm tra đủ sáu hàng trong khung ở 1440 px và 390 px.
+- Chrome kiểm tra vùng lá, đá, thân cây, cỏ, đồi, trời và mây theo cảnh ở Thung lũng qua kẽ lá, Mái chùa trong sương, Ruộng bậc thang trong sương, Dang tay trên thung lũng, Cú sút dưới nắng của Conan và Tiệc dưa hấu trên ngọn cây.
+
+## 2026-11-30 · Phạm vi hiệu ứng và mẫu widget Thời tiết
+
+- Phase 6. Bỏ tuyết tích và lá đọng khỏi lộ trình. Phase 5. Chuẩn bị ba mẫu thời tiết hiện tại cho nhiều thành phố hiển thị cùng lúc. Chờ chọn mẫu trước khi sửa widget.
+
+## 2026-11-30 · Kiểm tra toàn bộ 51 hình nền trước khi đóng gói
+
+- Sửa vùng trời ở Green Headland, Above the Valley và Town Beneath the Hill. Giữ đồi cố định ở Karst Lake Temple và dời vùng mây, cỏ ở Paper Planes at Sunset khỏi mặt trời và đường. Thu vùng lá ở Sea Through Pines, Basket Boats Bay, Hushed Coast và Copper Bluff. Pine Footpath dịch dải ảnh theo điểm neo và giữ kích thước gốc.
+- Chrome New Tab bật gió mạnh trong 50 ảnh động rồi lấy mẫu hai khung hình. So khớp màu RGB ở 917.394 điểm nằm ngoài vùng vẽ, có chừa biên ba pixel. Mỗi cảnh có chuyển động trong vùng đã chọn. Làng mái rêu dùng ảnh tĩnh. Áp dụng Silver Headland, tải lại và bật giảm chuyển động để xác nhận đường chạy New Tab.
+- `npm run check` đạt 54 bài. ZIP 1.3.0 chưa được tạo trong lượt rà soát.
+
+## 2026-11-30 · Chọn thành phố, tinh thể tuyết và hiệu ứng theo vùng
+
+- Thời tiết có Vị trí của tôi, TP. Hồ Chí Minh, Tokyo, Singapore, Paris, London và New York. Dữ liệu lưu trong hồ sơ Chrome. Giao diện EN/VI và dự báo dùng múi giờ của nơi đang chọn.
+- `npm run check` đạt 54 bài. Chrome New Tab với phản hồi mô phỏng xác nhận chọn thành phố không gọi định vị, nạp lại từ cache, giờ mùa hè New York và London, mốc 00:00 của Tokyo, định vị và trường hợp bị từ chối, chọn thành phố thay thế, tắt dự báo và bố cục ở 360 px.
+- So sánh khung hình cho Quảng trường làng đá, Đại lộ dưới mây nhạt, Tiệc dưa hấu trên ngọn cây, Conan ở ga ven biển, Đom đóm dưới trăng vàng, Ngắm hồ giữa rừng thông, Đồng cỏ giữa hai sườn núi, Mái ngói trong mây, Nhìn xuống thung lũng, Đại lộ lên đèn, Thung lũng qua kẽ lá và Đảo giữa biển xanh. Chrome cũng xác nhận Làng mái rêu dùng ảnh tĩnh và Alpine Air có tinh thể tuyết nhiều cỡ, lệch theo gió.
+- Giữ phiên bản 1.3.0. ZIP chưa được tạo trong lượt này.
+
+## 2026-11-30 · Sửa vùng mây, vải và lá trên sáu cảnh
+
+- Moonlit Rooftop Rendezvous có mây trôi và vùng bay cho áo choàng, tóc. Conan’s Night Chase thêm mây, tóc Conan và Ran, vạt áo Conan. Village After Rain tách lá tiền cảnh và ngọn tre khỏi cổng, tường và mái. Stone Village Square chỉ làm động hai vùng trời. Roofs in the Clouds và Castle at Blue Hour giữ thân và cành chính, lay các cụm lá ở đầu cành.
+- So sánh nhiều khung hình trên Chrome New Tab cho đủ sáu cảnh. Xác nhận chuyển động tại vùng được chọn và vùng đối chiếu của khuôn mặt, mái ngói, cổng, tường, thân và cành chính giữ nguyên. `npm run check` đạt 53 bài và xác minh MV3.
+- Minh họa widget Thời tiết có thể chuyển giữa vị trí trình duyệt và danh sách thành phố. Mẫu dùng số liệu minh họa, phần chọn thành phố chờ duyệt.
+
+## 2026-11-30 · Chuẩn bị phát hành 1.3.0
+
+- Tăng phiên bản lên 1.3.0 và thêm loại trừ `.DS_Store` cùng `__MACOSX/` trong lệnh đóng gói. Catalog sử dụng toàn bộ 54 hình nền và 54 ảnh thu nhỏ được build.
+- `npm run check` đạt 53 bài. Chrome xác nhận New Tab nạp đúng 1.3.0, ảnh mặc định và tìm theme trong dialog. Chế độ liệt kê của `zip` xác nhận manifest ở gốc và metadata macOS đã được loại. Chủ dự án tự tạo ZIP.
+
 ## 2026-11-30 · Điều hướng trong cửa sổ xem trước
 
 - Thêm Trước, Tiếp theo và Tìm theme trong dialog. Duyệt giữ thứ tự danh sách mở. Tìm hỗ trợ tên tiếng Anh, tiếng Việt và chữ không dấu, hiển thị hình nhỏ cạnh tên. New Tab chỉ đổi khi áp dụng.
@@ -16,7 +49,7 @@
 - Đối chiếu vùng nước với ảnh gốc ở 20 hình nền có vùng gợn. Chỉnh Boats at Low Tide, Ember Tide, Islands in Blue, Watching the Reservoir, Copper Bluff, Green Headland, Strata Shore, Sea Through Pines, Last Light on Rocks, Karst Lake Temple và Basket Boats Bay. Underwater Adventure có thêm chuyển động ở nửa phải và sát san hô.
 - Chrome qua New Tab xác nhận sóng trên biển ở Boats at Low Tide và Ember Tide, sóng gần và xa ở Islands in Blue, nước gợn ở hai bên người trong Watching the Reservoir, và nước chuyển động quanh xe trong Underwater Adventure. So sánh nhiều khung hình cho thấy các vùng đối chiếu trên thuyền, bãi cát, tóc, áo, quần, mặt nhân vật và thân xe giữ nguyên trong từng cảnh tương ứng.
 - Chrome ghi nhận hai điểm gợn trong vũng ở cả Forest Hour, Lanterns After Rain và Village After Rain. Vùng khô đối chiếu giữ nguyên. Tắt Ảnh động vẫn giữ giọt mưa. Áp dụng rồi tải lại Village After Rain giữ hiệu ứng Mưa và chế độ giảm chuyển động tắt lớp giọt.
-- `npm run check` đạt 53 bài và xác minh MV3. Kiểm tra hồi quy trên Chrome qua New Tab mở đủ 51 màn xem trước ảnh động. Tuyết tích và lá đọng chờ mốc sau.
+- `npm run check` đạt 53 bài và xác minh MV3. Kiểm tra hồi quy trên Chrome qua New Tab mở đủ 51 màn xem trước ảnh động.
 
 ## 2026-11-30 · Gợn vũng do giọt rơi ở Forest Hour
 
@@ -31,7 +64,7 @@
 ## 2026-11-30 · Sóng biển, gợn nước và lá lay theo hình nền
 
 - Rà đủ 51 ảnh trong Thư viện. Thêm chuyển động riêng cho Islands in Blue, Cedar Path, Coastal Train, Pine Footpath, Evening Ferry và Pine at the Shore. Tổng 8 ảnh có Ảnh động. Ghi GIF của Islands in Blue và Cedar Path trên Chrome.
-- `npm run check` đạt 51 bài. Chrome qua New Tab đối chiếu vùng động và tĩnh trên tám ảnh, lưu và nạp lại Islands in Blue, và kiểm tra giảm chuyển động. Phần giọt nước, gợn vũng, tuyết tích và lá đọng chờ mốc sau theo yêu cầu.
+- `npm run check` đạt 51 bài. Chrome qua New Tab đối chiếu vùng động và tĩnh trên tám ảnh, lưu và nạp lại Islands in Blue, và kiểm tra giảm chuyển động.
 
 ## 2026-11-30 · Vệt gió tự nhiên hơn và lá Forest Hour
 
