@@ -9,7 +9,7 @@ import { AnalogDial } from './AnalogClock.jsx'
 import { Clock } from './Clock.jsx'
 import { useDailyQuoteCatalog } from './useDailyQuoteCatalog.js'
 import { Countdown } from './Countdown.jsx'
-import { Weather } from './Weather.jsx'
+import { Weather, WeatherCredit } from './Weather.jsx'
 import { YouTube } from './YouTube.jsx'
 
 const localeFor = (language) => language === 'vi' ? 'vi-VN' : 'en-US'
@@ -313,7 +313,8 @@ export function Widget({ layer, language, live = false, rotateQuotes = false, sa
     style={{ '--widget-color': color, '--widget-surface-opacity': surfaceOpacity === undefined ? undefined : `${surfaceOpacity}%` }}
     aria-label={config.title || t('widget_' + kind, language)}>
     {kind !== 'eventCountdown' && (config.title || !['analog', 'greeting', 'digital'].includes(kind)) &&
-      <h3>{config.title || t('widget_' + kind, language)}</h3>}
+      <h3 className={kind === 'weather' ? 'weather-heading' : undefined}>{config.title || t('widget_' + kind, language)}
+        {kind === 'weather' && live && !sample && <WeatherCredit language={language} />}</h3>}
     <View key={kind === 'youtube' ? config.videoId + ':' + live : undefined}
       {...{ id, kind, config, language, live, rotateQuotes, sample }} />
   </section>

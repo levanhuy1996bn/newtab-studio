@@ -4,7 +4,7 @@ Mango New Tab Studio là Chrome Extension Manifest V3 thay thế trang New Tab b
 
 ## Trạng thái khi bàn giao
 
-Bản **1.1.0** hoàn thành các tính năng Phase 7, gồm My Themes, workspace, bản nháp và sao lưu/khôi phục. Thư viện có 51 preset, gồm các nhóm Conan và Doraemon. Có thể chỉnh widget trực tiếp trên New Tab, dùng Tự sắp xếp phân trang, hai cách đặt ảnh, hiệu ứng và lịch đổi theme. Tài nguyên phát hành đã chuẩn bị. Mã nguồn 1.2.0 bổ sung đồng bộ tùy chọn, Thời tiết, Countdown và YouTube. Bản 1.2.0 chờ hoàn tất kiểm tra phát hành và đóng ZIP. Xem [HANDOVER.md](HANDOVER.md), [PROGRESS.md](PROGRESS.md) và [CHANGELOG.md](CHANGELOG.md).
+Bản **1.1.0** hoàn thành các tính năng Phase 7, gồm My Themes, workspace, bản nháp và sao lưu/khôi phục. Thư viện có 51 preset, gồm các nhóm Conan và Doraemon. Có thể chỉnh widget trực tiếp trên New Tab, dùng Tự sắp xếp phân trang, hai cách đặt ảnh, hiệu ứng và lịch đổi theme. Tài nguyên phát hành đã chuẩn bị. Bản 1.2.0 bổ sung đồng bộ tùy chọn, Thời tiết, Countdown và YouTube. Mã nguồn 1.3.0 bổ sung ảnh động, gió và mưa theo cảnh, ba bố cục mẫu, điều hướng trong cửa sổ xem trước và bộ chọn vị trí thời tiết. Chủ dự án tự đóng ZIP 1.3.0. Xem [HANDOVER.md](HANDOVER.md), [PROGRESS.md](PROGRESS.md) và [CHANGELOG.md](CHANGELOG.md).
 
 ## Điểm vào mã nguồn
 

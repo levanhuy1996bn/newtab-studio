@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { hasEffects } from './effects.js'
+
+const WindTrails = lazy(() => import('./WindTrails.jsx'))
 
 const reducedMotion = '(prefers-reduced-motion: reduce)'
 
@@ -25,7 +27,11 @@ export function useMotionPreference(performanceMode) {
 const speedFactors = { slow: 1.5, normal: 1, fast: 0.62 }
 const strengths = { subtle: 0.35, normal: 0.65, strong: 0.95 }
 const counts = { subtle: 8, normal: 16, strong: 24 }
-
+const windMotion = {
+  slow: { drift: '12cqh', angle: '-6deg', duration: 10, count: 6, opacity: 0.28, offsets: [0.16, 0.63] },
+  normal: { drift: '30cqh', angle: '-15deg', duration: 7, count: 9, opacity: 0.43, offsets: [0.16, 0.31, 0.66] },
+  fast: { drift: '54cqh', angle: '-25deg', duration: 4.5, count: 12, opacity: 0.59, offsets: [0.18, 0.25, 0.32, 0.72] },
+}
 export function motionAttributes(effects, motion) {
   if (!effects || motion.disabled || !hasEffects(effects)) return {}
   const loop = effects.finish === 'loop'
@@ -85,14 +91,28 @@ function Parallax({ strength, speed, paused }) {
   return <span ref={marker} hidden />
 }
 
-export function SceneEffects({ effects, paused }) {
+export function SceneEffects({ effects, paused, windDecoration = true }) {
   const strength = strengths[effects.strength]
   const speed = speedFactors[effects.speed]
   const type = effects.backdrop
-  if (type === 'none') return null
-  if (type === 'parallax') return <Parallax strength={strength} speed={speed} paused={paused} />
-  return <div className="scene-effects" data-effect={type} aria-hidden="true"
-    style={{ '--effect-duration': speed * (type === 'rain' ? 1.45 : 12) + 's', '--effect-strength': strength }}>
-    {type !== 'color' && particleStyles.slice(0, counts[effects.strength]).map((style, index) => <i key={index} style={style} />)}
+  const wind = windMotion[effects.windSpeed]
+  const precipitation = type === 'rain' || type === 'snow'
+  return <>
+    {type === 'parallax' && <Parallax strength={strength} speed={speed} paused={paused} />}
+    {type !== 'none' && type !== 'parallax' && <ParticleEffect type={type} count={counts[effects.strength]} paused={paused}
+      style={{
+        '--effect-duration': speed * (type === 'rain' ? 1.45 : 12) + 's',
+        '--effect-strength': strength,
+        ...(wind && precipitation && { '--wind-drift': wind.drift, '--rain-angle': wind.angle }),
+      }} />}
+    {windDecoration && wind && !precipitation && <ParticleEffect type="wind" count={wind.count} paused={paused}
+      style={{ '--effect-duration': wind.duration + 's' }} />}
+    {windDecoration && wind && <Suspense fallback={null}><WindTrails {...{ wind, precipitation, paused }} /></Suspense>}
+  </>
+}
+
+function ParticleEffect({ type, count, paused, style }) {
+  return <div className="scene-effects" data-effect={type} data-effect-paused={paused || undefined} aria-hidden="true" style={style}>
+    {type !== 'color' && particleStyles.slice(0, count).map((particle, index) => <i key={index} style={particle} />)}
   </div>
 }

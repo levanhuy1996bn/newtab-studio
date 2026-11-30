@@ -22,7 +22,7 @@ If you choose Frequently visited or Recently visited in the Quick links widget, 
 
 ## Weather and location
 
-When you select Use my location in Weather, Mango uses Chrome’s geolocation permission and sends coordinates rounded to two decimal places directly to Open-Meteo to get a forecast. Mango keeps the last forecast and your choice to enable Weather in the current Chrome profile. Coordinates are used for the forecast request and are excluded from stored preferences, exported files and Cloud Sync. Select Turn off location to stop future requests and clear the cached forecast.
+Weather requests current conditions for six preset cities using their fixed coordinates. When you enable My location, Mango uses Chrome’s geolocation permission and sends coordinates rounded to two decimal places directly to Open-Meteo. The latest weather data and My location preference are kept in the current Chrome profile. Browser coordinates are excluded from stored preferences, exported files and Cloud Sync. Turn off my location to clear the saved local weather and stop browser location requests.
 
 ## Searches, links, and exported layouts
 
@@ -68,7 +68,7 @@ Khi bạn chọn Hay truy cập hoặc Mới truy cập trong widget Liên kết
 
 ## Thời tiết và vị trí
 
-Khi bạn chọn Dùng vị trí của tôi trong Thời tiết, Mango dùng quyền vị trí của Chrome và gửi tọa độ làm tròn đến hai chữ số thập phân trực tiếp đến Open-Meteo để lấy dự báo. Mango lưu dự báo gần nhất và lựa chọn bật Thời tiết trong hồ sơ Chrome hiện tại. Tọa độ chỉ phục vụ yêu cầu dự báo và không được đưa vào tùy chọn đã lưu, tệp xuất hay Đồng bộ đám mây. Chọn Tắt vị trí để dừng yêu cầu tiếp theo và xóa dự báo đã lưu.
+Thời tiết tải điều kiện hiện tại của sáu thành phố bằng tọa độ đặt trước. Khi bạn bật Vị trí của tôi, Mango dùng quyền vị trí của Chrome và gửi tọa độ làm tròn đến hai chữ số thập phân trực tiếp đến Open-Meteo. Dữ liệu thời tiết gần nhất và tùy chọn Vị trí của tôi được giữ trong hồ sơ Chrome hiện tại. Tọa độ trình duyệt không được đưa vào tùy chọn đã lưu, tệp xuất hay Đồng bộ đám mây. Chọn Tắt vị trí của tôi để xóa thời tiết tại chỗ đã lưu và dừng yêu cầu vị trí từ trình duyệt.
 
 ## Tìm kiếm, liên kết và xuất bố cục
 

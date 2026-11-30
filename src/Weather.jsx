@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, MapPin, Moon, Sun } from 'lucide-react'
+import { Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Info, Moon, Navigation, Sun, X } from 'lucide-react'
 import { t } from './i18n.js'
-import { disableWeather, readWeather, refreshWeather, weatherKey } from './weather.js'
+import { cityWeatherKey, disableLocalWeather, readLocalWeather, refreshCityWeather, refreshLocalWeather, weatherCities, weatherKey } from './weather.js'
 
 function condition(code, day) {
   if (code === 0) return [day ? Sun : Moon, 'weatherClear']
@@ -13,28 +13,59 @@ function condition(code, day) {
   return [CloudRain, 'weatherRain']
 }
 
-function WeatherIcon({ point }) {
-  const [Icon] = condition(point.code, point.day)
-  return <Icon aria-hidden="true" className="weather-icon" />
+export function WeatherCredit({ language }) {
+  const name = t('weatherDataSource', language)
+  return <a className="weather-credit" aria-label={name} title={name} href="https://open-meteo.com/en/license"
+    target="_blank" rel="noreferrer"><Info size="1.1em" aria-hidden="true" /></a>
 }
 
+function WeatherValue({ point, language }) {
+  if (!point) return <span className="weather-missing" aria-label={t('weatherUnavailable', language)}>—</span>
+  const [Icon, label] = condition(point.code, point.day)
+  const description = t(label, language)
+  return <span className="weather-value" title={description}>
+    <Icon aria-hidden="true" />
+    <span className="sr-only">{description}</span>
+    <strong>{point.temperature}°</strong>
+  </span>
+}
+
+const sampleLocal = { temperature: 28, code: 2, day: true }
+const sampleCities = Object.fromEntries(Object.keys(weatherCities).map((id, index) => [id, {
+  temperature: [30, 12, 31, 9, 8, 7][index], code: [2, 0, 61, 3, 3, 0][index], day: true,
+}]))
+
 export function Weather({ language, live, sample }) {
-  const [state, setState] = useState(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(null)
+  const [state, setState] = useState({})
+  const [pending, setPending] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    if (!live || !globalThis.chrome?.storage?.local) return
+    if (!live || sample || !globalThis.chrome?.storage?.local) return
+    const keys = [weatherKey, cityWeatherKey]
+    const updated = new Set()
     let active = true
-    const update = (value) => { if (active) setState(value ?? null) }
     function onStorage(changes, area) {
-      if (area === 'local' && changes[weatherKey]) update(changes[weatherKey].newValue)
+      if (area !== 'local') return
+      for (const key of keys) {
+        if (!changes[key]) continue
+        updated.add(key)
+        setState((previous) => ({ ...previous, [key]: changes[key].newValue }))
+      }
     }
     function check() {
-      if (!document.hidden) void refreshWeather().then(update).catch(() => {})
+      if (document.hidden) return
+      void refreshCityWeather().catch(() => {})
+      void refreshLocalWeather().catch(() => {})
     }
     chrome.storage.onChanged.addListener(onStorage)
-    void readWeather().then(update).then(check).catch(() => {})
+    void chrome.storage.local.get(keys).then((records) => {
+      if (!active) return
+      setState((previous) => ({
+        ...previous, ...Object.fromEntries(keys.filter((key) => !updated.has(key)).map((key) => [key, records[key]])),
+      }))
+      check()
+    }).catch(() => {})
     const timer = window.setInterval(check, 60_000)
     document.addEventListener('visibilitychange', check)
     return () => {
@@ -43,60 +74,48 @@ export function Weather({ language, live, sample }) {
       document.removeEventListener('visibilitychange', check)
       chrome.storage.onChanged.removeListener(onStorage)
     }
-  }, [live])
+  }, [live, sample])
 
-  async function change() {
-    setBusy(true)
-    setError(null)
+  async function changeLocation(enable) {
+    setPending(true)
+    setFailed(false)
     try {
-      if (state?.enabled) {
-        await disableWeather()
-        setState(null)
-      } else setState(await refreshWeather(true))
+      if (enable) await refreshLocalWeather(true)
+      else await disableLocalWeather()
     } catch {
-      setError('weatherUnavailable')
+      setFailed(true)
     } finally {
-      setBusy(false)
+      setPending(false)
     }
   }
 
-  if (sample) return <div className="weather-current">
-    <div>
-      <p className="weather-location"><MapPin size={14} aria-hidden="true" /> {t('starterWeatherExample', language)}</p>
-      <p>{t('weatherPartlyCloudy', language)}</p>
+  if (!sample && !live) return <p className="widget-muted">{t('weatherHint', language)}</p>
+  const local = sample ? { current: sampleLocal } : readLocalWeather(state[weatherKey])
+  const cities = sample ? { current: sampleCities } : state[cityWeatherKey]
+  const locationError = failed ? 'weatherUnavailable' : local?.error
+  const localLabel = t('weatherLocal', language)
+  return <div className="weather-content" aria-busy={pending || undefined}>
+    <div className="weather-local-row">
+      {sample || local?.current && !locationError
+        ? <span className="weather-local-label"><Navigation aria-hidden="true" />{localLabel}</span>
+        : <button type="button" className="weather-location-enable" onClick={() => void changeLocation(true)}
+          disabled={pending} title={t('weatherLocationHint', language)} aria-label={t('weatherEnableLocation', language)}>
+          <Navigation aria-hidden="true" />{localLabel}
+        </button>}
+      <WeatherValue point={local?.current} language={language} />
+      {live && !sample && local && <button type="button" className="weather-location-disable" disabled={pending}
+        onClick={() => void changeLocation(false)} title={t('weatherDisableLocation', language)}
+        aria-label={t('weatherDisableLocation', language)}><X aria-hidden="true" /></button>}
     </div>
-    <WeatherIcon point={{ code: 2, day: true }} />
-    <strong>28°</strong>
-  </div>
-  if (!live) return <p className="widget-muted">{t('weatherHint', language)}</p>
-  const problem = error ?? state?.error
-  const forecast = state?.forecast
-  const hours = new Intl.DateTimeFormat(language === 'vi' ? 'vi-VN' : 'en-US', { hour: 'numeric', minute: '2-digit' })
-  return <div className="weather-content">
-    {forecast ? <>
-      <div className="weather-current">
-        <div>
-          <p className="weather-location"><MapPin size={14} aria-hidden="true" /> {t('weatherLocal', language)}</p>
-          <p>{t(condition(forecast.now.code, forecast.now.day)[1], language)}</p>
-        </div>
-        <WeatherIcon point={forecast.now} />
-        <strong>{forecast.now.temperature}°</strong>
-      </div>
-      {forecast.next.length > 0 && <ul className="weather-hours">
-        {[forecast.now, ...forecast.next].map((point, index) => <li key={point.time}>
-          <span>{index === 0 ? t('weatherNow', language) : hours.format(point.time * 1000)}</span>
-          <WeatherIcon point={point} />
-          <strong>{point.temperature}°</strong>
-        </li>)}
-      </ul>}
-    </> : <p className="widget-muted">{t('weatherHint', language)}</p>}
-    {problem && <p className="widget-muted" role="status">{t(problem, language)}{forecast && ' ' + t('weatherSaved', language)}</p>}
-    {state?.enabled && !forecast && !problem && <p className="widget-muted" role="status">{t('working', language)}</p>}
-    <div className="weather-footer">
-      <button type="button" disabled={busy} onClick={() => void change()}>
-        {t(busy ? 'working' : state?.enabled ? 'weatherDisable' : 'weatherEnable', language)}
-      </button>
-      {forecast && <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>}
-    </div>
+    {locationError && <p className="widget-muted" role="status">{t(locationError, language)}
+      {local?.current && ' ' + t('weatherSaved', language)}</p>}
+    <ul className="weather-city-list" aria-label={t('weatherCities', language)}>
+      {Object.entries(weatherCities).map(([id, { label }]) => <li key={id} data-weather-city={id}>
+        <span>{t(label, language)}</span>
+        <WeatherValue point={cities?.current?.[id]} language={language} />
+      </li>)}
+    </ul>
+    {cities?.error && <p className="widget-muted" role="status">{t('weatherUnavailable', language)}
+      {Object.keys(cities.current).length > 0 && ' ' + t('weatherSaved', language)}</p>}
   </div>
 }

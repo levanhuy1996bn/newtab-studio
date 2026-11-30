@@ -1,5 +1,105 @@
 # Bàn giao phiên làm việc
 
+## 30/11/2026 · Thời tiết mẫu C và sáu cảnh được chỉnh
+
+- Phase 5. `Weather.jsx` hiển thị sáu thành phố và Vị trí của tôi trên cùng thẻ. `weather.js` gửi yêu cầu theo lô cho thành phố, tách phần định vị và giữ dữ liệu thời tiết hiện tại cũ khi nâng cấp. Biểu tượng nguồn ở tiêu đề.
+- Phase 6. `galleryMotionRegions.js` thu vùng đá, đồi, cành, trời và tách vùng lá hoặc mây ở sáu cảnh. Chrome New Tab đối chiếu nhiều khung hình.
+- `npm run check` đạt 54 bài. Chrome thử dữ liệu thời tiết mô phỏng với EN/VI, bộ nhớ đệm sau khi tải lại, bật và tắt định vị, và tình huống từ chối quyền. Kiểm tra bố cục sau khi tăng khoảng đệm ở 1440 px và 390 px. Chủ dự án tự đóng ZIP.
+
+## 30/11/2026 · Phạm vi hiệu ứng và mẫu widget Thời tiết
+
+- Phase 6. Bỏ tuyết tích và lá đọng khỏi lộ trình. Phase 5. Chuẩn bị ba mẫu thời tiết hiện tại cho nhiều thành phố hiển thị cùng lúc. Chờ chọn mẫu trước khi sửa widget.
+
+## 30/11/2026 · Rà lại toàn bộ ảnh động trên bản 1.3.0
+
+- Phase 6. Đối chiếu các vùng hiệu ứng với toàn bộ 51 hình nền gốc. Chỉnh 10 cảnh trong `galleryMotionRegions.js` và `wallpaperMotionRegions.js` để giữ vùng núi, sườn đồi, thân cây, đường và mặt trời nằm ngoài hiệu ứng.
+- `npm run check` đạt 54 bài. Chrome New Tab mở đủ 51 ảnh. So hai khung hình với WebP gốc ở 50 ảnh động khi bật gió mạnh, xác nhận Làng mái rêu dùng ảnh tĩnh, và thử lại Silver Headland sau khi áp dụng, reload và bật giảm chuyển động. Chủ dự án tự nén ZIP.
+
+## 30/11/2026 · Bộ chọn thời tiết, tuyết và tinh chỉnh Ảnh động
+
+- Phase 5. `Weather.jsx` thêm hộp chọn vị trí cạnh widget, có đủ sáu thành phố và hai ngôn ngữ. `weather.js` lưu ID vị trí cùng dự báo, nâng trạng thái định vị cũ thành Vị trí của tôi và định dạng theo múi giờ địa phương.
+- Phase 6. `galleryMotionRegions.js`, `wallpaperMotionRegions.js` và `LiveWallpaper.jsx` chỉnh vùng lá, tóc và mây theo cảnh. Làng mái rêu dùng ảnh tĩnh. Tài nguyên `snow-crystal.svg` dùng cho tuyết rơi.
+- `npm run check` đạt 54 bài. Chrome New Tab thử bộ chọn thời tiết với phản hồi dự báo và định vị mô phỏng, kiểm tra 12 ảnh động, một ảnh tĩnh và tuyết trên Alpine Air. Chủ dự án tự chạy `npm run package` cho 1.3.0.
+
+## 30/11/2026 · Giữ chi tiết cố định trên sáu hình nền
+
+- Phase 6. `galleryMotionRegions.js` thu vùng chuyển động theo ảnh gốc. `LiveWallpaper.jsx` hỗ trợ nâng và hạ nhẹ các dải vải, tóc. `effects.js` thêm gợi ý gió cho hai cảnh Conan và Ngõ làng sau mưa.
+- `npm run check` đạt 53 bài. Chrome qua New Tab kiểm tra vùng động và tĩnh trên sáu ảnh. Village After Rain vẫn có lớp giọt mưa.
+- Phase 5 có bản minh họa bộ chọn **Vị trí của tôi** và sáu thành phố, chờ chốt trước khi triển khai. Chủ dự án sẽ tự đóng ZIP 1.3.0 sau các chỉnh sửa.
+
+## 30/11/2026 · Chuẩn bị gói 1.3.0
+
+- Phase 7. Đồng bộ version trong package, lockfile và manifest. Cập nhật changelog và hướng dẫn đóng gói. ZIP lấy từ `dist/` và loại metadata macOS.
+- `npm run check` đạt 53 bài và xác minh MV3. Chrome với hồ sơ thử tải New Tab 1.3.0, hình nền mặc định và ô tìm theme trong xem trước. Đã kiểm tra danh sách tệp dự kiến của ZIP. Chủ dự án sẽ tự chạy `npm run package`.
+
+## 30/11/2026 · Duyệt và tìm theme trong xem trước
+
+- Phase 1. `ThemePreviewDialog.jsx` giữ nguyên dialog khi đổi theme. `App.jsx` và `MyThemes.jsx` truyền danh sách duyệt theo bộ lọc hoặc workspace. `themeCatalog.js` dùng chung cách tìm tên hai ngôn ngữ và bỏ dấu. Điều khiển và thông báo có EN/VI.
+- `npm run check` đạt 53 bài, build và xác minh MV3. Chrome New Tab kiểm tra thứ tự Conan, tìm cả hai ngôn ngữ, ảnh nhỏ, bàn phím, chiều rộng 360 px, cùng quy trình áp dụng và nạp lại. Bản build nằm trong `dist/`.
+
+## 30/11/2026 · Mây trôi, ngọn lau và vạt áo theo gió
+
+- Phase 6. `LiveWallpaper.jsx` dùng lớp mây dịch ngang cùng một chiều và hòa giữa hai lượt. Tán lá, lau và vạt áo dùng lớp cục bộ neo theo gốc hoặc đường may với mép mờ nằm trong vùng khoanh. Sóng giữ trình vẽ riêng.
+- Rà vùng động trên 51 ảnh. Chỉnh `galleryMotionRegions.js` và `wallpaperMotionRegions.js` cho 10 cảnh ưu tiên cùng một số cảnh có mái, núi, nhân vật hoặc hành tinh nằm sát vùng động. `effects.js` gợi ý gió để thử vạt áo Figure by the Sea và lá ở Valley Through Leaves.
+- `npm run check` đạt 53 bài và xác minh MV3. Kiểm tra Chrome New Tab qua nhiều khung hình ở đủ 10 cảnh ưu tiên. Ghi ba GIF cận mây, lau, vạt áo. Bộ kiểm tra hồi quy mở đủ 51 ảnh động, nạp lại Silver Headland và xác nhận chế độ giảm chuyển động.
+
+## 30/11/2026 · Gợn mặt nước và giọt mưa theo cảnh
+
+- Phase 6. `wallpaperRain.js` và `WallpaperRain.jsx` dùng vùng vũng riêng cho Forest Hour, Lanterns After Rain và Village After Rain. Lớp chạy theo hiệu ứng Mưa trên màn xem trước và New Tab.
+- `galleryMotionRegions.js` và `wallpaperMotionRegions.js` chỉnh ranh giới sóng và hồ theo ảnh. Watching the Reservoir chia vùng nước hai bên nhân vật. Underwater Adventure thêm tia sáng, bong bóng và chuyển động nước ở nửa phải qua `LiveWallpaper.jsx`.
+- `npm run check` đạt 53 bài, build và xác minh MV3. Chrome thử qua New Tab mở đủ 51 ảnh động, lưu và nạp lại Silver Headland, xác nhận WebP tĩnh khi bật giảm chuyển động. Các phép đo vùng nước và chi tiết cần đứng yên nằm trong PROGRESS.md.
+
+## 30/11/2026 · Mẫu giọt nước và gợn vũng Forest Hour
+
+- Phase 6. `ForestRain.jsx` và `forestRain.js` vẽ hai điểm nhỏ giọt từ đầu cành và các vòng gợn trên đoạn đường ướt. Lớp dùng chung khung cắt với nền, bật theo Mưa và tạm dừng theo trạng thái chuyển động của New Tab.
+- `npm run check` đạt 52 bài. Chrome qua New Tab xác nhận đúng thứ tự tụ giọt, rơi và chạm nước, lớp có riêng ở Forest Hour, tiếp tục chạy khi tắt Ảnh động và biến mất trong giảm chuyển động. Đã ghi GIF cận cảnh 65 khung hình.
+
+## 30/11/2026 · Hoàn tất Ảnh động cho 51 hình nền
+
+- Phase 6. `galleryMotionRegions.js` thêm 43 cấu hình theo ảnh, ưu tiên vùng biển, hồ và lá. `wallpaperMotionRegions.js` tăng chuyển động cho Pine Footpath, Pine at the Shore, Evening Ferry và Coastal Train. `LiveWallpaper.jsx` làm gợn nước, dịch mây và điều biến ánh sáng theo vùng, giữ nguồn WebP. Mốc giọt nước và gợn vũng vẫn ở phần kế hoạch lúc đó.
+- `npm run check` đạt 51 bài. Chrome qua New Tab mở và đo thay đổi khung hình trên 51 ảnh, kiểm tra vùng tĩnh ở sáu ảnh ưu tiên, lưu Silver Headland qua reload và xác nhận WebP khi bật giảm chuyển động. Đã xuất sáu GIF mẫu.
+
+## 30/11/2026 · Rà 51 hình nền và mở rộng ảnh động
+
+- Phase 6. `wallpaperMotionRegions.js` lưu vùng nước và thực vật theo ảnh. `LiveWallpaper.jsx` thêm biến dạng gợn nước theo chiều sâu. Sáu ảnh mới là Islands in Blue, Cedar Path, Coastal Train, Pine Footpath, Evening Ferry và Pine at the Shore. Hai ảnh cũ tiếp tục hoạt động. Ghi GIF mẫu Islands in Blue và Cedar Path.
+- `npm run check` đạt 51 bài. Chrome qua New Tab xác minh đủ 51 thẻ, tám ảnh động, mẫu chi tiết cần đứng yên, lưu Islands in Blue qua reload và chuyển lại WebP khi giảm chuyển động. Mốc thời tiết tương tác với cảnh vẫn ở phần kế hoạch.
+
+## 30/11/2026 · Vệt gió mềm và lá trên Forest Hour
+
+- Phase 6. `WindTrails.jsx` dùng vệt thuôn, cong nhẹ, khác đường lướt theo từng vệt. Gió Mạnh gom các vệt thành đợt. Vệt mờ thêm khi có mưa hoặc tuyết. Forest Hour dùng vùng lá riêng trong `LiveWallpaper.jsx`, bật mặc định khi có gió nếu chưa đặt tùy chọn Ảnh động.
+- `npm run check` đạt 50 bài. Chrome thử xác nhận hai cụm lá Forest Hour thay đổi trong khi mẫu thân cây và đường giữ nguyên, tắt Ảnh động giữ mưa, và vệt nhạt khi có mưa hoặc tuyết. Ghi hai GIF Lanterns After Rain ở mức Nhẹ và Mạnh, mỗi GIF 52 khung hình.
+- Giọt trên lá và gợn vũng nằm trong mốc mở rộng miễn phí của Phase 6.
+
+## 30/11/2026 · Kiểm tra gió trên các hình nền khác
+
+- Phase 6. Chrome qua New Tab xác nhận Forest Hour có mưa kèm gió, Alpine Air có tuyết kèm gió và Coastal Train áp dụng gió thủ công qua Hiệu ứng. Ba mức gió thay đổi chu kỳ nét gió và độ lệch của mưa hoặc tuyết. Chu kỳ rơi giữ nguyên. Kiểu nét gió tự nhiên hơn đang ở bước đề xuất.
+
+## 30/11/2026 · Giữ đầu và đường đá đứng yên trong Lanterns After Rain
+
+- Phase 6. `LiveWallpaper.jsx` giới hạn vùng chuyển động theo hình tóc, nếp vạt áo, tua đèn và vài cụm lá. Chuyển động trên lá tập trung ở đầu lá và giữ cành chính cố định.
+- `npm run check` đạt 50 bài. Kiểm tra New Tab trên Chrome lấy mẫu qua 42 khung hình, xác nhận tóc, áo và lá đổi theo thời gian còn vùng tai, cổ, đường đá và cành chính giữ nguyên. Ghi lại GIF mẫu ở mức gió Mạnh.
+
+## 30/11/2026 · Nét gió cuộn và chuyển động Lanterns After Rain
+
+- Phase 6. `SceneEffects.jsx` vẽ nét gió cuộn lướt qua cảnh, dùng cùng tốc độ với gió và chạy được cùng mưa, tuyết hoặc lá. `LiveWallpaper.jsx` tăng độ lay của tóc, áo và đèn lồng. `App.jsx` có công tắc Ảnh động ngay dưới ảnh và chế độ Xem riêng hình nền giúp thấy nhân vật rõ hơn.
+- `npm run check` đạt 50 bài. Chrome thử qua New Tab xác nhận nét gió di chuyển, đo vùng tóc và vạt áo ở mức gió Nhẹ, kiểm tra tạm ẩn tiện ích khi xem riêng ảnh, lưu bật tắt ảnh động, hiệu ứng mưa tuyết và giảm chuyển động.
+- Đã ghi GIF mẫu 4,7 giây từ chính New Tab trên Chrome, bật Ảnh động và gió Mạnh, dùng Xem riêng hình nền để thấy nhân vật.
+
+## 30/11/2026 · Gió, ảnh động, gợi ý theo cảnh và thêm bố cục
+
+- Phase 5 và 6. `effects.js`, `SceneEffects.jsx` và `WeatherEffectControls.jsx` thêm tốc độ gió độc lập, tương tác với Mưa và Tuyết, và gợi ý khi mở Forest Hour, Lanterns After Rain hoặc Alpine Air. `LiveWallpaper.jsx` làm tóc, áo và đèn lồng lay từ ảnh WebP có sẵn. Cấu hình mới dùng trường tùy chọn trong effects. Áp dụng hoặc bỏ qua lưu cùng theme, giữ dữ liệu đã cấu hình và bản nháp.
+- `LayoutPicker.jsx` cuộn ngang cho tám mẫu. Bắt đầu ngày, Lên kế hoạch và Góc thư giãn đều có Daily Quote. Hằng ngày vẫn chọn sẵn cho theme mới.
+- `npm run check` đạt 50 bài. Chrome thử qua New Tab xác nhận mức gió với mưa và tuyết, lưu và bỏ qua gợi ý, chuyển động vùng tóc và áo, tạm dừng khi nhận trạng thái tab ẩn, chế độ giảm chuyển động, trình chỉnh Hiệu ứng và cuộn ngang ở 390 px. Build thử ở `dist/`. Gói 1.2.0 đã gửi Store là mốc riêng.
+
+## 29/11/2026 · Đã gửi 1.2.0 để xét duyệt
+
+- Phase 7. Chủ tài khoản nhận xác nhận từ Chrome Web Store rằng tiện ích đã được gửi để xem xét. Kết quả xét duyệt đang chờ. Theo dõi trạng thái trong Developer Dashboard.
+
+## 29/11/2026 · Ảnh bố cục cho Chrome Web Store
+
+- Phase 7. Đã chụp hộp thoại xem trước Forest Hour với mẫu Everyday/Hằng ngày qua New Tab trong Chrome từ ZIP 1.2.0. Hai bản EN/VI nằm trong `docs/chrome-web-store/screenshots/`, tên `1.2.0-everyday-layout-en.jpg` và `1.2.0-everyday-layout-vi.jpg`.
+- Xác minh hai ảnh JPEG 1280 × 800 màu 24 bit, không alpha. `npm run check` đạt 49 bài. Chủ tài khoản tải ảnh lên Store Listing và dán mô tả tiếng Anh.
+
 ## 29/11/2026 · Bố cục có sẵn
 
 - Phase 2, 5 và 7. `App.jsx`, `BackgroundStudio.jsx` và `LayoutPicker.jsx` xem trước Thoáng, Hằng ngày, Tập trung, Sắp tới và Chỉ hình nền. `widgetLayouts.js` khởi tạo Canvas với Daily Quote ở góc dưới phải và ID riêng khi lưu. `studioRepository.js` giữ thiết kế nguồn và lưu bản sao cùng lựa chọn áp dụng trong một transaction khi theme đã có Canvas hoặc bản nháp. Dùng schema hiện tại.

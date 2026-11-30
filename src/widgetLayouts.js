@@ -24,7 +24,7 @@ export const defaultStarterLayout = 'everyday'
 export const starterLayouts = {
   airy: [['digital', 58, 246, 360, 183]],
   everyday: [
-    ['digital', 58, 212, 360, 148], ['weather', 62, 366, 340, 190],
+    ['digital', 58, 212, 360, 148], ['weather', 62, 366, 340, 228],
     ['search', 720, 214, 454, 93], ['links', 720, 315, 454, 147],
   ],
   focus: [
@@ -34,6 +34,18 @@ export const starterLayouts = {
   upcoming: [
     ['digital', 58, 62, 255, 112], ['eventCountdown', 58, 406, 280, 245, { appearance: 'ring' }],
     ['links', 720, 376, 454, 144],
+  ],
+  morning: [
+    ['greeting', 58, 158, 405, 126], ['analog', 68, 280, 208, 208],
+    ['weather', 784, 224, 390, 232],
+  ],
+  planner: [
+    ['calendar', 62, 84, 342, 286], ['eventCountdown', 62, 392, 392, 184, { appearance: 'calendar' }],
+    ['todo', 782, 90, 392, 292],
+  ],
+  unwind: [
+    ['digital', 58, 64, 272, 112], ['links', 58, 211, 405, 152],
+    ['youtube', 623, 95, 551, 377],
   ],
   wallpaper: [],
 }
