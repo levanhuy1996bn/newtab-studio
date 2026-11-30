@@ -133,10 +133,10 @@ function normalizeSearch(text) {
   return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd')
 }
 
-export function filterThemes({ query = '', category = 'all', favorites, favoritesOnly }) {
+export function filterThemes({ query = '', category = 'all', favorites, favoritesOnly }, source = themes) {
   const terms = normalizeSearch(query).trim().split(/\s+/).filter(Boolean)
-  return themes.filter((theme) => {
-    const groups = [theme.category, ...theme.tags]
+  return source.filter((theme) => {
+    const groups = [theme.category, ...(theme.tags ?? [])]
     const haystack = normalizeSearch([...theme.names, ...groups.flatMap((key) => categories[key])].join(' '))
     return (category === 'all' || groups.includes(category))
       && (!favoritesOnly || favorites.has(theme.id))

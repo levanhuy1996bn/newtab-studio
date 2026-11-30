@@ -16,3 +16,22 @@ Nghiệm thu bằng mô phỏng giảm chuyển động, đổi giờ qua ranh g
 - **Lịch đổi theme** có chế độ Tắt, Ngày và đêm và tối đa tám khung giờ tùy chỉnh. Giờ dùng múi giờ thiết bị, bắt đầu tính từ đầu khoảng và loại thời điểm kết thúc. Khung có giờ kết thúc nhỏ hơn giờ bắt đầu đi qua nửa đêm. Khung trên cùng được ưu tiên khi trùng. Ngoài khung dùng Forest Hour mặc định. Chế độ Tắt dùng lựa chọn đã áp dụng toàn hồ sơ như các bản trước.
 - Khi bật lịch, lựa chọn thủ công có ưu tiên trong tab hiện tại và giữ qua reload. Chọn **Tiếp tục theo lịch** để bỏ ưu tiên. Các tab khác tiếp tục dùng lịch và cùng đọc thiết kế đã lưu.
 - **Chế độ tập trung** ẩn điều hướng và các hành động phụ trên New Tab. Đồng hồ, widget và nút thoát chế độ vẫn có thể dùng. Focus và Performance là tùy chọn theo hồ sơ, đồng bộ qua các tab Chrome hiện tại.
+
+## Gió, ảnh động và hiệu ứng gợi ý
+
+- Tốc độ gió có bốn mức Tắt, Nhẹ, Vừa và Mạnh. Vệt gió mờ, thuôn và cong nhẹ lướt theo từng đường khác nhau. Mức Mạnh gom vệt thành đợt. Khi có mưa hoặc tuyết, vệt mờ thêm và hạt nghiêng theo gió, giữ tốc độ rơi đã chọn. Với cảnh khô, gió cuốn thêm lá.
+- Màn xem trước gợi ý mưa nhẹ và gió cho Forest Hour và Lanterns After Rain, mưa nhẹ cho Village After Rain, tuyết nhẹ và gió cho Alpine Air. Bấm **Xem thử hiệu ứng** để chỉnh trên ảnh. Lựa chọn áp dụng hoặc bỏ qua được ghi cùng theme, và ưu tiên cấu hình đã lưu hay bản nháp của người dùng.
+- Nút **Ảnh động** xuất hiện với 51 hình nền trong Thư viện. Hình nền có vùng chuyển động riêng cho mặt nước, cỏ, lá, mây, sương, ánh sáng hoặc cực quang theo cảnh. Nút **Xem riêng hình nền** tạm ẩn tiện ích. Tab ẩn tạm dừng, còn giảm chuyển động và Chế độ hiệu năng dùng WebP tĩnh.
+
+## Rà soát thư viện
+
+- Silver Headland và Hushed Coast ưu tiên hai vùng sóng và bọt biển cách khỏi đá, đường và nhân vật. Karst Lake Temple, Basket Boats Bay và các cảnh hồ cũng có vùng mặt nước riêng. Valley Through Leaves và Meadow Between Ridges ưu tiên tán lá hoặc cỏ tiền cảnh.
+- Pine Footpath tăng chuyển động ở đám cỏ và đầu cành, Coastal Train tăng sóng lẫn cỏ, Evening Ferry và Pine at the Shore làm gợn nước và tán lá rõ hơn. Theme đã lưu lựa chọn tắt Ảnh động giữ lựa chọn đó.
+- Sóng và gợn nước dùng vùng theo ảnh gốc. Boats at Low Tide giữ thuyền và bãi cát đứng yên. Islands in Blue có gợn gần và xa. Watching the Reservoir giới hạn chuyển động ở mặt hồ hai bên nhân vật. Underwater Adventure bổ sung tia sáng, bong bóng và chuyển động ở vùng nước quanh xe.
+- Mây trôi ngang trong vùng trời và hòa khi sang lượt mới. Giữ đường núi và đường chân trời đứng yên. Coastal Train neo lau từ phía gốc, Figure by the Sea lay vạt áo khi có gió, Valley Through Leaves có cụm lá lay và lá cuốn theo gió.
+
+## Thời tiết tương tác với cảnh
+
+- Forest Hour, Lanterns After Rain và Village After Rain dùng điểm tụ ở đầu cành hoặc lá. Khi giọt chạm nước, giới hạn gợn và bọt trong vùng vũng được khoanh trên ảnh gốc. Hiệu ứng chạy cùng chế độ Mưa ở màn xem trước và New Tab. Dùng cùng khung hình với WebP để giữ điểm rơi khi ảnh đổi bố cục hoặc bị cắt. Tab ẩn tạm dừng. Chế độ hiệu năng và giảm chuyển động tắt lớp này.
+- Mốc sau bổ sung tuyết tích dần trên bề mặt đã chọn và lá rơi đọng trên đất.
+- Đây là phần mở rộng miễn phí của Phase 6, lên kế hoạch trước Phase 9. Dùng vùng bề mặt riêng cho từng ảnh, kiểm tra vị trí hiệu ứng khi ảnh bị cắt ở khung ngang và dọc.

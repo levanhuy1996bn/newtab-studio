@@ -57,3 +57,8 @@ Nghiệm thu bằng đổi ngôn ngữ, qua nửa đêm, mở lại timer, chỉ
 - Mở hình nền trong Thư viện hoặc chọn ảnh trong **Tạo theme từ ảnh** để thử Thoáng, Hằng ngày, Tập trung, Sắp tới và Chỉ hình nền ngay trên ảnh đang chọn. Hằng ngày được chọn sẵn cho thiết kế mới. Cả năm mẫu có một Châm ngôn mỗi ngày ở góc dưới bên phải, kể cả Chỉ hình nền.
 - Khi theme có bố cục đã lưu hoặc bản nháp canvas, màn xem trước ưu tiên bố cục hiện tại. Áp dụng mẫu mới tạo bản sao trong **Theme của tôi** và giữ thiết kế nguồn. Mỗi lớp widget mới có ID riêng và dùng trình chỉnh tiện ích hiện có.
 - Màn xem trước minh họa dự báo, nội dung ghi chú, việc cần làm và sự kiện đếm ngược. Theme đã áp dụng dùng dữ liệu thực do người dùng thiết lập.
+
+## Thêm mẫu bố cục
+
+- Bắt đầu ngày nhóm lời chào, đồng hồ kim và thời tiết. Lên kế hoạch dùng lịch, việc cần làm và Countdown kiểu tờ lịch. Góc thư giãn đặt YouTube cạnh đồng hồ và Liên kết nhanh. Người dùng chọn video của riêng họ và bấm phát khi muốn xem.
+- Thanh mẫu cuộn ngang bằng nút hai bên, bàn di chuột và thao tác vuốt. Tám mẫu đều giữ Châm ngôn mỗi ngày ở góc dưới phải. Hằng ngày tiếp tục được chọn sẵn khi tạo theme.

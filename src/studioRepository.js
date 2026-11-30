@@ -2,7 +2,7 @@ import { localPictureIds, needsImage, readBackground } from './background.js'
 import { readTextLayers } from './typography.js'
 import { localCanvasPictures, readCanvas } from './canvasModel.js'
 import { personalTypes, readWidgetData } from './widgetModel.js'
-import { hasEffects, readEffects } from './effects.js'
+import { hasEffectChoice, readEffects } from './effects.js'
 import { defaultThemeId } from './themeCatalog.js'
 import { defaultStarterLayout, starterCanvas } from './widgetLayouts.js'
 import { assetReferences, catalogTheme, cleanName, defaultWorkspace, defaultWorkspaceId, designParts,
@@ -148,25 +148,31 @@ export function readThemeDesign(themeId, part) {
 
 export function readThemePreview(themeId) {
   return transaction(['themes', 'drafts'], 'readonly', async (store) => {
-    const theme = await result(store('themes').get(themeId))
-    const draft = await result(store('drafts').getKey(draftId(themeId, 'canvas')))
+    const drafts = store('drafts')
+    const [theme, canvasDraft, effectsDraft] = await Promise.all([
+      result(store('themes').get(themeId)), result(drafts.getKey(draftId(themeId, 'canvas'))),
+      result(drafts.getKey(draftId(themeId, 'effects'))),
+    ])
+    const design = readDesign(theme)
     return {
-      ...readDesign(theme),
+      ...design,
       canvas: readThemeCanvas(themeId, theme?.canvas),
-      hasOwnLayout: Boolean(theme?.canvas || draft || isCustomThemeId(themeId)),
+      hasOwnLayout: Boolean(theme?.canvas || canvasDraft || isCustomThemeId(themeId)),
+      hasOwnEffects: Boolean(effectsDraft || hasEffectChoice(design.effects)),
     }
   })
 }
 
 export async function saveActiveSelection(selection, {
   background, textLayers, canvas, effects, draftPart, keepBackground = false, sessionOnly = false, previousSelection, layout,
+  liveWallpaper,
 } = {}) {
   const layoutCanvas = layout && starterCanvas(layout.id, true)
   if (layout && !layoutCanvas) throw new StudioError('saveError')
   const editingBackground = background !== undefined
   const editingText = textLayers !== undefined
   const editingCanvas = canvas !== undefined || Boolean(layoutCanvas)
-  const editingEffects = effects !== undefined
+  const editingEffects = effects !== undefined || liveWallpaper !== undefined
   const editingDesign = editingText || editingCanvas || editingEffects
   const editedBackground = editingBackground ? readBackground(background) : null
   if (editedBackground && needsImage(editedBackground)) throw new StudioError('selectImage')
@@ -185,13 +191,22 @@ export async function saveActiveSelection(selection, {
     const nextBackground = editingBackground
       ? editedBackground.type === 'preset' ? null : editedBackground
       : saved?.background ?? null
+    const savedEffects = readEffects(saved?.effects)
+    const keepEffectsDraft = typeof effects === 'function'
+      && await result(store('drafts').getKey(draftId(selection.themeId, 'effects')))
+    const effectsInput = effects === undefined || keepEffectsDraft ? savedEffects
+      : typeof effects === 'function' ? effects(savedEffects) : effects
+    const nextEffects = readEffects(liveWallpaper === undefined ? effectsInput
+      : { ...effectsInput, liveWallpaper, suggestionSeen: true })
+    const storedEffects = hasEffectChoice(nextEffects) ? nextEffects : null
 
     if (layoutCanvas && (saved?.canvas || custom || await result(store('drafts').getKey(draftId(selection.themeId, 'canvas'))))) {
       const themeId = newThemeId()
       const copyBackground = sameTheme && !current.useBackground ? null : nextBackground
       const copy = themeRecord({
         ...saved, name: layout.copyName, presetId: saved?.presetId ?? selection.themeId,
-        background: copyBackground, canvas: layoutCanvas, overrides: selection.overrides, updatedAt: Date.now(),
+        background: copyBackground, canvas: layoutCanvas, effects: storedEffects,
+        overrides: selection.overrides, updatedAt: Date.now(),
       }, themeId)
       if (!copy?.name) throw new StudioError('saveError')
       await result(themes.add(copy))
@@ -211,15 +226,13 @@ export async function saveActiveSelection(selection, {
     }
     if (editingBackground || editingDesign) {
       const nextText = readTextLayers(editingText ? textLayers : saved?.textLayers)
-      const nextEffects = readEffects(editingEffects ? effects : saved?.effects)
-      const withEffects = hasEffects(nextEffects)
-      if (custom || nextBackground || nextText.length > 0 || editingCanvas || saved?.canvas || withEffects) {
+      if (custom || nextBackground || nextText.length > 0 || editingCanvas || saved?.canvas || storedEffects) {
         const phase4 = editingCanvas || saved?.schemaVersion >= 3
         const phase5 = saved?.schemaVersion >= 4 || Boolean(nextCanvas.widgetLayout) || nextCanvas.layers.some((layer) => layer.type === 'widget')
-        const phase6 = saved?.schemaVersion >= 5 || withEffects
+        const phase6 = saved?.schemaVersion >= 5 || Boolean(storedEffects)
         await result(themes.put({
           ...saved, ...(phase4 ? { canvas: nextCanvas } : {}),
-          ...(phase6 ? { effects: withEffects ? nextEffects : null } : {}),
+          ...(phase6 ? { effects: storedEffects } : {}),
           id: selection.themeId, schemaVersion: custom ? 6 : phase6 ? 5 : phase5 ? 4 : phase4 ? 3 : 2, background: nextBackground,
           textLayers: nextText, updatedAt: Date.now(),
         }))
@@ -229,7 +242,9 @@ export async function saveActiveSelection(selection, {
     }
     const useBackground = Boolean(nextBackground && (editingBackground
       || (sameTheme ? current.useBackground && (keepBackground || editingDesign) : keepBackground || editingDesign)))
-    const overrides = sameTheme && !layoutCanvas && (editingBackground || editingDesign) ? current.overrides : selection.overrides
+    const preservePalette = sameTheme && !layoutCanvas && (editingBackground || editingText || editingCanvas
+      || (effects !== undefined && typeof effects !== 'function'))
+    const overrides = preservePalette ? current.overrides : selection.overrides
     if (custom && !editingBackground && !editingDesign) await result(themes.put({ ...saved, overrides }))
     const applied = { ...selection, id: activeId, overrides, useBackground }
     if (designParts.includes(draftPart)) await result(store('drafts').delete(draftId(selection.themeId, draftPart)))

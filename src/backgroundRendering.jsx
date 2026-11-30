@@ -1,6 +1,10 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { bundledById, bundledUrl, imageStyle, pictureIds } from './background.js'
 import { readPicture } from './studioRepository.js'
+import { isAnimatedWallpaperId } from './effects.js'
+
+const LiveWallpaper = lazy(() => import('./LiveWallpaper.jsx').then((module) => ({ default: module.LiveWallpaper })))
+const WallpaperRain = lazy(() => import('./WallpaperRain.jsx'))
 
 export function useBlobUrl(blob) {
   const [source, setSource] = useState(null)
@@ -38,16 +42,30 @@ export function usePictureUrl(id, thumbnail = false) {
   return id && local?.id === id ? local.url : undefined
 }
 
-function PictureImage({ id, background, thumbnail }) {
+function PictureImage({ id, background, thumbnail, animation }) {
   const url = usePictureUrl(id, thumbnail)
   const [failedUrl, setFailedUrl] = useState(null)
+  const [decoded, setDecoded] = useState(null)
+  const [liveReady, setLiveReady] = useState(false)
 
   if (!url || failedUrl === url) return null
+  const liveSupported = isAnimatedWallpaperId(id)
+  const animate = animation?.liveWallpaper
+  const style = imageStyle(background)
   return (
     <div className="scene-background" data-image-fit={background.fit} aria-hidden="true">
-      <img className="scene-picture" src={url} alt="" style={imageStyle(background)}
+      <img className="scene-picture" src={url} alt=""
+        style={animate && liveReady ? { ...style, visibility: 'hidden' } : style}
         loading={thumbnail ? 'lazy' : undefined}
+        onLoad={liveSupported ? (event) => setDecoded(event.currentTarget) : undefined}
         onError={() => setFailedUrl(url)} />
+      {animate && decoded && <Suspense fallback={null}>
+        <LiveWallpaper id={id} image={decoded} style={style} onReady={setLiveReady}
+          windSpeed={animation.windSpeed} paused={animation.paused} />
+      </Suspense>}
+      {animation?.wallpaperRain && decoded && <Suspense fallback={null}>
+        <WallpaperRain id={id} image={decoded} style={style} paused={animation.paused} />
+      </Suspense>}
       <span className="scene-overlay" style={{
         backgroundColor: background.overlayColor, opacity: background.overlayOpacity / 100,
       }} />
@@ -55,7 +73,7 @@ function PictureImage({ id, background, thumbnail }) {
   )
 }
 
-function PictureBackdrop({ background, ids, still, paused }) {
+function PictureBackdrop({ background, ids, still, paused, animation }) {
   const [index, setIndex] = useState(0)
   const id = ids[index % ids.length]
 
@@ -76,10 +94,10 @@ function PictureBackdrop({ background, ids, still, paused }) {
     }
   }, [background.seconds, ids.length, still, paused])
 
-  return <PictureImage key={id} id={id} background={background} thumbnail={still} />
+  return <PictureImage key={id} id={id} background={background} thumbnail={still} animation={animation} />
 }
 
-export function SceneBackground({ background, still, paused }) {
+export function SceneBackground({ background, still, paused, animation }) {
   if (!background || background.type === 'preset') return null
   if (background.type === 'solid') {
     return <div className="scene-background" aria-hidden="true" style={{ backgroundColor: background.color }} />
@@ -90,5 +108,5 @@ export function SceneBackground({ background, still, paused }) {
   }
   const ids = pictureIds(background)
   if (!ids.length) return null
-  return <PictureBackdrop key={ids.join(',')} background={background} ids={ids} still={still} paused={paused} />
+  return <PictureBackdrop key={ids.join(',')} background={background} ids={ids} still={still} paused={paused} animation={animation} />
 }

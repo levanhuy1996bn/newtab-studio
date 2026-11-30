@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Focus, FolderOpen, Globe2, Heart, Image, LayoutGrid, Monitor, PanelsTopLeft, Search, Settings2, SlidersHorizontal, Sparkle, Sparkles, SquarePlus, Type, X } from 'lucide-react'
 import { t, resultCount } from './i18n.js'
 import { connectPreferences, usePreferences } from './preferences.js'
-import { categories, defaultThemeId, filterThemes, galleryCategories, localized, themesById } from './themeCatalog.js'
+import { categories, defaultThemeId, filterThemes, galleryCategories, localized, themes, themesById } from './themeCatalog.js'
 import { Clock, ThemeScene } from './ThemeScene.jsx'
 import { BackgroundStudio, PhotoThemeStudio } from './BackgroundStudio.jsx'
 import { TextEditor } from './TextEditor.jsx'
@@ -20,6 +20,9 @@ import { CountdownSaveContext } from './Countdown.jsx'
 import { connectCloudSync } from './cloudSync.js'
 import { defaultLinksId, defaultQuoteId, defaultSearchId, defaultWidgetId } from './studioData.js'
 import { useThemeLibrary } from './useThemeLibrary.js'
+import { hasEffectChoice, liveWallpaperEnabled, readEffects, suggestedEffects, supportsLiveWallpaper } from './effects.js'
+import { LiveWallpaperControl, SuggestedEffects } from './WeatherEffectControls.jsx'
+import { ThemePreviewDialog } from './ThemePreviewDialog.jsx'
 
 const MyThemes = lazy(() => import('./MyThemes.jsx').then((module) => ({ default: module.MyThemes })))
 const StudioSettings = lazy(() => import('./MyThemes.jsx').then((module) => ({ default: module.StudioSettings })))
@@ -87,15 +90,17 @@ function ThemeCard({ theme, active, favorite, onFavorite, onPreview, language })
   )
 }
 
-function ThemePreview({ theme, active, language, motion, scheduled, tabSelection, onClose, onApply, onApplied, onEdit, error }) {
-  const dialog = useRef(null)
+function ThemePreview({ theme, active, language, motion, scheduled, tabSelection, saving, setSaving, onClose, onApply, onApplied, onEdit, error }) {
   const name = localized(theme.names, language)
   const initial = active.themeId === theme.id ? active.overrides : theme.overrides
   const [base, setBase] = useState(initial?.base ?? theme.colors[0])
   const [accent, setAccent] = useState(initial?.accent ?? theme.colors[2])
-  const [saving, setSaving] = useState(false)
   const [savedDesign, setSavedDesign] = useState(null)
   const [picked, setPicked] = useState(null)
+  const [effectDraft, setEffectDraft] = useState(null)
+  const [effectsSkipped, setEffectsSkipped] = useState(false)
+  const [liveWallpaper, setLiveWallpaper] = useState(undefined)
+  const [wallpaperOnlyPreview, setWallpaperOnlyPreview] = useState(false)
   const isActive = theme.id === active.themeId
   const previewDesign = isActive ? active : savedDesign
   const hasOwnLayout = isActive || savedDesign?.hasOwnLayout
@@ -105,27 +110,25 @@ function ThemePreview({ theme, active, language, motion, scheduled, tabSelection
   const autoArrange = canvas?.widgetLayout?.mode === 'auto'
   const sceneClock = !starter && !autoArrange && canvas?.layers.find((layer) => !layer.hidden && isDefaultClockPosition(layer))
   const background = isActive ? active.background : savedDesign?.background
+  const visualBackground = !background || background.type === 'preset' ? theme.wallpaper : background
+  const liveSupported = supportsLiveWallpaper(visualBackground)
+  const suggestion = savedDesign && !savedDesign.hasOwnEffects && suggestedEffects(visualBackground)
+  const previewEffects = (suggestion && effectDraft) || previewDesign?.effects
+  const effects = liveWallpaper === undefined ? previewEffects : readEffects({ ...previewEffects, liveWallpaper })
+  const animated = liveWallpaperEnabled(visualBackground, effects)
+  const showOnlyWallpaper = animated && wallpaperOnlyPreview
   const custom = base !== theme.colors[0] || accent !== theme.colors[2]
-  const alreadyApplied = !starter && (!scheduled || tabSelection?.themeId === theme.id) && isActive
+  const alreadyApplied = !starter && !suggestion && liveWallpaper === undefined
+    && (!scheduled || tabSelection?.themeId === theme.id) && isActive
     && base === (active.overrides?.base ?? theme.colors[0])
     && accent === (active.overrides?.accent ?? theme.colors[2])
-
-  useEffect(() => {
-    const element = dialog.current
-    const previousFocus = document.activeElement
-    element.showModal()
-    return () => {
-      element.close()
-      if (previousFocus?.isConnected) previousFocus.focus()
-    }
-  }, [])
 
   useEffect(() => {
     let alive = true
     readThemePreview(theme.id).then((design) => {
       if (alive) setSavedDesign(design)
     }).catch(() => {
-      if (alive) setSavedDesign({ hasOwnLayout: true })
+      if (alive) setSavedDesign({ hasOwnLayout: true, hasOwnEffects: true })
     })
     return () => { alive = false }
   }, [theme.id])
@@ -135,7 +138,10 @@ function ThemePreview({ theme, active, language, motion, scheduled, tabSelection
     const suffix = ' · ' + t('starter_' + layout, language)
     const options = {
       keepBackground: true,
+      liveWallpaper,
       ...(starter && { layout: { id: layout, copyName: name.slice(0, 60 - suffix.length).trimEnd() + suffix } }),
+      ...(suggestion && { effects: (latest) => hasEffectChoice(latest) ? latest
+        : { ...(effectDraft ?? latest), suggestionSeen: true } }),
     }
     if (await onApply(theme.id, custom ? { base, accent } : null, options)) {
       onClose()
@@ -144,25 +150,29 @@ function ThemePreview({ theme, active, language, motion, scheduled, tabSelection
   }
 
   return (
-    <dialog ref={dialog} className="theme-dialog" aria-labelledby="preview-title"
-      onCancel={(event) => { event.preventDefault(); onClose() }}>
-      <div className="dialog-heading">
-        <div>
-          <span className="card-category">{localized(categories[theme.category], language)}</span>
-          <h2 id="preview-title">{name}</h2>
-        </div>
-        <button className="icon-button close-button" aria-label={t('close', language)} onClick={onClose}>
-          <X size={21} aria-hidden="true" />
-        </button>
-      </div>
-      <div {...motionAttributes(previewDesign?.effects, motion)}>
+    <>
+      <div {...motionAttributes(effects, motion)}>
         <ThemeScene theme={theme} overrides={custom ? { base, accent } : null} background={background}
-          textLayers={previewDesign?.textLayers} canvas={canvas} dockWidgets={autoArrange} sceneClock={sceneClock}
-          effects={previewDesign?.effects} motion={motion} language={language} className="dialog-scene" sampleWidgets={starter}>
-          <Clock language={language} />
+          textLayers={showOnlyWallpaper ? undefined : previewDesign?.textLayers}
+          canvas={showOnlyWallpaper ? undefined : canvas} dockWidgets={autoArrange}
+          sceneClock={showOnlyWallpaper ? undefined : sceneClock}
+          effects={effects} motion={motion} language={language} className="dialog-scene" sampleWidgets={starter}>
+          {!showOnlyWallpaper && <Clock language={language} />}
         </ThemeScene>
-        {autoArrange && <WidgetFlow layers={orderedWidgets(canvas).filter((layer) => !layer.hidden)} language={language} />}
+        {autoArrange && !showOnlyWallpaper &&
+          <WidgetFlow layers={orderedWidgets(canvas).filter((layer) => !layer.hidden)} language={language} />}
       </div>
+      {liveSupported && <fieldset className="dialog-wallpaper-motion" disabled={saving || !savedDesign}>
+        <LiveWallpaperControl checked={animated} onChange={setLiveWallpaper} {...{ language, motion }} />
+        {animated && <button type="button" className="text-button" aria-pressed={wallpaperOnlyPreview}
+          onClick={() => setWallpaperOnlyPreview((visible) => !visible)}>
+          {t(wallpaperOnlyPreview ? 'effectShowLayout' : 'effectShowWallpaper', language)}
+        </button>}
+      </fieldset>}
+      {suggestion && <SuggestedEffects suggestion={suggestion} draft={effectDraft} skipped={effectsSkipped}
+        disabled={saving} {...{ language, motion }} onChange={setEffectDraft}
+        onPreview={() => { setEffectDraft(suggestion); setEffectsSkipped(false); setLiveWallpaper(undefined) }}
+        onSkip={() => { setEffectDraft(null); setEffectsSkipped(true); setLiveWallpaper(undefined) }} />}
       <LayoutPicker value={layout} onChange={setPicked} language={language}
         showCurrent={hasOwnLayout} disabled={saving || !savedDesign}>
         <button type="button" className="primary-button starter-apply" disabled={saving || !savedDesign || alreadyApplied} onClick={apply}>
@@ -196,7 +206,7 @@ function ThemePreview({ theme, active, language, motion, scheduled, tabSelection
           <Sparkles size={16} aria-hidden="true" /> {t('effectTitle', language)}
         </button>
       </div>
-    </dialog>
+    </>
   )
 }
 
@@ -250,7 +260,7 @@ function Gallery({ active, favorites, language, openPreview, toggleFavorite, onC
             <ThemeCard key={theme.id} theme={theme} language={language}
               active={active.themeId === theme.id ? active : null}
               favorite={favorites.has(theme.id)} onFavorite={() => toggleFavorite(theme.id)}
-              onPreview={() => openPreview(theme)} />
+              onPreview={() => openPreview(theme, results)} />
           ))}
         </div>
         : <div className="empty-state">
@@ -419,6 +429,19 @@ export function App() {
     window.scrollTo(0, 0)
   }
 
+  function openPreview(theme, sequence = themes) {
+    const index = sequence.findIndex(({ id }) => id === theme.id)
+    setPreview({ theme, sequence: index === -1 ? [theme, ...sequence] : sequence, index: Math.max(0, index) })
+  }
+
+  function selectPreview(theme) {
+    setPreview((current) => {
+      if (!current) return current
+      const index = current.sequence.findIndex(({ id }) => id === theme.id)
+      return { ...current, theme, index: index === -1 ? current.index : index }
+    })
+  }
+
   function openEditor(id, editor) {
     setPreview(null)
     setEditorThemeId(id)
@@ -458,7 +481,7 @@ export function App() {
       }} widgetEditing={widgetEditing} widgetButton={widgetButton}
         onToggleWidgets={() => widgetEditing ? closeWidgets() : setWidgetThemeId(activeTheme.id)}
         showResume={Boolean(tabSelection && schedule.mode !== 'off')} onResume={resumeSchedule} onNavigate={navigate}
-        onCustomize={() => { setWidgetThemeId(null); setPreview(activeTheme) }} onLanguage={() => setLanguage(language === 'en' ? 'vi' : 'en')} />
+        onCustomize={() => { setWidgetThemeId(null); openPreview(activeTheme) }} onLanguage={() => setLanguage(language === 'en' ? 'vi' : 'en')} />
         : <Header page={page} setPage={navigate} language={language} setLanguage={setLanguage} ready={ready} />}
       {error && !preview && (page === 'tab' || page === 'gallery')
         && <p className="error-banner error-message content-width" role="alert">{t(error, language)}</p>}
@@ -472,7 +495,7 @@ export function App() {
             </TabWidgetEditor>
             : <NewTab key={restoreEpoch} {...tabProps} />
           : page === 'themes' ? <MyThemes {...{ activeTheme, active, library, language, applyTheme, navigate }}
-            onPreview={setPreview} onEditor={openEditor} />
+            onPreview={openPreview} onEditor={openEditor} />
           : page === 'settings' ? <StudioSettings {...{ preferences, library, activeTheme }} />
           : page === 'photo' ? <PhotoThemeStudio language={language} onCreated={() => navigate('themes')} />
           : page === 'studio'
@@ -489,12 +512,14 @@ export function App() {
                   ? <EffectsStudio key={editorKey} theme={editorTheme} current={editorActive} motion={motion} language={language}
                     onApply={applyTheme} onApplied={() => navigate('tab')} preferences={preferences} customThemes={library.custom} />
                   : <Gallery active={active} favorites={favorites} language={language}
-                    openPreview={setPreview} toggleFavorite={toggleFavorite} onCreatePhoto={openPhotoStudio} />}
+                    openPreview={openPreview} toggleFavorite={toggleFavorite} onCreatePhoto={openPhotoStudio} />}
       </Suspense>
-      {preview && <ThemePreview key={preview.id} theme={preview} active={active} language={language} motion={motion}
-        scheduled={schedule.mode !== 'off'} tabSelection={tabSelection}
-        onClose={() => setPreview(null)} onApply={applyTheme} onApplied={() => navigate('tab')}
-        onEdit={openEditor} error={error} />}
+      {preview && <ThemePreviewDialog {...preview} language={language} customThemes={library.custom}
+        onClose={() => setPreview(null)} onSelect={selectPreview}>
+        {({ saving, setSaving, close }) => <ThemePreview key={preview.theme.id} theme={preview.theme}
+          {...{ active, language, motion, saving, setSaving, tabSelection, error }} scheduled={schedule.mode !== 'off'}
+          onClose={close} onApply={applyTheme} onApplied={() => navigate('tab')} onEdit={openEditor} />}
+      </ThemePreviewDialog>}
     </div>
   )
 }

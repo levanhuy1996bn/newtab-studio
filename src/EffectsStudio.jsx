@@ -2,13 +2,15 @@ import { useThemeDraft } from './useThemeDraft.js'
 import { useEffect, useState } from 'react'
 import { Check, Plus, Trash2 } from 'lucide-react'
 import { readThemeDesign } from './studioRepository.js'
-import { backdropEffects, effectSpeeds, effectStrengths, entryEffects, readSchedule, scheduleLimit } from './effects.js'
+import { backdropEffects, effectSpeeds, effectStrengths, entryEffects, liveWallpaperEnabled, readEffects,
+  readSchedule, scheduleLimit, suggestedEffects, supportsLiveWallpaper } from './effects.js'
 import { localized, themes, themesById } from './themeCatalog.js'
 import { Clock, ThemeScene } from './ThemeScene.jsx'
 import { motionAttributes } from './SceneEffects.jsx'
 import { orderedWidgets } from './widgetLayouts.js'
 import { WidgetFlow } from './Widgets.jsx'
 import { t } from './i18n.js'
+import { WindControls } from './WeatherEffectControls.jsx'
 
 const effectFields = {
   backdrop: backdropEffects, text: entryEffects, widget: entryEffects,
@@ -105,16 +107,19 @@ function EffectControls({ theme, design, current, motion, language, onApply, onA
   const [preview, setPreview] = useState(0)
   const draftStatus = useThemeDraft(theme.id, 'effects', effects)
   const auto = design.canvas.widgetLayout?.mode === 'auto'
+  const background = current ? current.background : design.background
+  const visualBackground = background ?? theme.wallpaper
 
   async function apply() {
     setSaving(true)
-    if (await onApply(theme.id, current?.overrides ?? theme.overrides ?? null, { effects, draftPart: 'effects' })) onApplied()
+    const savedEffects = suggestedEffects(visualBackground) ? { ...effects, suggestionSeen: true } : effects
+    if (await onApply(theme.id, current?.overrides ?? theme.overrides ?? null, { effects: savedEffects, draftPart: 'effects' })) onApplied()
     else setSaving(false)
   }
 
   return <div className="effects-workspace">
     <section className="effects-preview" key={preview} aria-label={t('preview', language)} {...motionAttributes(effects, motion)}>
-      <ThemeScene theme={theme} background={current ? current.background : design.background} overrides={current?.overrides}
+      <ThemeScene theme={theme} background={background} overrides={current?.overrides}
         textLayers={design.textLayers} canvas={design.canvas} dockWidgets={auto}
         effects={effects} motion={motion} language={language} className="effects-scene">
         <Clock language={language} />
@@ -128,6 +133,9 @@ function EffectControls({ theme, design, current, motion, language, onApply, onA
           {items.map((value) => <option value={value} key={value}>{t('effect_' + value, language)}</option>)}
         </select>
       </label>)}
+      <WindControls effects={effects} language={language}
+        animated={supportsLiveWallpaper(visualBackground) ? liveWallpaperEnabled(visualBackground, effects) : undefined}
+        onChange={(changes) => setEffects((previous) => readEffects({ ...previous, ...changes }))} />
       {motion.disabled && <p role="status" className="studio-muted">{t('motionDisabled', language)}</p>}
       <div className="tab-actions">
         <button type="button" className="secondary-button" disabled={motion.disabled} onClick={() => setPreview(preview + 1)}>{t('effectReplay', language)}</button>

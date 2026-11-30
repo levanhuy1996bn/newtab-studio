@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { makeLayer, readCanvas } from '../src/canvasModel.js'
 import { exportLayout } from '../src/layoutExport.js'
-import { defaultStarterLayout, insertPreset, insertWidget, layoutPresets, orderedWidgets, starterCanvas } from '../src/widgetLayouts.js'
+import { defaultStarterLayout, insertPreset, insertWidget, layoutPresets, orderedWidgets, starterCanvas, starterLayouts } from '../src/widgetLayouts.js'
 import { calendarModel, historyShortcuts, httpUrl, readWidget, readWidgetData, widgetKinds } from '../src/widgetModel.js'
 
 test('widget settings validate links and preserve old Search widgets without a provider override', () => {
@@ -68,9 +68,13 @@ test('starter layouts keep one Daily Quote in the same corner and save with inde
     everyday: ['digital', 'weather', 'search', 'links'],
     focus: ['digital', 'calendar', 'notes', 'todo'],
     upcoming: ['digital', 'eventCountdown', 'links'],
+    morning: ['greeting', 'analog', 'weather'],
+    planner: ['calendar', 'eventCountdown', 'todo'],
+    unwind: ['digital', 'links', 'youtube'],
     wallpaper: [],
   }
   assert.equal(defaultStarterLayout, 'everyday')
+  assert.deepEqual(Object.keys(starterLayouts), Object.keys(expected))
   const reference = starterCanvas('wallpaper').layers[0]
   for (const [id, kinds] of Object.entries(expected)) {
     const preview = starterCanvas(id)

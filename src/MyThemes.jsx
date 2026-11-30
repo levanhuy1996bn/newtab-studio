@@ -241,7 +241,7 @@ export function MyThemes({ activeTheme, active, library, language, onPreview, on
         {!syncableTheme(designs.get(theme.id) ?? theme) && <p className="studio-muted">{t('cloudUploadTheme', language)}</p>}
         {library.drafts.has(theme.id) && <p className="studio-muted">{t('phaseDraftSaved', language)}</p>}
         <div className="phase-actions">
-          <button type="button" className="secondary-button" onClick={() => onPreview(theme)}>{t('preview', language)}</button>
+          <button type="button" className="secondary-button" onClick={() => onPreview(theme, records)}>{t('preview', language)}</button>
           <label className="phase-editor-select"><span className="sr-only">{t('customize', language)}</span>
             <select value="" onChange={(event) => onEditor(theme.id, event.target.value)}>
               <option value="" disabled>{t('customize', language)}</option>

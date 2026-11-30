@@ -6,6 +6,11 @@
 | Dữ liệu Chrome | Dữ liệu IndexedDB và tùy chọn gắn với hồ sơ Chrome hiện tại. Từ 1.1.0, dùng Nhập và sao lưu để chuyển dữ liệu. Tệp chuyển tối đa 160 MiB. |
 | Khoảng trống ngoài vùng kéo widget | Đã xử lý ở 1.1.0. Vùng kéo phủ hết phần nội dung New Tab bên cạnh thanh công cụ. |
 | Nút chuyển châm ngôn nhảy theo độ dài câu | Đã xử lý ở 1.1.0. Hai nút nằm ở đáy widget và phần nội dung dài cuộn riêng. |
+| Lanterns After Rain trông tĩnh khi xem thử | Tăng độ lay của tóc và vạt áo. Công tắc Ảnh động có ngay dưới ảnh và nút Xem riêng hình nền tạm ẩn các tiện ích che nhân vật trong màn xem trước. |
+| Đầu và gạch đường bị kéo theo ảnh động | Giới hạn chuyển động theo từng vùng tóc, vạt áo, tua đèn và cụm lá. Kiểm tra trên Chrome xác nhận các vùng tai, cổ và gạch đường giữ nguyên. |
+| Bãi cát, thuyền và người bị kéo theo mặt nước | Đã chỉnh vùng sóng và hồ theo ảnh gốc. Kiểm tra New Tab với Boats at Low Tide, Ember Tide, Islands in Blue và Watching the Reservoir. |
+| Núi và mây bị kéo giãn trong ảnh động | Đã tách mây trôi ngang khỏi chuyển động nước, giữ đường núi và đường chân trời cố định. Thu vùng lá và lau theo cảnh. |
+| Phải đóng xem trước để mở theme khác | Đã thêm duyệt theo danh sách mở và tìm theme ngay trong dialog. |
 | Bản nháp | Các trình chỉnh nền, chữ, canvas và hiệu ứng giữ bản nháp cục bộ. Lịch sử undo/redo vẫn thuộc phiên hiện tại. |
 | Dữ liệu widget | Ghi chú được lưu bằng nút **Lưu**. Hai lần lưu cùng ghi chú dùng nội dung lần ghi sau. Sau khi xóa một lớp, bản ghi cá nhân của ID đó được giữ cục bộ để hỗ trợ vòng đời thiết kế. |
 | Bộ lọc Thiên nhiên | Đã sửa từ 0.6.7. Ảnh phong cảnh anime được gắn thêm nhãn Thiên nhiên và mục này tăng từ 2 lên 21 ảnh. |

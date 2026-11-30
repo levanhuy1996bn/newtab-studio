@@ -13,3 +13,5 @@
 | [09 · AI & Monetization](phases/PHASE_09_MONETIZATION.md) | Tương lai | Đánh giá chất lượng, chi phí, quyền và nhu cầu trước phát triển |
 
 Thực hiện tuần tự theo phụ thuộc dữ liệu và UI, cập nhật PROGRESS.md khi có kết quả.
+
+Phần mở rộng miễn phí của [Phase 06](phases/PHASE_06_EFFECTS.md) đã có giọt nước và gợn vũng trên Forest Hour, Lanterns After Rain và Village After Rain. Tuyết tích và lá đọng trên mặt đất nằm ở mốc sau, trước Phase 09.

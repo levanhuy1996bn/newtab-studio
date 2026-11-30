@@ -1,7 +1,7 @@
 import { readBackground } from './background.js'
 import { readCanvas } from './canvasModel.js'
 import { readTextLayers } from './typography.js'
-import { hasEffects, readEffects } from './effects.js'
+import { hasEffectChoice, readEffects } from './effects.js'
 
 export function exportLayout({ themeId, presetId, overrides, background, textLayers, canvas, effects }) {
   const normalizedEffects = readEffects(effects)
@@ -11,6 +11,6 @@ export function exportLayout({ themeId, presetId, overrides, background, textLay
     background: background ? readBackground(background) : null,
     textLayers: readTextLayers(textLayers),
     canvas: readCanvas(canvas),
-    ...(hasEffects(normalizedEffects) ? { effects: normalizedEffects } : {}),
+    ...(hasEffectChoice(normalizedEffects) ? { effects: normalizedEffects } : {}),
   }
 }

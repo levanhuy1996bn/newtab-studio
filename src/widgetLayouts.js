@@ -35,6 +35,18 @@ export const starterLayouts = {
     ['digital', 58, 62, 255, 112], ['eventCountdown', 58, 406, 280, 245, { appearance: 'ring' }],
     ['links', 720, 376, 454, 144],
   ],
+  morning: [
+    ['greeting', 58, 158, 405, 126], ['analog', 68, 280, 208, 208],
+    ['weather', 784, 224, 390, 199],
+  ],
+  planner: [
+    ['calendar', 62, 84, 342, 286], ['eventCountdown', 62, 392, 392, 184, { appearance: 'calendar' }],
+    ['todo', 782, 90, 392, 292],
+  ],
+  unwind: [
+    ['digital', 58, 64, 272, 112], ['links', 58, 211, 405, 152],
+    ['youtube', 623, 95, 551, 377],
+  ],
   wallpaper: [],
 }
 

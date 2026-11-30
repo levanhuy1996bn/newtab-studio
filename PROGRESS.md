@@ -1,5 +1,71 @@
 # Tiến độ
 
+## 2026-11-30 · Điều hướng trong cửa sổ xem trước
+
+- Thêm Trước, Tiếp theo và Tìm theme trong dialog. Duyệt giữ thứ tự danh sách mở. Tìm hỗ trợ tên tiếng Anh, tiếng Việt và chữ không dấu, hiển thị hình nhỏ cạnh tên. New Tab chỉ đổi khi áp dụng.
+- `npm run check` đạt 53 bài và xác minh MV3. Chrome New Tab xác nhận tìm `mua` ở EN và `lanterns` ở VI, thao tác bàn phím, tiếp tục duyệt Conan sau khi chọn kết quả ngoài bộ lọc, co về 360 px, giữ nền hiện tại sau khi đóng xem thử, và lưu nền mới qua reload sau khi bấm Áp dụng theme. Đã chụp ảnh hai ngôn ngữ từ Chrome.
+
+## 2026-11-30 · Chuyển động mây, lau, lá và vạt áo
+
+- Alpine Air và Summit of Clouds giữ núi đứng yên. Mây trôi một chiều trên năm cảnh biển được nêu. Coastal Train tăng chuyển động ở ngọn lau, Figure by the Sea có vạt áo động khi có gió, Valley Through Leaves có lá bay và các cụm đầu lá lay riêng.
+- Đối chiếu vùng chuyển động trên 51 ảnh với ảnh nguồn. Thu hẹp hoặc bỏ vùng ở Temple in Mist, Terraces in the Mist, Village After Rain, Conan Coastal Platform, Stone Village Square, Treetop Picnic và Rings Over Ice để giữ các chi tiết tĩnh sát vùng hiệu ứng.
+- `npm run check` đạt 53 bài và xác minh MV3. Chrome New Tab kiểm tra 10 cảnh ưu tiên bằng so sánh nhiều khung hình ở vùng động và tĩnh. Ghi GIF từ Chrome cho Hushed Coast, Coastal Train và Figure by the Sea. Bộ kiểm tra hồi quy mở đủ 51 ảnh động, nạp lại Silver Headland và xác nhận chế độ giảm chuyển động.
+
+## 2026-11-30 · Rà soát vùng nước và mở rộng gợn vũng
+
+- Đối chiếu vùng nước với ảnh gốc ở 20 hình nền có vùng gợn. Chỉnh Boats at Low Tide, Ember Tide, Islands in Blue, Watching the Reservoir, Copper Bluff, Green Headland, Strata Shore, Sea Through Pines, Last Light on Rocks, Karst Lake Temple và Basket Boats Bay. Underwater Adventure có thêm chuyển động ở nửa phải và sát san hô.
+- Chrome qua New Tab xác nhận sóng trên biển ở Boats at Low Tide và Ember Tide, sóng gần và xa ở Islands in Blue, nước gợn ở hai bên người trong Watching the Reservoir, và nước chuyển động quanh xe trong Underwater Adventure. So sánh nhiều khung hình cho thấy các vùng đối chiếu trên thuyền, bãi cát, tóc, áo, quần, mặt nhân vật và thân xe giữ nguyên trong từng cảnh tương ứng.
+- Chrome ghi nhận hai điểm gợn trong vũng ở cả Forest Hour, Lanterns After Rain và Village After Rain. Vùng khô đối chiếu giữ nguyên. Tắt Ảnh động vẫn giữ giọt mưa. Áp dụng rồi tải lại Village After Rain giữ hiệu ứng Mưa và chế độ giảm chuyển động tắt lớp giọt.
+- `npm run check` đạt 53 bài và xác minh MV3. Kiểm tra hồi quy trên Chrome qua New Tab mở đủ 51 màn xem trước ảnh động. Tuyết tích và lá đọng chờ mốc sau.
+
+## 2026-11-30 · Gợn vũng do giọt rơi ở Forest Hour
+
+- Forest Hour có hai vị trí đầu cành tụ giọt và tạo vòng gợn khi giọt chạm vùng đường ướt. Điểm rơi bám theo ảnh khi xem thử hoặc dùng trên New Tab.
+- `npm run check` đạt 52 bài. Chrome qua New Tab xác nhận quá trình giọt rơi, hai vùng chạm, lưu và mở lại, chọn Tuyết, giảm chuyển động và kiểm tra Mưa trên ảnh khác. Ghi GIF cận cảnh từ 65 khung hình.
+
+## 2026-11-30 · Ảnh động cho toàn bộ Thư viện
+
+- Thêm 43 cảnh còn lại, gồm sóng cho Silver Headland và Hushed Coast, cùng chuyển động lá, mây hoặc ánh sáng theo cảnh. Tăng độ rõ trên Pine Footpath, Pine at the Shore, Evening Ferry và Coastal Train.
+- `npm run check` đạt 51 bài. Chrome xác nhận vùng ảnh có chuyển động trong cả 51 mẫu và các vùng tĩnh đã chọn giữ nguyên trong sáu mẫu ưu tiên. Kiểm tra lưu và giảm chuyển động. Ghi sáu GIF khoảng 3,4 giây từ New Tab.
+
+## 2026-11-30 · Sóng biển, gợn nước và lá lay theo hình nền
+
+- Rà đủ 51 ảnh trong Thư viện. Thêm chuyển động riêng cho Islands in Blue, Cedar Path, Coastal Train, Pine Footpath, Evening Ferry và Pine at the Shore. Tổng 8 ảnh có Ảnh động. Ghi GIF của Islands in Blue và Cedar Path trên Chrome.
+- `npm run check` đạt 51 bài. Chrome qua New Tab đối chiếu vùng động và tĩnh trên tám ảnh, lưu và nạp lại Islands in Blue, và kiểm tra giảm chuyển động. Phần giọt nước, gợn vũng, tuyết tích và lá đọng chờ mốc sau theo yêu cầu.
+
+## 2026-11-30 · Vệt gió tự nhiên hơn và lá Forest Hour
+
+- Thay nét xoắn bằng vệt cong nhẹ và mờ ở hai đầu. Mức Mạnh cho vệt đi thành đợt. Giảm độ đậm vệt với mưa và tuyết. Forest Hour có lá tiền cảnh lay riêng theo gió.
+- `npm run check` đạt 50 bài. Chrome qua New Tab xác nhận lá Forest Hour lay, đường và thân cây đứng yên trong các vùng đối chiếu, tùy chọn Ảnh động có thể tắt, và chế độ mưa hoặc tuyết giảm độ đậm của vệt. Hai GIF Lanterns After Rain dài khoảng 5,5 giây cùng kích thước 878 × 490.
+
+## 2026-11-30 · Đối chiếu tốc độ gió giữa các theme
+
+- Chrome qua New Tab xác nhận ba mức trên Forest Hour và Alpine Air có lần lượt hai, ba và bốn nét với chu kỳ 10, 7 và 4,5 giây. Mưa và tuyết nghiêng hơn khi tăng gió, giữ chu kỳ rơi tương ứng. Coastal Train có thể bật gió qua trình chỉnh Hiệu ứng.
+
+## 2026-11-30 · Chuyển động cục bộ trên Lanterns After Rain
+
+- Thay vùng ảnh chữ nhật bằng vùng bám theo tóc, vạt áo, tua đèn và các cụm lá. Chrome qua New Tab xác nhận tóc, vạt áo và lá chuyển động, đồng thời các vùng tai, cổ, gạch đường và cành chính giữ nguyên qua các mẫu kiểm tra. GIF mới lấy từ 42 khung hình thực. `npm run check` đạt 50 bài.
+
+## 2026-11-30 · Nét gió cuộn và ảnh động rõ hơn
+
+- Thêm nét gió mảnh chạy từ trái sang phải rồi mờ dần. Chỉnh vùng biến dạng trên tóc và vạt áo của Lanterns After Rain để thấy chuyển động rõ hơn. Công tắc Ảnh động và nút Xem riêng hình nền nằm dưới ảnh xem trước.
+- `npm run check` đạt 50 bài. Chrome qua New Tab xác nhận nét gió di chuyển, tóc và áo đổi vị trí ở mức Nhẹ, nút xem riêng giữ bố cục đã chọn, chuyển động dừng khi tab ẩn và tùy chọn ảnh động được lưu.
+- Ghi GIF mẫu gồm 42 khung hình từ Chrome, ở mức gió Mạnh. Kiểm tra định dạng GIF và kích thước 878 × 490.
+
+## 2026-11-30 · Gió, ảnh động và tám bố cục
+
+- Mở xem trước Forest Hour để thử mưa nhẹ kèm gió, Lanterns After Rain để thử tóc và vạt áo lay theo gió, và Alpine Air để thử tuyết nhẹ. Có điều khiển tốc độ gió độc lập và lưu lựa chọn xem thử hoặc bỏ qua khi áp dụng. Gió, Mưa và Tuyết dùng renderer hiệu ứng hiện có. Ảnh động dựng từ các vùng trên WebP cục bộ, giữ nền tĩnh khi giảm chuyển động.
+- Thêm Bắt đầu ngày, Lên kế hoạch và Góc thư giãn. Thanh mẫu cuộn ngang với nút hai bên. Tám mẫu giữ Daily Quote. Hằng ngày là mặc định cho theme mới.
+- `npm run check` đạt 50 bài và tạo `dist/`. Chrome qua New Tab xác minh luồng xem trước, lưu, mở lại, bỏ qua, mưa và tuyết lệch theo gió, vùng tóc và áo đổi theo thời gian, dừng khi mô phỏng trạng thái tab ẩn, giảm chuyển động, thao tác trên màn 390 px, trình chỉnh Hiệu ứng và tiếng Việt.
+
+## 2026-11-29 · Gửi bản 1.2.0 để xét duyệt
+
+- Chrome Web Store xác nhận đã nhận bản gửi của chủ tài khoản. Đang chờ kết quả xét duyệt trong Developer Dashboard.
+
+## 2026-11-29 · Ảnh Chrome Web Store cho bố cục Hằng ngày
+
+- Chụp từ gói 1.2.0 cài trong hồ sơ Chrome thử, mở New Tab và chọn bố cục Hằng ngày trên Forest Hour. Lưu hai ảnh tiếng Anh và tiếng Việt trong `docs/chrome-web-store/screenshots/`. Đã kiểm tra JPEG 1280 × 800 RGB 24 bit, không alpha, và `npm run check` đạt 49 bài. Ảnh sẵn sàng để chủ tài khoản tải lên.
+
 ## 2026-11-29 · Xem trước bố cục trên hình nền
 
 - Thư viện và luồng tạo theme từ ảnh có năm bố cục EN/VI. Hằng ngày được chọn sẵn khi tạo theme mới. Cả năm mẫu đặt Daily Quote dưới bên phải, gồm Chỉ hình nền. Áp dụng mẫu khác cho theme đã có bố cục hoặc bản nháp canvas lưu thành bản sao.
