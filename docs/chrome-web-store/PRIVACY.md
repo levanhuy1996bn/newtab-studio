@@ -1,8 +1,8 @@
 # Mango New Tab Studio Wallpapers & Widgets Privacy Policy
 
-Last updated: November 28, 2026
+Last updated: December 1, 2026
 
-Mango New Tab Studio Wallpapers & Widgets replaces Chrome’s New Tab page with a customizable page. This policy applies to the Mango New Tab Studio Wallpapers & Widgets Chrome extension.
+Mango New Tab Studio Wallpapers & Widgets replaces Chrome’s New Tab page with a customizable page. This policy applies to the Mango New Tab Studio Wallpapers & Widgets Chrome extension and its shared theme preview site.
 
 ## Data stored on your device
 
@@ -15,6 +15,12 @@ The extension uses this information to display your New Tab page and keep your c
 If you turn on Cloud Sync, you sign in through Google and Supabase Auth. Mango stores your account ID, email and Supabase session on the device. Supabase stores your eligible themes, active theme, notes and manually saved Quick Links so the same account can access them on another device. Themes that reference an uploaded image are kept on the device, including their notes and shortcuts. Uploaded files, browsing history, to-do items, and timer state are kept on the device.
 
 Signing out stops Cloud Sync in that Chrome profile. Local and cloud copies remain available. Contact support if you want your cloud account and data removed.
+
+## Optional theme sharing
+
+If you choose to create a share link while signed in, Supabase stores the theme name you confirm, a copy of the layout and visual settings, its built-in image IDs, the link code, your account ID and the expiry time. The shared copy uses sample widget data in place of your notes, tasks, saved shortcuts, location, countdown details and selected YouTube video. Custom design text is replaced with sample text. Themes that reference uploaded images stay on your device.
+
+Anyone with the link can preview the shared copy on Cloudflare without signing in. Cloudflare serves the preview site and built-in images. The viewer’s browser requests the shared copy from Supabase using the link code. The link expires after seven days unless you disable it sooner. Supabase deletes expired copies on a scheduled cleanup. Copies other people already saved to Mango remain in their browsers.
 
 ## Optional Chrome history access
 
@@ -46,9 +52,9 @@ For privacy questions, contact the developer through the support section of the 
 
 # Chính sách quyền riêng tư của Mango New Tab Studio Wallpapers & Widgets
 
-Cập nhật ngày 28 tháng 11 năm 2026
+Cập nhật ngày 1 tháng 12 năm 2026
 
-Mango New Tab Studio Wallpapers & Widgets thay thế trang tab mới của Chrome bằng một trang có thể tùy chỉnh. Chính sách này áp dụng cho tiện ích Mango New Tab Studio Wallpapers & Widgets trên Chrome.
+Mango New Tab Studio Wallpapers & Widgets thay thế trang tab mới của Chrome bằng một trang có thể tùy chỉnh. Chính sách này áp dụng cho tiện ích Mango New Tab Studio Wallpapers & Widgets trên Chrome và trang xem trước theme được chia sẻ.
 
 ## Dữ liệu lưu trên thiết bị
 
@@ -61,6 +67,12 @@ Tiện ích sử dụng dữ liệu này để hiển thị trang tab mới và 
 Khi bật Đồng bộ đám mây, bạn đăng nhập qua Google và Supabase Auth. Mango lưu ID tài khoản, email và phiên Supabase trên thiết bị. Supabase lưu các theme đủ điều kiện, theme đang dùng, ghi chú và Liên kết nhanh do bạn lưu để cùng tài khoản có thể mở chúng trên thiết bị khác. Theme dùng ảnh tự tải lên được giữ trên thiết bị, cùng ghi chú và lối tắt thuộc theme đó. Ảnh tải lên, lịch sử duyệt web, công việc và trạng thái bộ đếm được giữ trên thiết bị.
 
 Đăng xuất sẽ dừng đồng bộ trong hồ sơ Chrome đó. Các bản trên máy và trên đám mây vẫn được lưu. Bạn có thể liên hệ hỗ trợ để yêu cầu xóa tài khoản và dữ liệu trên đám mây.
+
+## Chia sẻ theme tùy chọn
+
+Khi bạn đăng nhập và chọn tạo liên kết chia sẻ, Supabase lưu tên theme bạn xác nhận, bản sao bố cục và tùy chọn hiển thị, ID các ảnh có sẵn, mã liên kết, ID tài khoản của bạn và thời điểm hết hạn. Bản chia sẻ dùng dữ liệu mẫu thay cho ghi chú, công việc, lối tắt đã lưu, vị trí, chi tiết đếm ngược và video YouTube bạn chọn. Chữ tùy chỉnh trong thiết kế được thay bằng chữ mẫu. Theme có ảnh tải lên chỉ lưu trên thiết bị.
+
+Ai có liên kết đều có thể xem theme trên Cloudflare mà không cần đăng nhập. Cloudflare phục vụ trang xem trước và ảnh có sẵn. Trình duyệt người xem gửi mã liên kết tới Supabase để lấy bản chia sẻ. Link hết hạn sau bảy ngày hoặc khi bạn tắt link sớm hơn. Supabase xóa các bản hết hạn bằng tác vụ định kỳ. Bản sao người khác đã lưu trong Mango vẫn nằm trong trình duyệt của họ.
 
 ## Quyền truy cập lịch sử Chrome tùy chọn
 

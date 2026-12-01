@@ -23,8 +23,10 @@ Phase 7 tạo bản phát hành. Kiểm tra chính sách và yêu cầu dashboar
 
 Đồng bộ cá nhân dùng cùng cấu hình trên. Chạy [cloud-sync.sql](supabase/cloud-sync.sql) trong Supabase, bật nhà cung cấp Google và thêm URL chuyển hướng `https://EXTENSION_ID.chromiumapp.org/auth/callback` cho từng ID cài đặt. Trước khi gửi lên Chrome Web Store, cập nhật phần khai báo `identity` và chính sách quyền riêng tư theo [Store Listing](chrome-web-store/LISTING.md).
 
+Bản chia sẻ 1.4.0 dùng cùng dự án Supabase và đọc `VITE_SHARE_PREVIEW_URL` lúc build extension. Kiểm tra link mới trên origin Cloudflare đang dùng và cập nhật chính sách quyền riêng tư công khai theo bản [EN/VI](chrome-web-store/PRIVACY.md). [Hướng dẫn triển khai preview](SHARE_PREVIEW_DEPLOY.md)
+
 ```bash
 npm run package
 ```
 
-Lệnh trong `package.json` dùng `zip` và `unzip` trên máy để tạo `newtab-studio-<version>.zip` sau khi chạy kiểm thử và build. Gói 1.3.0 có tên `newtab-studio-1.3.0.zip` và chỉ chứa nội dung `dist/`, có loại trừ metadata macOS như `.DS_Store` và `__MACOSX/`. Mã nguồn, thư mục tài liệu, ảnh chụp Store, dependency phát triển và tệp cấu hình cục bộ nằm ngoài ZIP. ZIP cũ được thay sau khi kiểm tra xong ZIP mới. Manifest nằm ở gốc ZIP. Upload qua Developer Dashboard, điền Store listing, Privacy và Distribution, kiểm tra bản nháp, rồi gửi review khi chủ dự án phê duyệt. Lưu lại ZIP, version, kết quả kiểm thử và release notes. Khi cần sửa bản lỗi, phát hành bản có version tăng với migration tương thích và xác minh khôi phục trên profile hiện có.
+Lệnh trong `package.json` dùng `zip` và `unzip` trên máy để tạo `newtab-studio-<version>.zip` sau khi chạy kiểm thử và build. Gói 1.4.0 có tên `newtab-studio-1.4.0.zip` và chỉ chứa nội dung `dist/`, có loại trừ metadata macOS như `.DS_Store` và `__MACOSX/`. Mã nguồn, thư mục tài liệu, ảnh chụp Store, dependency phát triển và tệp cấu hình cục bộ nằm ngoài ZIP. ZIP cũ được thay sau khi kiểm tra xong ZIP mới. Manifest nằm ở gốc ZIP. Upload qua Developer Dashboard, điền Store listing, Privacy và Distribution, kiểm tra bản nháp, rồi gửi review khi chủ dự án phê duyệt. Lưu lại ZIP, version, kết quả kiểm thử và release notes. Khi cần sửa bản lỗi, phát hành bản có version tăng với migration tương thích và xác minh khôi phục trên profile hiện có.

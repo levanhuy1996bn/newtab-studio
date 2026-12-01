@@ -1,5 +1,9 @@
 # Bàn giao phiên làm việc
 
+## 01/12/2026 · Chuẩn bị bản 1.4.0
+
+- Đồng bộ 1.4.0 trong manifest, package và lockfile. Changelog và chính sách quyền riêng tư EN/VI ghi luồng chia sẻ 7 ngày qua Supabase và Cloudflare. 58 bài kiểm thử đạt. Chrome nạp bản 1.4.0 qua New Tab và xác minh luồng chia sẻ với RPC mô phỏng. Chủ dự án tự đóng ZIP và cập nhật bản chính sách công khai trước khi gửi Store.
+
 ## 01/12/2026 · Phase 8 · Chia sẻ theme qua link
 
 - Dùng chung kiểu ô nhập 44 px có viền cho tên và URL trong hộp Chia sẻ lẫn Nhập từ liên kết. Chrome xác nhận viền khi focus, chọn toàn bộ URL và bố cục 390 px. 58 bài kiểm thử đạt. Nạp lại extension để xem bản mới.
