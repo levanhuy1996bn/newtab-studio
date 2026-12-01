@@ -1,5 +1,9 @@
 # Tiến độ
 
+## 2026-12-01 · Phase 7 · Chuẩn bị gói 1.5.0
+
+- Package, lockfile, manifest nguồn và manifest build cùng là 1.5.0. `npm run check` đạt 63 bài. Chrome New Tab xác nhận nhóm Liên kết nhanh và hiệu ứng tiện ích sau khi mất focus. Chủ dự án sẽ tự tạo ZIP.
+
 ## 2026-12-01 · Phase 6 · Trượt lên khi rời widget
 
 - Chrome xác nhận CSS cũ khởi động lại hoạt ảnh khi ô Tìm kiếm mất focus. Sau bản sửa, hiệu ứng một lần giữ trạng thái đã chạy sau khi rời Tìm kiếm, đóng Thêm lối tắt và rời Châm ngôn mỗi ngày. Chế độ lặp tiếp tục từ thời điểm tạm dừng và giảm chuyển động vẫn tắt hiệu ứng. `npm run check` đạt 63 bài.
