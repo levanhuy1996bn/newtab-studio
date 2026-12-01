@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { cloudFingerprint, cloudSnapshot, cloudThemeDesignStatus, cloudValue, outgoingCloudChanges, syncableTheme, validCloudResponse } from '../src/cloudModel.js'
+import { cloudFingerprint, cloudSnapshot, cloudThemeDesignStatus, cloudValue, outgoingCloudChanges,
+  shortcutGroupsWidgetId, syncableTheme, validCloudResponse } from '../src/cloudModel.js'
 import { defaultLinksId, defaultWidgetId } from '../src/studioData.js'
 
 const uploaded = 'asset:11111111-1111-4111-8111-111111111111'
@@ -37,6 +38,28 @@ test('saved Quick Links sync independently of the browser history view', () => {
   const [change] = outgoingCloudChanges(snapshot, {})
   assert.deepEqual(change, { key: 'links:' + id, revision: 0, value: { links: [{ url: 'https://example.org/', label: 'Example' }] } })
   assert.deepEqual(outgoingCloudChanges(snapshot, { [change.key]: { revision: 1, fingerprint: cloudFingerprint(change.value) } }), [])
+})
+
+test('shortcut groups sync even when the default group uses canvas links, with local selection omitted', () => {
+  const id = defaultWidgetId(defaultLinksId, 'forest-hour')
+  const groups = [{ id: 'work', name: 'Work', links: [{ url: 'https://team.example/', label: 'Team' }] }]
+  const value = { source: 'manual', links: null, groups, activeGroupId: 'work' }
+  const snapshot = (settings) => cloudSnapshot({
+    themes: new Map(), selection: null, widgets: new Map([[id, { id, kind: 'links', value: settings }]]),
+  })
+  const [change, ...rest] = outgoingCloudChanges(snapshot(value), {})
+  assert.deepEqual(rest, [])
+  assert.deepEqual(change.value, { groups })
+  assert.equal(shortcutGroupsWidgetId(change.key), id)
+  assert.equal(shortcutGroupsWidgetId('links:' + id), null)
+  assert.equal(cloudValue(change.key, { links: [] }), undefined)
+  assert.equal(validCloudResponse({ cursor: 1, records: [{ ...change, revision: 1 }] }, 0), true)
+  assert.deepEqual(outgoingCloudChanges(snapshot({ ...value, source: 'recent', activeGroupId: undefined }), {
+    [change.key]: { revision: 1, fingerprint: cloudFingerprint({ groups }) },
+  }), [])
+  assert.deepEqual(outgoingCloudChanges(snapshot({ ...value, links: [] }), {
+    [change.key]: { revision: 1, fingerprint: cloudFingerprint({ groups }) },
+  }), [{ key: 'links:' + id, revision: 0, value: { links: [] } }])
 })
 
 test('outgoing diffs carry the known revision and pause conflicted records', () => {

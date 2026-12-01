@@ -19,6 +19,8 @@ Nghiệm thu bằng mô phỏng giảm chuyển động, đổi giờ qua ranh g
 
 ## Gió, ảnh động và hiệu ứng gợi ý
 
+- Hiệu ứng tiện ích ở chế độ **Phát một lần** chạy hết khi mở New Tab và giữ trạng thái sau khi người dùng tương tác. Chế độ **Lặp lại** tạm dừng khi rê chuột hoặc focus vào widget rồi tiếp tục từ thời điểm đã dừng.
+
 - Tốc độ gió có bốn mức Tắt, Nhẹ, Vừa và Mạnh. Vệt gió mờ, thuôn và cong nhẹ lướt theo từng đường khác nhau. Mức Mạnh gom vệt thành đợt. Khi có mưa hoặc tuyết, vệt mờ thêm và hạt nghiêng theo gió, giữ tốc độ rơi đã chọn. Với cảnh khô, gió cuốn thêm lá.
 - Màn xem trước gợi ý mưa nhẹ và gió cho Forest Hour và Lanterns After Rain, mưa nhẹ và gió cho Village After Rain, tuyết nhẹ và gió cho Alpine Air. Bấm **Xem thử hiệu ứng** để chỉnh trên ảnh. Lựa chọn áp dụng hoặc bỏ qua được ghi cùng theme, và ưu tiên cấu hình đã lưu hay bản nháp của người dùng.
 - Nút **Ảnh động** xuất hiện với 50 hình nền trong Thư viện. Làng mái rêu dùng ảnh tĩnh. Hình nền có vùng chuyển động riêng cho mặt nước, cỏ, lá, mây, sương, ánh sáng hoặc cực quang theo cảnh. Nút **Xem riêng hình nền** tạm ẩn tiện ích. Tab ẩn tạm dừng, còn giảm chuyển động và Chế độ hiệu năng dùng WebP tĩnh.

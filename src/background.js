@@ -35,8 +35,9 @@ export const bundledPictures = [
   })),
 ]
 export const bundledById = new Map(bundledPictures.map((picture) => [picture.id, picture]))
+const assetBase = typeof __MANGO_ASSET_BASE__ === 'undefined' ? './' : __MANGO_ASSET_BASE__
 export const bundledUrl = (picture, thumbnail = false) =>
-  thumbnail ? './backgrounds/thumbs/' + picture.file.replace(/\.[^.]+$/, '.webp') : './backgrounds/' + picture.file
+  assetBase + (thumbnail ? 'backgrounds/thumbs/' + picture.file.replace(/\.[^.]+$/, '.webp') : 'backgrounds/' + picture.file)
 
 const assetIdPattern = /^asset:[0-9a-f-]{36}$/
 const hex = /^#[0-9a-f]{6}$/i

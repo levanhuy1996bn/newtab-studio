@@ -1,5 +1,49 @@
 # Bàn giao phiên làm việc
 
+## 01/12/2026 · Phase 6 · Hiệu ứng tiện ích khi rời focus
+
+- `SceneEffects.jsx` và `styles.css` giữ hoạt ảnh phát một lần qua hover/focus và dùng trạng thái tạm dừng cho chế độ lặp. Chrome New Tab tái hiện lỗi Trượt lên trước khi sửa và xác nhận bản sửa trên Tìm kiếm, Thêm lối tắt và Châm ngôn mỗi ngày. `npm run check` đạt 63 bài. Reload `dist/` để thử. Phiên bản 1.4.0.
+
+## 01/12/2026 · Phase 5 · Nhóm Liên kết nhanh
+
+- `Shortcuts.jsx`, `Widgets.jsx`, `styles.css` và `i18n.js` thêm bộ chọn nhóm trên New Tab. Tạo nhóm đầu tiên qua Cài đặt lối tắt. Dữ liệu IndexedDB cũ trở thành nhóm Mặc định. Nhóm mới mở ngay, nút + thêm vào nhóm đang xem.
+- `widgetModel.js`, `cloudModel.js` và `cloudRepository.js` giữ dữ liệu từng widget, cho đồng bộ nội dung nhóm bằng RPC sẵn có và giữ nhóm đang mở ở hồ sơ. Chrome đã kiểm tra tải lại, bàn phím, khung hẹp và hai ngôn ngữ. `npm run check` đạt 63 bài. `npm run share:build` thành công. Bước còn lại để thử cá nhân là reload `dist/`. Chưa kiểm tra đồng bộ nhóm trên Supabase thật. Phiên bản 1.4.0.
+
+## 01/12/2026 · Phase 8 · Xem như New Tab trong Dashboard
+
+- `CommunityReviewPreview` dùng ảnh nền thu nhỏ ở hai màn admin, mở `NewTabPreview` với bản chụp đang xem và widget mẫu. Chrome đối chiếu tọa độ, kích thước widget với New Tab thật ở 1320 × 850, xác nhận phủ khung ở 390 × 844, Esc giữ mục đang xem và lý do, không phát sinh RPC khi mở hoặc đóng. Chờ deploy lại web Cloudflare.
+
+## 01/12/2026 · Phase 8 · Báo cáo theme
+
+- Extension mở form Báo cáo theme từ menu trên thẻ. Tái dùng phiên Google hiện có hoặc đăng nhập riêng ngay trong form. `docs/supabase/theme-community-reports.sql` ràng buộc một báo cáo mỗi tài khoản/theme và kiểm tra quyền duyệt. Dashboard có `/admin/reports` để đọc, bỏ qua hoặc gỡ theo quyết định của người duyệt.
+- Chrome và PostgreSQL cục bộ kiểm tra đăng nhập mô phỏng, phiên có sẵn, chống gửi trùng, báo lỗi, bỏ qua và xác nhận gỡ. Để thử Supabase thật, chạy migration mới, reload `dist/` và deploy bản web. Phiên bản package và manifest vẫn là 1.4.0.
+
+## 01/12/2026 · Phase 8 · Giao diện Dashboard
+
+- `web/admin.css`, `web/Admin.jsx` và `src/CommunityReviewQueue.jsx` chuyển điều hướng sang trái và gọn lại trang tổng quan, bộ lọc, thẻ và thông báo duyệt. Chrome xác nhận điều hướng bên trái ở 1320/900 px, phía trên ở 390 px, cùng hồi quy đăng nhập, duyệt và xem preview. Bước phát hành là deploy lại Worker Cloudflare.
+
+## 01/12/2026 · Phase 8 · Dashboard trên Cloudflare
+
+- Dashboard tại `/admin`, hàng duyệt tại `/admin/community` và callback Google tại `/admin/auth/callback`. `web/Admin.jsx` dùng hàng duyệt chung, `web/adminAuth.js` xử lý OAuth PKCE trong tab. Extension giữ tab Cộng đồng và gửi theme. Dữ liệu và quyền duyệt giữ cùng RPC Supabase.
+- Chrome và PostgreSQL cục bộ xác nhận tài khoản thường bị từ chối, OAuth mô phỏng, gia hạn và đăng xuất, hàng chờ không tải lại khi duyệt, lỗi lưu, sidebar và tab Cộng đồng. Việc còn lại là thêm callback trên Supabase và deploy Worker theo [hướng dẫn](docs/SHARE_PREVIEW_DEPLOY.md#triển-khai-dashboard-quản-trị-cộng-đồng), sau đó thử Google thật.
+
+## 01/12/2026 · Phase 8 · Hàng chờ duyệt
+
+- `Community.jsx` cập nhật hàng chờ tại chỗ sau khi Supabase xác nhận duyệt, từ chối hoặc gỡ. Giữ các theme còn lại và con trỏ phân trang. Nếu lưu lỗi, hiện cảnh báo và giữ bản đang xem cùng lý do đã nhập. Chrome xác nhận mỗi lần xử lý chỉ gửi một RPC và còn xem được theme kế tiếp. Nạp lại bản `dist/`.
+
+## 01/12/2026 · Phase 8 · Hạn mức gửi theme
+
+- `theme-community.sql` kiểm tra 2 lượt trong 24 giờ và 10 lượt trong 30 ngày theo tài khoản. `Community.jsx` hiện giới hạn trong hộp gửi, `communityApi.js` ánh xạ từng cảnh báo EN/VI. PostgreSQL cục bộ và Chrome đã qua kiểm thử. Để bật trên dự án đã triển khai, chạy lại toàn bộ SQL và reload `dist/`. Bộ đếm bắt đầu từ lúc chạy SQL mới.
+
+## 01/12/2026 · Phase 8 · Cộng đồng
+
+- Tab Cộng đồng, gửi theme từ Của tôi và màn duyệt riêng trong Cài đặt đã có trong mã nguồn. Các tệp chính là `Community.jsx`, `communityApi.js` và `docs/supabase/theme-community.sql`. API công khai trả 20 thẻ mỗi lượt, ứng dụng giữ cache danh sách 15 phút. Xem và áp dụng không cần đăng nhập.
+- PostgreSQL cục bộ và Chrome New Tab đã kiểm tra quyền theo vai trò, ảnh đóng gói, nội dung mẫu, phân trang 20 + 2, cache qua tải lại, duyệt và giữ bản sao sau khi gỡ. Chủ dự án xác nhận đã chạy SQL trên Supabase thật, cấp quyền đúng tài khoản Google và thử gửi, duyệt thành công từ bản local. Gói 1.4.0 đã gửi Store thuộc lần phát hành trước.
+
+## 01/12/2026 · Ảnh Chrome Web Store 1.4.0
+
+- Phase 7. Hai file `docs/chrome-web-store/screenshots/1.4.0-direct-theme-editor-{en,vi}.jpg` chụp từ New Tab trong Chrome nạp ZIP 1.4.0. Cùng cảnh Quảng trường làng đá, bảng Chữ mở và có chữ mẫu. Đã kiểm tra JPEG RGB 1280 × 800, không có alpha. Chủ dự án tải lên thay ảnh Visual Editor ở hai bản địa hóa.
+
 ## 01/12/2026 · Chỉnh theme trực tiếp trên New Tab
 
 - Phase 2/3/4/6. `App.jsx` và `ThemeEditor.jsx` mở trình chỉnh toàn khung từ New Tab hoặc Thư viện. `NewTab.jsx` dựng cùng cảnh với các bảng nổi từ `BackgroundStudio.jsx`, `TextEditor.jsx`, `VisualEditor.jsx` và `EffectsStudio.jsx`. `TextLayers.jsx` hỗ trợ kéo chữ và lưu tọa độ tương đối qua `typography.js`.

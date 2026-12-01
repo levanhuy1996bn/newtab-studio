@@ -1,4 +1,4 @@
-import { cloudFingerprint, cloudSnapshot, cloudThemeDesignStatus, cloudValue } from './cloudModel.js'
+import { cloudFingerprint, cloudSnapshot, cloudThemeDesignStatus, cloudValue, shortcutGroupsWidgetId } from './cloudModel.js'
 import { defaultWorkspaceId, isCustomThemeId } from './studioData.js'
 import { publish, result, transaction } from './studioRepository.js'
 import { readWidgetData } from './widgetModel.js'
@@ -70,7 +70,8 @@ async function writeValue(store, local, key, value) {
   }
   const separator = key.indexOf(':')
   const kind = key.slice(0, separator)
-  const id = key.slice(separator + 1)
+  const groupsId = shortcutGroupsWidgetId(key)
+  const id = groupsId ?? key.slice(separator + 1)
   if (kind === 'theme') {
     if (value) {
       const workspace = local.themes.get(id)?.workspaceId ?? defaultWorkspaceId
@@ -89,11 +90,14 @@ async function writeValue(store, local, key, value) {
     return true
   }
   if (kind !== 'notes' && kind !== 'links') return false
-  // The browser-specific history view never leaves the device.
-  const source = kind === 'links' ? readWidgetData('links', local.widgets.get(id)?.value).source : undefined
-  const record = value || (kind === 'links' && source !== 'manual')
-    ? { id, kind, value: kind === 'links' ? { source, links: value?.links ?? null } : value }
-    : null
+  let next = value
+  if (kind === 'links') {
+    const current = readWidgetData('links', local.widgets.get(id)?.value)
+    const change = groupsId ? { groups: value?.groups } : { links: value?.links }
+    next = readWidgetData('links', { ...current, ...change })
+    if (next.links === null && !next.groups && next.source === 'manual') next = null
+  }
+  const record = next && { id, kind, value: next }
   if (record) {
     await result(store('widgetData').put(record))
     local.widgets.set(id, record)

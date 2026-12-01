@@ -8,7 +8,7 @@ import { readThemeDesign, saveSharedThemeCopy } from './studioRepository.js'
 import { createShareSnapshot, sampleShareTheme, sharedThemeUrl, tokenFromShareLink } from './themeShare.js'
 import { localized } from './themeCatalog.js'
 
-function ShareDialog({ wide, busy, onClose, children }) {
+export function ShareDialog({ wide, busy, onClose, className = '', children }) {
   const ref = useRef(null)
   const heading = useId()
   useEffect(() => {
@@ -20,7 +20,7 @@ function ShareDialog({ wide, busy, onClose, children }) {
       if (previousFocus?.isConnected) previousFocus.focus()
     }
   }, [])
-  return <dialog ref={ref} aria-labelledby={heading} className={wide ? 'shared-dialog shared-dialog-wide' : 'shared-dialog'}
+  return <dialog ref={ref} aria-labelledby={heading} className={`shared-dialog ${wide ? 'shared-dialog-wide' : ''} ${className}`}
     onCancel={(event) => { event.preventDefault(); if (!busy) onClose() }}>
     {children(heading)}
   </dialog>

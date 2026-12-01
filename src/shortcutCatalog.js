@@ -11,6 +11,7 @@ const brands = [
 ]
 
 export const starterShortcuts = brands.map(([label, url]) => ({ label, url }))
+const assetBase = typeof __MANGO_ASSET_BASE__ === 'undefined' ? './' : __MANGO_ASSET_BASE__
 
 export function bundledShortcutIcon(url) {
   const { hostname, pathname } = new URL(url)
@@ -19,5 +20,5 @@ export function bundledShortcutIcon(url) {
   const isGoogleMaps = (hostname === 'google.com' || hostname === 'www.google.com')
     && /^\/maps(?:\/|$)/.test(pathname)
   const icon = entry?.[2] ?? (isGoogleMaps ? 'maps' : null)
-  return icon ? './shortcut-icons/' + icon + '.png' : null
+  return icon ? assetBase + 'shortcut-icons/' + icon + '.png' : null
 }

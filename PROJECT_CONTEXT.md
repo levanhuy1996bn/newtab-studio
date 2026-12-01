@@ -1,6 +1,6 @@
 # Bối cảnh Mango New Tab Studio
 
-Mango New Tab Studio là Chrome Extension Manifest V3 thay thế trang New Tab bằng giao diện cá nhân hóa. Bản miễn phí triển khai Phase 1–7, hoạt động local-first, hỗ trợ tiếng Anh và tiếng Việt, dùng React, Vite, JavaScript, Tailwind CSS và Zustand. Phase 8 có đồng bộ cá nhân tùy chọn và mã nguồn cho liên kết chia sẻ riêng qua Cloudflare và Supabase. Thư viện Cộng đồng và Phase 9 thuộc lộ trình tương lai. [Đặc tả sản phẩm](docs/PRODUCT_SPEC.md) · [Lộ trình](ROADMAP.md)
+Mango New Tab Studio là Chrome Extension Manifest V3 thay thế trang New Tab bằng giao diện cá nhân hóa. Bản miễn phí triển khai Phase 1–7, hoạt động local-first, hỗ trợ tiếng Anh và tiếng Việt, dùng React, Vite, JavaScript, Tailwind CSS và Zustand. Phase 8 có đồng bộ cá nhân và chia sẻ riêng qua Cloudflare và Supabase. Thư viện Cộng đồng đã được chủ dự án thử gửi và duyệt trên Supabase thật bằng bản phát triển, chờ phát hành sau 1.4.0. Phase 9 thuộc lộ trình tương lai. [Đặc tả sản phẩm](docs/PRODUCT_SPEC.md) · [Lộ trình](ROADMAP.md)
 
 ## Trạng thái khi bàn giao
 

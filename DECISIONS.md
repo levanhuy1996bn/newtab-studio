@@ -2,6 +2,11 @@
 
 | Phạm vi | Quyết định và lý do |
 | --- | --- |
+| Nhóm Liên kết nhanh | Lưu nhóm theo ID widget trong cùng bản ghi IndexedDB. Danh sách cũ là nhóm Mặc định và giữ quy tắc fallback từ canvas. Với theme đủ điều kiện, nhóm tùy chỉnh dùng khóa riêng trong namespace Liên kết nhanh của RPC hiện có để bản cũ tiếp tục đồng bộ danh sách Mặc định. Nguồn lịch sử và nhóm đang mở thuộc hồ sơ Chrome. |
+| Thư viện Cộng đồng | Catalog công khai trả metadata theo trang 20 mục và phân trang theo thứ tự duyệt. Cấu hình chỉ tải khi xem thử hoặc áp dụng. Cache metadata theo truy vấn và vị trí trang trong Chrome, 15 phút và tối đa 24 trang. RPC gửi và duyệt dùng Auth hiện tại, quyền duyệt lưu theo UUID. |
+| Hạn mức gửi Cộng đồng | Supabase dùng cửa sổ trượt 24 giờ và 30 ngày theo UUID. RPC kiểm tra và ghi cùng giao dịch dưới khóa tài khoản. Mỗi tài khoản lưu tối đa 10 mốc gửi thành công. Gửi trùng bản đang chờ hoặc đã duyệt giữ trạng thái cũ và không tính lượt. |
+| Dashboard Cộng đồng | Cloudflare phục vụ tệp tĩnh cho `/admin` và `/admin/community`. Web dùng Google PKCE và lưu phiên trong tab. Supabase dùng lại quyền duyệt theo UUID và kiểm tra mỗi RPC. Extension giữ catalog công khai và luồng gửi theme. |
+| Báo cáo Cộng đồng | Supabase ràng buộc mỗi tài khoản Google báo một lần trên mỗi theme. Người gửi có thể dùng phiên chỉ dành cho báo cáo. Dashboard đóng báo cáo hoặc chủ động gỡ đúng phiên bản đã được báo cáo. Việc gỡ và đóng các báo cáo đang chờ của phiên bản đó nằm trong cùng giao dịch. |
 | Chỉnh trực tiếp trên New Tab | Trình chỉnh dùng renderer New Tab cùng kích thước viewport. Bảng nổi giữ kích thước vùng nền và bố cục khi mở. Chữ tự do lưu phần trăm theo khung cảnh, còn chữ cũ giữ vị trí trên/dưới đồng hồ tới khi được kéo hoặc đổi vị trí. |
 | Chỉnh theme hợp nhất | Các phần nền, chữ, canvas, hiệu ứng và bảng màu dùng chung bản nháp đang mở. Áp dụng ghi các phần đã chỉnh và giữ các phần còn lại. Lịch đổi theme nằm trong Cài đặt vì áp dụng cho toàn bộ New Tab. |
 | Xem thử như New Tab | Popup và trình chỉnh Canvas mở dialog bằng renderer New Tab trên toàn vùng nội dung trình duyệt. Dialog đọc lựa chọn và bản nháp trong phiên. Áp dụng vẫn đi qua thao tác hiện có ở màn gốc. |

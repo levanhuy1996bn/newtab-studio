@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Copy, ExternalLink, Languages } from 'lucide-react'
 import { SharedThemeScene } from '../src/SharedThemeScene.jsx'
@@ -9,6 +9,7 @@ import '../src/styles.css'
 
 const extensionId = __SHARE_EXTENSION_ID__
 const store = 'https://chromewebstore.google.com/detail/' + extensionId
+const Admin = lazy(() => import('./Admin.jsx'))
 
 function contactMango(type, token) {
   return new Promise((resolve) => {
@@ -27,7 +28,7 @@ function contactMango(type, token) {
   })
 }
 
-function App() {
+function SharePreview() {
   const [language, setLanguage] = useState(navigator.language.toLowerCase().startsWith('vi') ? 'vi' : 'en')
   const [url, setUrl] = useState(() => location.href)
   const token = tokenFromShareLink(url, location.origin)
@@ -111,4 +112,9 @@ function App() {
   </div>} />
 }
 
-createRoot(document.getElementById('root')).render(<App />)
+const adminRoute = location.pathname === '/admin' || location.pathname.startsWith('/admin/')
+createRoot(document.getElementById('root')).render(adminRoute
+  ? <Suspense fallback={<main className="share-landing" role="status">
+      {t('loading', navigator.language.toLowerCase().startsWith('vi') ? 'vi' : 'en')}
+    </main>}><Admin /></Suspense>
+  : <SharePreview />)

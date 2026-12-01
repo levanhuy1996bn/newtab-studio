@@ -45,9 +45,7 @@ function base64Url(bytes) {
   return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
 }
 
-export async function signInCloud() {
-  await chrome.storage.local.setAccessLevel?.({ accessLevel: 'TRUSTED_CONTEXTS' })
-  const callback = new URL(chrome.identity.getRedirectURL('auth/callback'))
+export async function beginGoogleAuth(callback) {
   const verifier = base64Url(crypto.getRandomValues(new Uint8Array(32)))
   const challenge = base64Url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))))
   const authorize = new URL('/auth/v1/authorize', config.origin)
@@ -55,6 +53,17 @@ export async function signInCloud() {
     provider: 'google', redirect_to: callback.href, code_challenge: challenge,
     code_challenge_method: 's256', prompt: 'select_account',
   })
+  return { authorize, verifier }
+}
+
+export async function exchangeCloudCode(code, verifier) {
+  return toSession(await post('/auth/v1/token?grant_type=pkce', { auth_code: code, code_verifier: verifier }))
+}
+
+export async function signInCloud() {
+  await chrome.storage.local.setAccessLevel?.({ accessLevel: 'TRUSTED_CONTEXTS' })
+  const callback = new URL(chrome.identity.getRedirectURL('auth/callback'))
+  const { authorize, verifier } = await beginGoogleAuth(callback)
   const result = await chrome.identity.launchWebAuthFlow({ url: authorize.href, interactive: true })
   if (!result) throw new CloudError('cloudLoginError')
   const redirect = new URL(result)
@@ -62,18 +71,23 @@ export async function signInCloud() {
   if (redirect.origin !== callback.origin || redirect.pathname !== callback.pathname || !code) {
     throw new CloudError('cloudLoginError')
   }
-  return toSession(await post('/auth/v1/token?grant_type=pkce', { auth_code: code, code_verifier: verifier }))
+  return exchangeCloudCode(code, verifier)
 }
 
 export function saveCloudSession(session) {
   return chrome.storage.local.set({ [cloudSessionKey]: session })
 }
 
+export async function refreshCloudSession(session) {
+  const next = toSession(await post('/auth/v1/token?grant_type=refresh_token', { refresh_token: session.refreshToken }))
+  if (next.userId !== session.userId) throw new CloudError('cloudLoginError')
+  return next
+}
+
 export async function freshCloudSession(session) {
   if (session.expiresAt > Date.now() + 60_000) return session
   try {
-    const next = toSession(await post('/auth/v1/token?grant_type=refresh_token', { refresh_token: session.refreshToken }))
-    if (next.userId !== session.userId) throw new CloudError('cloudLoginError')
+    const next = await refreshCloudSession(session)
     await saveCloudSession(next)
     return next
   } catch (error) {
@@ -85,8 +99,10 @@ export async function freshCloudSession(session) {
 export async function signOutCloud() {
   const session = await readCloudSession()
   await chrome.storage.local.remove(cloudSessionKey)
-  if (session) await post('/auth/v1/logout?scope=local', {}, session.accessToken).catch(() => {})
+  if (session) await revokeCloudSession(session).catch(() => {})
 }
+
+export const revokeCloudSession = (session) => post('/auth/v1/logout?scope=local', {}, session.accessToken)
 
 export function exchangeCloudChanges(session, cursor, changes) {
   return post('/rest/v1/rpc/mango_sync', { after_revision: cursor, changes }, session.accessToken)

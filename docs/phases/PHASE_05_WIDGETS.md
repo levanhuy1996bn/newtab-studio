@@ -62,3 +62,8 @@ Nghiệm thu bằng đổi ngôn ngữ, qua nửa đêm, mở lại timer, chỉ
 
 - Bắt đầu ngày nhóm lời chào, đồng hồ kim và thời tiết. Lên kế hoạch dùng lịch, việc cần làm và Countdown kiểu tờ lịch. Góc thư giãn đặt YouTube cạnh đồng hồ và Liên kết nhanh. Người dùng chọn video của riêng họ và bấm phát khi muốn xem.
 - Thanh mẫu cuộn ngang bằng nút hai bên, bàn di chuột và thao tác vuốt. Tám mẫu đều giữ Châm ngôn mỗi ngày ở góc dưới phải. Hằng ngày tiếp tục được chọn sẵn khi tạo theme.
+
+## Nhóm Liên kết nhanh
+
+- Các liên kết đã lưu nằm trong nhóm **Mặc định**. Để tạo nhóm đầu tiên, mở **Cài đặt lối tắt** và chọn **Thêm nhóm**. Sau khi có nhóm riêng, dùng bộ chọn bên cạnh tiêu đề Liên kết nhanh để đổi nhóm hoặc thêm nhóm tiếp theo.
+- Nhóm vừa tạo mở ngay. Nút **+** thêm vào nhóm đang mở. Mỗi widget hỗ trợ tối đa 12 nhóm tùy chỉnh và 12 liên kết mỗi nhóm. Nguồn **Gần đây** và **Thường truy cập** vẫn dùng lịch sử theo quyền Chrome.
