@@ -1,5 +1,9 @@
 # Bàn giao phiên làm việc
 
+## 01/12/2026 · Phase 7 · Chuẩn bị bản 1.5.0
+
+- Đồng bộ phiên bản trong package, lockfile và manifest. `npm run check` đạt 63 bài. Manifest trong `dist/` là 1.5.0. Chrome New Tab qua kiểm tra nhóm Liên kết nhanh và hiệu ứng Trượt lên. Chủ dự án sẽ chạy `npm run package` để tạo ZIP.
+
 ## 01/12/2026 · Phase 6 · Hiệu ứng tiện ích khi rời focus
 
 - `SceneEffects.jsx` và `styles.css` giữ hoạt ảnh phát một lần qua hover/focus và dùng trạng thái tạm dừng cho chế độ lặp. Chrome New Tab tái hiện lỗi Trượt lên trước khi sửa và xác nhận bản sửa trên Tìm kiếm, Thêm lối tắt và Châm ngôn mỗi ngày. `npm run check` đạt 63 bài. Reload `dist/` để thử. Phiên bản 1.4.0.
