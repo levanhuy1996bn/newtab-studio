@@ -23,10 +23,12 @@ import { hasEffectChoice, liveWallpaperEnabled, readEffects, suggestedEffects, s
 import { LiveWallpaperControl, SuggestedEffects } from './WeatherEffectControls.jsx'
 import { ThemePreviewDialog } from './ThemePreviewDialog.jsx'
 import { syncableTheme } from './cloudModel.js'
+import { communityAvailable } from './communityApi.js'
 
 const MyThemes = lazy(() => import('./MyThemes.jsx').then((module) => ({ default: module.MyThemes })))
 const ShareThemeDialog = lazy(() => import('./ShareDialogs.jsx').then((module) => ({ default: module.ShareThemeDialog })))
 const StudioSettings = lazy(() => import('./MyThemes.jsx').then((module) => ({ default: module.StudioSettings })))
+const CommunityGallery = lazy(() => import('./Community.jsx').then((module) => ({ default: module.CommunityGallery })))
 
 function Header({ page, setPage, language, setLanguage, ready }) {
   return (
@@ -214,7 +216,7 @@ function ThemePreview({ theme, active, language, motion, focusMode, performanceM
   )
 }
 
-function Gallery({ active, favorites, language, openPreview, toggleFavorite, onCreatePhoto, section, setSection, personal }) {
+function Gallery({ active, favorites, language, openPreview, toggleFavorite, onCreatePhoto, section, setSection, personal, onCommunityApply }) {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
   const [favoritesOnly, setFavoritesOnly] = useState(false)
@@ -236,7 +238,7 @@ function Gallery({ active, favorites, language, openPreview, toggleFavorite, onC
       </div>
       <div className="theme-library-toolbar">
         <div className="theme-section-tabs" role="group" aria-label={t('gallery', language)}>
-          {['builtIn', 'personal'].map((id) => <button key={id} type="button" aria-pressed={section === id} onClick={() => {
+          {(communityAvailable ? ['builtIn', 'personal', 'community'] : ['builtIn', 'personal']).map((id) => <button key={id} type="button" aria-pressed={section === id} onClick={() => {
             setSection(id)
             setQuery('')
           }}>{t('library_' + id, language)}</button>)}
@@ -245,14 +247,17 @@ function Gallery({ active, favorites, language, openPreview, toggleFavorite, onC
           <label className="search-field">
             <Search size={18} aria-hidden="true" />
             <input type="search" value={query} onChange={(event) => setQuery(event.target.value)}
-              placeholder={t('searchPlaceholder', language)} aria-label={t('search', language)} />
+              maxLength={section === 'community' ? 80 : undefined}
+              placeholder={t(section === 'community' ? 'communitySearch' : 'searchPlaceholder', language)} aria-label={t('search', language)} />
           </label>
           {section === 'personal' && <button type="button" className="primary-button" onClick={onCreatePhoto}>
             <Image size={17} aria-hidden="true" /> {t('photoThemeNew', language)}
           </button>}
         </div>
       </div>
-      {section === 'personal' ? personal(query) : <>
+      {section === 'personal' ? personal(query) : section === 'community'
+        ? <CommunityGallery {...{ query, language }} onApply={onCommunityApply} />
+        : <>
       <div className="gallery-toolbar">
         <div className="filters flex flex-wrap items-center gap-2" role="group" aria-label={t('filters', language)}>
           <button className="chip" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>
@@ -477,6 +482,11 @@ export function App() {
             onApply={applyTheme} onApplied={() => navigate('tab')} onExit={() => navigate(editorOrigin)} />
           : <Gallery {...{ active, favorites, language, openPreview, toggleFavorite }} onCreatePhoto={openPhotoStudio}
             section={librarySection} setSection={setLibrarySection}
+            onCommunityApply={async (copy) => {
+              if (!await applyTheme(copy.id, copy.overrides, { keepBackground: true })) return false
+              navigate('tab')
+              return true
+            }}
             personal={(query) => <MyThemes {...{ activeTheme, active, library, language, applyTheme, navigate, query }}
               initialShareToken={initialShareToken} clearShareToken={() => setInitialShareToken(null)}
               onPreview={openPreview} onEditor={openEditor} />} />}

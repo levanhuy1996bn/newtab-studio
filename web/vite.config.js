@@ -27,6 +27,7 @@ export default defineConfig(({ mode }) => {
     define: {
       __QUOTE_FEED_CONFIG__: JSON.stringify(config),
       __SHARE_EXTENSION_ID__: JSON.stringify(extensionId),
+      __MANGO_ASSET_BASE__: JSON.stringify('/'),
     },
     plugins: [react(), tailwindcss(), {
       name: 'shared-preview-static-assets',
@@ -49,6 +50,14 @@ export default defineConfig(({ mode }) => {
   Cache-Control: public, max-age=31536000, immutable
 /backgrounds/*
   Cache-Control: public, max-age=86400
+/admin
+  Cache-Control: no-store
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+/admin/*
+  Cache-Control: no-store
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
 ` })
       },
       writeBundle() {

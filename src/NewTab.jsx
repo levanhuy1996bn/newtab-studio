@@ -43,10 +43,11 @@ function TabWidgetPages({ widgets, language, themeId, width, height, compact, ro
 }
 
 export function NewTab({ theme, active, language, motion, focusMode, saveCountdown, canvas = active.canvas,
-  canvasEditor, textEditor, widgetTools, sample = false, preview = false, editMode = false, replay = 0 }) {
+  canvasEditor, textEditor, widgetTools, sample = false, preview = false, previewViewport, editMode = false, replay = 0 }) {
   const readViewport = () => ({ width: window.innerWidth, height: window.innerHeight })
   const main = useRef(null)
-  const [{ width, height }, setViewport] = useState(readViewport)
+  const [windowViewport, setViewport] = useState(readViewport)
+  const { width, height } = previewViewport ?? windowViewport
   useEffect(() => {
     const resize = () => setViewport(readViewport())
     window.addEventListener('resize', resize)

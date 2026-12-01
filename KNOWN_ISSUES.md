@@ -2,6 +2,7 @@
 
 | Mục | Trạng thái và ảnh hưởng |
 | --- | --- |
+| Cộng đồng khi Supabase hạn chế yêu cầu vì chạm hạn mức | Danh sách cache còn hạn vẫn hiện. Các lần xem, áp dụng theme mới, gửi và duyệt cần API. Chrome giả lập HTTP 402 xác nhận bản sao đã áp dụng vẫn dùng được. |
 | Form Lưu bản sao lẫn với phần chọn Workspace | Đã chuyển sang hộp riêng có ô tên rõ và một bộ chọn Workspace. Cùng kiểu hộp được dùng khi đổi tên hoặc tạo Workspace. |
 | Nút Background Studio dịch khi hiện Draft saved | Đã dành một dòng riêng cho trạng thái. Chrome xác nhận hàng nút và khung xem giữ nguyên vị trí. |
 | Khung xem nhỏ khó đánh giá vùng cắt và chồng lấn widget | Chỉnh theme dùng toàn bộ viewport New Tab. Popup thư viện có Xem như New Tab để kiểm tra trước khi áp dụng. Chrome đã đối chiếu vùng cắt và vị trí widget. |

@@ -26,3 +26,19 @@ Sau khi Cloudflare in địa chỉ deploy, đặt `VITE_SHARE_PREVIEW_URL` trong
 Để thử **Mở trong Mango** với Load unpacked, sao chép ID của bản dev từ `chrome://extensions`, đặt `VITE_SHARE_EXTENSION_ID` rồi build và deploy lại web, hoặc dùng một bản web thử riêng. Khi phát hành web, dùng ID Chrome Web Store. Bất kỳ bản Mango nào cấu hình cùng origin preview vẫn có thể dùng **Nhập từ liên kết**.
 
 Kiểm tra sau khi deploy bằng cách đăng nhập Google, tạo link cho theme có ảnh đi kèm, mở link bằng một hồ sơ khác, lưu bản sao, rồi thử tắt link. Việc tắt link chỉ chặn lượt đọc tiếp theo. Bản đã lưu vẫn có trong Theme của tôi.
+
+## Triển khai Dashboard quản trị Cộng đồng
+
+1. Trong Supabase của Mango, mở **Authentication → URL Configuration → Redirect URLs**. Thêm đúng `https://<preview-host>/admin/auth/callback`, giữ các URL hiện có của extension. Lấy tên miền từ Worker đang phục vụ trang chia sẻ.
+2. Trong Google Auth Platform, mở OAuth Client loại **Web application** đang nối với Supabase. Thêm `https://<preview-host>` vào **Authorized JavaScript origins**. **Authorized redirect URIs** giữ callback `https://<project-ref>.supabase.co/auth/v1/callback` mà mục Google provider của Supabase hiển thị. Dùng lại Client ID và secret đang lưu trong Supabase. [Google OAuth với Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) · [Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
+3. Từ gốc repo, build và deploy lại Worker hiện tại. Nếu phiên Wrangler đã hết hạn, đăng nhập bằng `npx wrangler login`.
+
+```bash
+bash -c 'source "$HOME/.bash_profile" && npm run share:build && npx wrangler deploy'
+```
+
+4. Mở **/admin** để vào tổng quan hoặc **/admin/community** để duyệt. Đăng nhập đúng tài khoản Google có UUID trong `mango_private.community_reviewers`. Phiên web tách khỏi extension và được giữ trong tab quản trị khi tải lại. Cộng đồng và nút gửi vẫn chạy trên bản extension được build từ mã mới. [Cấu hình quyền duyệt](phases/PHASE_08_COMMUNITY.md#bật-trên-supabase)
+
+Web gọi các RPC duyệt bằng phiên của tài khoản đang đăng nhập. Supabase kiểm tra UUID trên từng thao tác. Bản web dùng khóa publishable, không chứa Google client secret, khóa Supabase secret hoặc service role. Nếu SQL Cộng đồng và quyền duyệt đã thiết lập, thay đổi này không yêu cầu chạy lại migration.
+
+Nếu đăng nhập quay về `http://localhost:3000`, kiểm tra **Redirect URLs** trong đúng dự án Supabase của build web. URL `https://<preview-host>/admin/auth/callback` phải khớp đầy đủ và được lưu ở danh sách này. `Site URL` là URL mặc định cho các luồng không có đích hợp lệ. Sau khi cập nhật, bắt đầu lượt đăng nhập mới từ trang quản trị để trình duyệt dùng mã PKCE của lượt mới.

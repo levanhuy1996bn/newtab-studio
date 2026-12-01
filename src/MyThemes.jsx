@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import { ChevronDown, Download, FolderOpen, Link2, Plus, Share2, Sparkle, Upload, X } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ChevronDown, Download, FolderOpen, Link2, Plus, Send, Share2, Sparkle, Upload, X } from 'lucide-react'
 import { t } from './i18n.js'
 import { restoreStudioData } from './preferences.js'
 import { defaultWorkspaceId, isCustomThemeId } from './studioData.js'
@@ -12,6 +12,9 @@ import { syncableTheme } from './cloudModel.js'
 import { shareAvailable } from './shareApi.js'
 import { ImportShareDialog, ShareThemeDialog } from './ShareDialogs.jsx'
 import { ThemeScheduleSettings } from './EffectsStudio.jsx'
+import { CommunitySubmission } from './Community.jsx'
+import { communityAvailable, communityStatusKey, listMyCommunityThemes } from './communityApi.js'
+import { useCloudSync } from './cloudSync.js'
 
 function download(blob, name) {
   const browserUrl = URL.createObjectURL(blob)
@@ -173,6 +176,18 @@ export function MyThemes({ activeTheme, active, library, language, onPreview, on
   const [sharing, setSharing] = useState(null)
   const [importing, setImporting] = useState(Boolean(initialShareToken))
   const [shareSaved, setShareSaved] = useState(false)
+  const [submission, setSubmission] = useState(null)
+  const [submissions, setSubmissions] = useState(null)
+  const email = useCloudSync((state) => state.email)
+  useEffect(() => {
+    if (!communityAvailable || !email) return
+    let active = true
+    listMyCommunityThemes().then((items) => {
+      if (active) setSubmissions({ email, items })
+    }).catch(() => {})
+    return () => { active = false }
+  }, [email])
+  const ownSubmissions = submissions?.email === email ? submissions.items : []
   function closeImport() {
     setImporting(false)
     clearShareToken()
@@ -281,14 +296,17 @@ export function MyThemes({ activeTheme, active, library, language, onPreview, on
     </section>
 
     {records.length ? <div className="phase-theme-list">
-      {records.map((theme) => <article key={theme.id} className="studio-panel phase-panel">
+      {records.map((theme) => {
+        const submitted = ownSubmissions.find(({ source }) => source === theme.id)
+        const builtInImages = syncableTheme(designs.get(theme.id) ?? theme)
+        return <article key={theme.id} className="studio-panel phase-panel">
         <div aria-hidden="true">
           <ThemeScene theme={theme} background={(designs.get(theme.id) ?? theme).background} overrides={themePalette(theme)}
             className="phase-theme-preview" language={language} still />
         </div>
         <h2>{localized(theme.names, language)}</h2>
         {active.themeId === theme.id && <p className="studio-muted">{t('active', language)}</p>}
-        {!syncableTheme(designs.get(theme.id) ?? theme) && <p className="studio-muted">{t('cloudUploadTheme', language)}</p>}
+        {!builtInImages && <p className="studio-muted">{t('cloudUploadTheme', language)}</p>}
         {library.drafts.has(theme.id) && <p className="studio-muted">{t('phaseDraftSaved', language)}</p>}
         <div className="phase-actions">
           <button type="button" className="primary-button" onClick={() => onEditor(theme.id)}>
@@ -304,6 +322,12 @@ export function MyThemes({ activeTheme, active, library, language, onPreview, on
             else throw new Error('apply failed')
           })}>{t('apply', language)}</button>
         </div>
+        {communityAvailable && (builtInImages || submitted) && <div className="community-submission-status">
+          {submitted && <p role="status"><span className="chip" data-status={submitted.status}>{t(communityStatusKey[submitted.status], language)}</span>
+            {submitted.reason && <span className="community-submission-reason">{submitted.reason}</span>}</p>}
+          {builtInImages && (!submitted || submitted.status === 'rejected') && <button type="button" className="secondary-button"
+            onClick={() => setSubmission(theme)}><Send size={15} aria-hidden="true" /> {t('communitySubmit', language)}</button>}
+        </div>}
         <details className="theme-more-actions">
           <summary>{t('themeMoreActions', language)}</summary>
           <div className="phase-actions">
@@ -328,12 +352,19 @@ export function MyThemes({ activeTheme, active, library, language, onPreview, on
         </details>
         {deletion === theme.id && <p role="status">{t('phaseThemeWarning', language)}</p>}
         {deletion === 'draft:' + theme.id && <p role="status">{t('phaseDraftWarning', language)}</p>}
-      </article>)}
+      </article>})}
     </div> : <p className="studio-muted">{t(query?.trim() ? 'empty' : 'phaseThemesEmpty', language)}</p>}
     {shareSaved && <p role="status">{t('shareSaved', language)}</p>}
     {sharing && <ShareThemeDialog theme={sharing} supported={syncableTheme(designs.get(sharing.id) ?? sharing)}
       overrides={themePalette(sharing)} language={language}
       onClose={() => setSharing(null)} openSettings={() => { setSharing(null); navigate('settings') }} />}
+    {submission && <CommunitySubmission theme={submission} overrides={themePalette(submission)} language={language}
+      onClose={() => setSubmission(null)} openSettings={() => { setSubmission(null); navigate('settings') }}
+      onSubmitted={(item) => {
+        setSubmissions((current) => ({ email, items: [item, ...(current?.email === email ? current.items : [])
+          .filter(({ source }) => source !== item.source)] }))
+        setSubmission(null)
+      }} />}
     {importing && <ImportShareDialog initialToken={initialShareToken} language={language} onClose={closeImport}
       onSaved={() => { closeImport(); setWorkspace(defaultWorkspaceId); setShareSaved(true) }} onApply={async (copy) => {
         if (!await applyTheme(copy.id, copy.overrides, { keepBackground: true })) return false

@@ -1,5 +1,31 @@
 # Tiến độ
 
+## 2026-12-01 · Phase 8 · Sidebar trái
+
+- Làm lại CSS Dashboard và phần duyệt. Chrome kiểm tra 1320, 900 và 390 px, hai ngôn ngữ, duyệt thành công và duyệt lỗi, cùng link preview. `npm run check` đạt 61 bài, `npm run share:build` thành công.
+
+## 2026-12-01 · Phase 8 · Web quản trị
+
+- Giữ dashboard và duyệt trên cùng Worker preview. Kiểm tra Chrome ở 1320 và 390 px, callback PKCE mô phỏng, gia hạn phiên, từ chối tài khoản thường, duyệt thành công hoặc lỗi 503 mà vẫn giữ hàng chờ, preview chia sẻ và áp dụng từ extension. SQL cục bộ kiểm tra phân quyền và hạn mức. `npm run check` đạt 61 bài, `npm run share:build` thành công. Chưa deploy hoặc đăng nhập Google thật trên hostname Cloudflare.
+
+## 2026-12-01 · Phase 8 · Giữ danh sách khi duyệt
+
+- Chrome New Tab với PostgreSQL cục bộ kiểm tra duyệt thành công, gỡ khỏi Cộng đồng và lỗi HTTP 503. Mỗi thao tác chỉ gọi RPC ghi, không tải lại danh sách hoặc tự tải chi tiết mục kế tiếp. Khi lỗi, hàng chờ, theme đang xem và lý do nhập tay vẫn còn. `npm run check` đạt 61 bài.
+
+## 2026-12-01 · Phase 8 · Chống gửi theme liên tục
+
+- Thêm giới hạn 2 lượt trong 24 giờ và 10 lượt trong 30 ngày trên Supabase. SQL cục bộ xác nhận chặn, mở lại khi qua cửa sổ, tách theo tài khoản và gửi trùng không mất lượt. Chrome New Tab xác nhận dòng hướng dẫn, hai thông báo giới hạn và gửi thành công sau khi có lượt. `npm run check` đạt 61 bài.
+
+## 2026-12-01 · Phase 8 · Cộng đồng
+
+- Thư viện có tab Cộng đồng, tìm theo tên không dấu, tải 20 theme với Xem thêm và cache trong `chrome.storage.local`. Preview và Áp dụng dùng cấu hình đã duyệt và nội dung mẫu. Gửi theme cần Google, duyệt cần UUID trong danh sách quyền.
+- Chủ dự án xác nhận SQL đã chạy trên Supabase thật. Tài khoản Google có quyền duyệt và luồng gửi, duyệt theme trên bản local đã chạy thành công.
+- Kiểm tra SQL cục bộ với quyền ẩn danh, người gửi và người duyệt, dữ liệu ảnh tải lên hoặc widget riêng bị từ chối, quyền sở hữu, xung đột khi duyệt và phân trang. Chrome New Tab thử ba hồ sơ đi qua cùng SQL cục bộ, gồm cache sau reload, form 390 px và xác nhận bản sao vẫn dùng được sau khi gỡ công khai và khi API trả HTTP 402. `npm run check` đạt 61 bài.
+
+## 2026-12-01 · Ảnh Store cho Chỉnh theme
+
+- Phase 7. Mở `chrome://newtab/` với ZIP 1.4.0 đã giải nén và xác nhận version từ manifest đang chạy. Chụp bảng Chữ trên cùng bố cục ở EN và VI, xác minh JPEG 1280 × 800 RGB 24 bit, không alpha. Ảnh nằm trong `docs/chrome-web-store/screenshots/`. `npm run check` đạt 61 bài.
+
 ## 2026-12-01 · Chỉnh trực tiếp trên New Tab
 
 - Phase 2/3/4/6. Từ New Tab hoặc Thư viện, mở Chỉnh theme với bảng nổi Bố cục, Chữ, Hình nền và Hiệu ứng. Thêm và kéo chữ trực tiếp, chỉnh ảnh và thử hiệu ứng trên cùng cảnh.

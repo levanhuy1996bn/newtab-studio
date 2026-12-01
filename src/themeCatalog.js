@@ -129,7 +129,7 @@ export const galleryCategories = Object.entries(categories).filter(([id]) =>
 export const defaultThemeId = 'forest-hour'
 export const localized = (pair, language) => pair[language === 'vi' ? 1 : 0]
 
-function normalizeSearch(text) {
+export function normalizeSearch(text) {
   return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd')
 }
 

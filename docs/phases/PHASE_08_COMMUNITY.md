@@ -1,6 +1,6 @@
 # Phase 8 · Community & Cloud
 
-Đồng bộ cá nhân tùy chọn đã có trong bản phát triển 1.1.0. Liên kết chia sẻ riêng đã có mã nguồn. Hồ sơ, thư viện cộng đồng, lượt thích và marketplace thuộc lộ trình tương lai.
+Đồng bộ cá nhân tùy chọn, liên kết chia sẻ riêng và bản đầu của thư viện cộng đồng đã có mã nguồn. Hồ sơ công khai, lượt thích và marketplace thuộc lộ trình tương lai.
 
 ## Đồng bộ cá nhân
 
@@ -17,6 +17,28 @@
 - Người nhận xem bố cục và ảnh động trên Cloudflare. Trang preview chạy cùng renderer New Tab và dùng cùng tài nguyên đóng gói. Khi đã cài Mango, **Mở trong Mango** mở bản xem trước trong extension. Có thể dán link trong **Theme của tôi → Nhập từ liên kết**. Chỉ **Lưu và áp dụng** mới đổi New Tab, đồng thời lưu thành thiết kế mới. **Lưu bản sao** giữ theme đang dùng.
 - Liên kết dùng token trong URL fragment. Supabase trả snapshot qua RPC khi token còn hiệu lực và chặn ngay khi đã đủ 168 giờ hoặc người tạo tắt liên kết. Tác vụ Cron chạy mỗi 15 phút để xóa bản ghi hết hạn và log trên 168 giờ của chính tác vụ. Bản sao đã lưu trong extension tiếp tục sử dụng được.
 - Người tạo có thể có tối đa 50 liên kết còn hiệu lực. Trang Cloudflare phục vụ JS, CSS và ảnh tĩnh. Dữ liệu link và cấu hình theme đi qua Supabase. Mỗi lần tải trang hoặc nhập lại đều kiểm tra trạng thái link. [Cấu hình triển khai](../SHARE_PREVIEW_DEPLOY.md)
+
+## Thư viện Cộng đồng
+
+- **Thư viện theme → Cộng đồng** hiển thị theme đã duyệt. Tìm tên không dấu, tải 20 thẻ một lần và dùng Xem thêm để tải trang kế tiếp. Chrome giữ tối đa 24 trang metadata trong 15 phút. Mở tab thường không tải danh sách. Xem thử và Áp dụng lấy cấu hình đã duyệt. Áp dụng tạo bản sao và dữ liệu widget mẫu trên máy.
+- **Thư viện theme → Của tôi → Gửi lên Cộng đồng** dùng ảnh nền hoặc trình chiếu có sẵn. Ảnh tự tải lên trong nền, trình chiếu hay canvas không đủ điều kiện. Người gửi đăng nhập Google, nhập tên và mô tả tùy chọn, rồi xem cùng bản mẫu mà người duyệt sẽ thấy. Thẻ hiển thị trạng thái và lý do nếu có. Bản bị từ chối có thể sửa rồi gửi lại. Mỗi tài khoản có tối đa 10 bản chờ và 100 thiết kế đã từng gửi. Giới hạn kích thước cấu hình là 64 KiB.
+- Hộp gửi thông báo giới hạn mỗi tài khoản là **2 lượt trong 24 giờ và 10 lượt trong 30 ngày**, tính theo thời gian trượt. Lượt gửi mới và lượt gửi lại sau khi bị từ chối đều được tính sau khi lưu thành công. Gửi trùng một theme đang chờ hoặc đã duyệt trả lại trạng thái hiện tại. Hạn mức tính từ khi chạy bản SQL có bộ đếm lượt gửi.
+- Màn duyệt nằm tại **/admin/community** trên web Cloudflare. **/admin** là Dashboard với điều hướng bên trái trên màn rộng và phía trên trên màn hẹp. Chỉ tài khoản có quyền duyệt mới thấy hàng chờ. Người duyệt xem theme, duyệt đăng, từ chối kèm lý do tùy chọn hoặc gỡ theme đã đăng. Sau khi Supabase xác nhận, màn duyệt giữ các theme còn lại. Nếu lưu lỗi, theme đang xem và lý do vẫn còn để thử lại. Bản đã áp dụng trên máy vẫn sử dụng được sau khi bị gỡ. Link riêng tiếp tục hết hạn sau 7 ngày.
+
+### Bật trên Supabase
+
+1. Trong SQL Editor của dự án đang dùng, chạy toàn bộ [theme-community.sql](../supabase/theme-community.sql). Supabase lưu dữ liệu trong schema riêng và chỉ cấp truy cập qua các RPC tương ứng. Danh sách ảnh hợp lệ nằm trong migration. Cập nhật danh sách này khi bổ sung ảnh đóng gói.
+2. Đăng nhập Google vào Mango với tài khoản dùng để duyệt. Trong **Authentication → Users**, lấy UUID của chính tài khoản đó. Chạy lệnh sau trong SQL Editor sau khi thay UUID mẫu.
+
+```sql
+insert into mango_private.community_reviewers (user_id)
+values ('THAY_BANG_UUID_CUA_BAN'::uuid)
+on conflict do nothing;
+```
+
+3. Dựng và nạp lại extension để kiểm tra tab Cộng đồng và gửi theme. [Cấu hình đăng nhập và deploy Dashboard](../SHARE_PREVIEW_DEPLOY.md#triển-khai-dashboard-quản-trị-cộng-đồng) trên cùng Worker đang phục vụ preview chia sẻ.
+
+Nếu Cộng đồng đã được bật trước khi thêm hạn mức, chạy lại toàn bộ `theme-community.sql` để tạo bộ đếm và cập nhật RPC gửi. Lệnh giữ các theme đã có và danh sách tài khoản duyệt.
 
 ## Các mục còn lại
 

@@ -1839,3 +1839,51 @@ html:has(.direct-theme-editor) { overflow: hidden; }
   .direct-editor-toolbar button { gap: 4px; font-size: 12px; padding-inline: 7px; }
   .direct-editor-panel { inset-block-start: 125px; max-height: min(58dvh, calc(100dvh - 139px)); }
 }
+
+.community-card { display: flex; flex-direction: column; }
+.community-thumbnail { display: block; width: 100%; aspect-ratio: 16 / 9; background: #e0e9df; overflow: hidden; }
+.community-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+.community-card-body { display: grid; gap: 12px; padding: 14px; }
+.community-card h2, .community-review-details h2 { font-family: var(--serif); font-size: 1.3rem; font-weight: 700; overflow-wrap: anywhere; }
+.community-page-actions { display: grid; justify-items: center; gap: 8px; margin: 20px auto; text-align: center; }
+.community-submission-status { display: grid; gap: 7px; justify-items: start; }
+.community-submission-status .chip { display: inline-block; background: #edf1e9; }
+.community-submission-status .chip[data-status='pending'] { background: #fff1cd; color: #694419; }
+.community-submission-status .chip[data-status='approved'] { background: #daecdf; color: #234936; }
+.community-submission-status .chip[data-status='rejected'] { background: #f8e5dd; color: #78392d; }
+.community-submission-reason { display: block; margin-block-start: 6px; }
+
+.community-form-dialog { width: min(1120px, calc(100% - 32px)); max-width: none; color: var(--color-ink); background: #f9f8f2; border-color: var(--border); }
+.community-form { padding: clamp(16px, 3vw, 28px); display: grid; gap: 18px; }
+.community-form header { display: flex; gap: 10px; align-items: start; justify-content: space-between; }
+.community-form h2 { font-family: var(--serif); font-size: clamp(22px, 4vw, 34px); font-weight: 700; line-height: 1.1; }
+.community-form form, .community-fields { display: grid; gap: 14px; }
+.community-form-columns { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; }
+.community-form-columns > div > p { color: var(--muted); font-size: .9rem; margin-block-start: 8px; }
+.community-fields { align-content: start; }
+.community-quota-note { color: var(--muted); font-size: .85rem; }
+.community-form footer { justify-content: end; padding-block-start: 14px; border-block-start: 1px solid var(--border); }
+.community-form :is(input, textarea), .community-review-details textarea {
+  width: 100%; min-height: 42px; background: #fff; color: var(--color-ink);
+  border: 1px solid #b9c1b4; border-radius: 9px; padding: 8px 10px; font: inherit;
+}
+
+.community-embedded { position: relative; isolation: isolate; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: #172820; }
+.community-embedded .shared-scene {
+  width: 1120px; height: 630px; transform: scale(var(--community-scale, 0)); transform-origin: top left;
+  grid-template-rows: minmax(0, 1fr); pointer-events: none;
+}
+.community-review { display: grid; grid-template-columns: minmax(260px, .75fr) minmax(0, 1.65fr); gap: 14px; align-items: start; }
+.community-review-list, .community-review-details { display: grid; gap: 12px; }
+.community-review-card {
+  display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 10px;
+  min-height: 65px; border: 1px solid var(--border); border-radius: 10px; padding: 7px; text-align: start;
+}
+.community-review-card img { aspect-ratio: 16 / 9; object-fit: cover; width: 100%; border-radius: 5px; }
+.community-review-card[aria-pressed='true'] { border-color: #90aa98; background: #e4eee7; }
+.community-review-card span { overflow-wrap: anywhere; font-weight: 650; }
+.community-review-details .phase-actions { justify-content: end; }
+.community-review-details .community-reject { border-color: #c28372; color: #813f2c; }
+@media (max-width: 780px) {
+  .community-form-columns, .community-review { grid-template-columns: minmax(0, 1fr); }
+}

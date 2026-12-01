@@ -1,0 +1,189 @@
+.admin-site {
+  --admin-surface: #fffefb;
+  --admin-line: #dce3d7;
+  --admin-pine: #214d3d;
+  --admin-shadow: 0 10px 26px #263f3009;
+  min-height: 100dvh;
+  background: #f3f5f0;
+  color: var(--color-ink);
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  padding: 12px clamp(16px, 3.5vw, 48px);
+  background: var(--admin-surface);
+  border-bottom: 1px solid var(--admin-line);
+}
+.admin-brand, .admin-account { display: flex; align-items: center; gap: 10px; }
+.admin-brand { text-decoration: none; line-height: 1.25; }
+.admin-brand small { display: block; color: var(--muted); font-size: .75rem; margin-top: 2px; }
+.admin-account { flex-wrap: wrap; min-width: 0; }
+.admin-email {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  padding: 7px 10px;
+  background: #f1f5ee;
+  color: #345345;
+  font-size: .82rem;
+}
+.admin-account .secondary-button { min-height: 36px; padding: 7px 10px; }
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: clamp(200px, 18vw, 252px) minmax(0, 1fr);
+  grid-template-areas: "sidebar main";
+  align-items: start;
+  max-width: 1520px;
+  margin: 0 auto;
+  gap: clamp(20px, 3vw, 44px);
+  padding: clamp(18px, 3vw, 40px) clamp(16px, 3.5vw, 48px);
+}
+.admin-layout-standalone { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main"; max-width: 660px; }
+.admin-main { min-width: 0; grid-area: main; }
+.admin-main > h1 {
+  margin: 0 0 clamp(16px, 2.5vw, 24px);
+  color: #1d392e;
+  font: 700 clamp(1.9rem, 4vw, 3.05rem)/1.1 var(--serif);
+  letter-spacing: -.035em;
+}
+.admin-sidebar {
+  grid-area: sidebar;
+  position: sticky;
+  top: 20px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #274e3f;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #274d3e, #173629);
+  box-shadow: 0 10px 26px #183d2b1a;
+  color: #f7fbf6;
+}
+.admin-sidebar nav { display: grid; gap: 5px; }
+.admin-sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: .89rem;
+  font-weight: 650;
+  line-height: 1.35;
+  color: inherit;
+}
+.admin-sidebar a svg { flex: none; color: #c0d8c6; }
+.admin-sidebar a:hover { background: #ffffff14; }
+.admin-sidebar a[aria-current='page'] { border-color: #a9cbb353; background: #ffffff20; color: #fff; }
+.admin-sidebar a[aria-current='page'] svg { color: #f6de9c; }
+.admin-sidebar :focus-visible { outline-color: #ffdc91; }
+
+.admin-gate, .admin-dashboard-card {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid var(--admin-line);
+  border-radius: 16px;
+  background: var(--admin-surface);
+  box-shadow: var(--admin-shadow);
+}
+.admin-gate > svg { color: var(--admin-pine); }
+.admin-dashboard-card header { display: flex; align-items: start; gap: 12px; }
+.admin-dashboard-card header > svg {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+  border-radius: 11px;
+  background: #e6efe5;
+  color: var(--admin-pine);
+}
+.admin-dashboard-card h2 { font-size: 1.2rem; font-weight: 720; line-height: 1.35; }
+.admin-dashboard-card p { margin-top: 4px; color: var(--muted); }
+.admin-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.admin-shortcuts a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 55px;
+  padding: 10px;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  background: #f7faf5;
+  color: var(--admin-pine);
+  text-decoration: none;
+  font-size: .88rem;
+  font-weight: 650;
+}
+.admin-shortcuts a:hover { border-color: #94b29f; background: #e9f2e9; }
+.admin-shortcuts svg { flex: none; }
+.admin-shortcuts a > :last-child { margin-left: auto; }
+.admin-shortcuts a[data-status='pending'] > :first-child { color: #805d23; }
+.admin-shortcuts a[data-status='rejected'] > :first-child { color: #8e4134; }
+
+.admin-site .community-review {
+  grid-template-columns: minmax(205px, .7fr) minmax(0, 1.7fr);
+  gap: 14px;
+}
+.admin-site .community-review-filters {
+  grid-column: 1 / -1;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid var(--admin-line);
+  background: #e9eee6;
+}
+.admin-site .community-review-filters button {
+  min-height: 36px;
+  padding-inline: 12px;
+  white-space: normal;
+}
+.admin-site .community-review-filters button[aria-pressed='true'] {
+  background: var(--admin-pine);
+  color: #fffdf6;
+}
+.admin-site :is(.community-review-list, .community-review-details) {
+  border-color: var(--admin-line);
+  border-radius: 14px;
+  background: var(--admin-surface);
+  box-shadow: var(--admin-shadow);
+}
+.admin-site .community-review-list { gap: 8px; padding: 10px; }
+.admin-site .community-review-card {
+  grid-template-columns: minmax(64px, 36%) minmax(0, 1fr);
+  min-height: 69px;
+  border-color: transparent;
+  padding: 8px;
+  line-height: 1.35;
+}
+.admin-site .community-review-card:hover:not(:disabled) { background: #f0f4ee; }
+.admin-site .community-review-card[aria-pressed='true'] { border-color: #b4cab9; background: #e8f0e7; }
+.admin-site .community-review-details { min-width: 0; padding: clamp(14px, 2vw, 22px); }
+.admin-site .community-review-details h2 { color: #203d31; font-size: clamp(1.2rem, 2.5vw, 1.55rem); }
+.admin-site .community-review-details textarea { background: #fbfcf8; border-color: var(--admin-line); resize: vertical; }
+.admin-site .community-review-details > p { color: var(--muted); }
+.admin-site .community-review-details .phase-actions { padding-top: 10px; border-top: 1px solid var(--admin-line); }
+.community-review-notice, .community-review-error { border-radius: 8px; padding: 8px 10px; font-size: .86rem; }
+.community-review-notice { background: #e8f3e7; color: #265338; }
+.community-review-error { background: #fbefea; }
+
+@media (max-width: 1000px) {
+  .admin-site .community-review { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .admin-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'sidebar' 'main'; }
+  .admin-layout-standalone { grid-template-areas: 'main'; }
+  .admin-sidebar { position: static; }
+  .admin-sidebar nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-shortcuts { grid-template-columns: minmax(0, 1fr); }
+  .admin-site .community-review-filters { width: 100%; flex-wrap: wrap; }
+}
