@@ -28,7 +28,7 @@ Database `newtab-studio` có bốn store, dùng keyPath `id`.
 
 ## Phase 3 · Theme document v2
 
-Store `themes` lưu `{ id, schemaVersion: 2, background, textLayers, updatedAt }`. `background` có thể là null khi dùng nền gốc. `textLayers` chứa tối đa tám khối, giữ thứ tự chèn trong mỗi vị trí trên hoặc dưới đồng hồ.
+Store `themes` lưu `{ id, schemaVersion: 2, background, textLayers, updatedAt }`. `background` có thể là null khi dùng nền gốc. `textLayers` chứa tối đa tám khối. Khối chữ kéo tự do có `position: { x, y }` với tọa độ phần trăm theo khung cảnh. Khối cũ thiếu `position` giữ thứ tự chèn trên hoặc dưới đồng hồ, không cần nâng cấp dữ liệu.
 
 - Khối chữ có `id, type: "text", mode, text, entryId, font, color, alignment, placement, shadow, size, weight, lineHeight, spacing, opacity, rotation`.
 - `fixed` lưu tối đa 1.200 đơn vị UTF-16 dạng plain text và khóa mẫu tùy chọn. `daily` giữ chế độ, còn nội dung được chọn từ thư viện theo ngày địa phương và ngôn ngữ.
@@ -65,7 +65,7 @@ Store `themes` lưu `{ id, schemaVersion: 2, background, textLayers, updatedAt }
 
 - V3 bổ sung `workspaces` và `drafts` trong lần mở đầu tiên. Dữ liệu từ v1–v2 giữ nguyên ID và được chuẩn hóa khi đọc. Các bản thiết kế v1–v5 vẫn dùng ID preset như trước. Theme cá nhân dùng ID `theme:<uuid>`, `schemaVersion: 6`, có `presetId`, `name`, `workspaceId`, bảng màu tùy chỉnh và các phần thiết kế hiện có.
 - Workspace mặc định `default` được dựng khi đọc. Workspace tự tạo lưu `{ id, name }`. Gỡ workspace chuyển theme về mặc định trong cùng transaction.
-- `drafts` lưu `{ id: themeId + "|" + part, themeId, part, value }` cho nền, chữ, canvas và hiệu ứng. Bản nháp được đọc khi mở trình chỉnh tương ứng. Áp dụng ghi thiết kế và xóa bản nháp đã áp dụng cùng transaction.
+- `drafts` lưu `{ id: themeId + "|" + part, themeId, part, value }` cho nền, chữ, canvas, hiệu ứng và bảng màu. Màn Chỉnh theme đọc các phần trong một transaction, gồm cả bản nháp từ các trình chỉnh cũ. Áp dụng ghi thiết kế và xóa các phần bản nháp tương ứng trong cùng transaction. Bản nháp khác nội dung đã áp dụng tiếp tục tồn tại.
 - `newtab-studio.theme` v1 chứa theme và ảnh được tham chiếu. `newtab-studio.backup` v1 chứa các theme, ảnh tải lên, workspace, bản nháp, dữ liệu widget, tùy chọn và theme đang dùng. Ảnh mã hóa Base64 kèm SHA-256, được kiểm MIME và giải mã trước khi ghi. Thumbnail tái tạo khi nhập. Hỗ trợ tệp layout v1 dùng ảnh có sẵn trong gói.
 - Nhập thành bản sao remap ID theme, workspace, ảnh và lớp canvas, giữ cấu hình cục bộ hiện tại. Khôi phục đầy đủ thay dữ liệu trong một transaction IndexedDB. Cùng transaction ghi tùy chọn chờ đồng bộ. Nếu Chrome chưa ghi được vào `chrome.storage.local`, dữ liệu nhập và tùy chọn vẫn đọc được từ bản ghi này, tiện ích thử lại khi mở.
 - Bản sao lưu đầy đủ chứa dữ liệu riêng do người dùng tạo. Bản xuất theme chứa thiết kế và cấu hình liên kết trong thiết kế. Lịch sử Chrome chỉ được đọc để hiển thị và không nằm trong tệp xuất.

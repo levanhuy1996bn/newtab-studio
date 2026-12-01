@@ -304,10 +304,10 @@ const views = {
   eventCountdown: EventCountdown, weather: Weather, youtube: YouTube,
 }
 
-export function Widget({ layer, language, live = false, rotateQuotes = false, sample = false }) {
+export function Widget({ layer, language, live = false, rotateQuotes = false, sample = false, inert }) {
   const { id, props: { kind, config, surface, color, surfaceOpacity } } = layer
   const View = views[kind]
-  return <section className="widget-card" data-widget-kind={kind} data-surface={surface} data-live={live}
+  return <section className="widget-card" data-widget-kind={kind} data-surface={surface} data-live={live} inert={inert}
     data-countdown-style={kind === 'eventCountdown' ? config.appearance : undefined}
     data-plain={transparentWidgets.has(kind) || undefined}
     style={{ '--widget-color': color, '--widget-surface-opacity': surfaceOpacity === undefined ? undefined : `${surfaceOpacity}%` }}
@@ -320,12 +320,34 @@ export function Widget({ layer, language, live = false, rotateQuotes = false, sa
   </section>
 }
 
-export function WidgetFlow({ layers, language, live = false, rotateQuotes = false, visibleIds, sample = false, className = '' }) {
+export function WidgetFlow({ layers, language, live = false, rotateQuotes = false, visibleIds, sample = false,
+  inert, edit, className = '' }) {
   if (!layers.length) return null
-  return <section className={`widget-flow ${className}`} aria-label={t('widgets', language)}>
+  return <section className={`widget-flow ${className}`} aria-label={t('widgets', language)} inert={inert}>
     {layers.map((layer) => <div key={layer.id} data-widget-id={layer.id} hidden={visibleIds && !visibleIds.has(layer.id)}
+      {...(edit && { role: 'button', tabIndex: 0, 'aria-pressed': edit.selected.includes(layer.id),
+        'aria-label': layer.props.config.title || t('widget_' + layer.props.kind, language),
+        draggable: true,
+        onDragStart: (event) => {
+          event.dataTransfer.setData('application/x-mango-widget', layer.id)
+          event.dataTransfer.effectAllowed = 'move'
+        },
+        onDragOver: (event) => {
+          if (event.dataTransfer.types.includes('application/x-mango-widget')) event.preventDefault()
+        },
+        onDrop: (event) => {
+          if (!event.dataTransfer.types.includes('application/x-mango-widget')) return
+          event.preventDefault()
+          edit.reorder(event.dataTransfer.getData('application/x-mango-widget'), layer.id)
+        },
+        onClick: () => edit.choose(layer.id), onKeyDown: (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            edit.choose(layer.id)
+          }
+        } })}
       style={{ opacity: layer.opacity / 100 }}>
-      <Widget layer={layer} language={language}
+      <Widget layer={layer} language={language} inert={edit ? true : undefined}
         sample={sample === 'share' && visibleIds && !visibleIds.has(layer.id) ? 'share-local' : sample}
         live={live && (!['weather', 'youtube'].includes(layer.props.kind) || !visibleIds || visibleIds.has(layer.id))}
         rotateQuotes={rotateQuotes && (!visibleIds || visibleIds.has(layer.id))} />

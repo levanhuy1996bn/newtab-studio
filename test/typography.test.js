@@ -34,6 +34,16 @@ test('caps text length and layers while retaining insertion order', () => {
   assert.equal(layers[0].text.length, maxTextLength)
 })
 
+test('canvas text positions survive normalization while older text stays in the clock stack', () => {
+  const base = { id: 'caption', type: 'text', text: 'Hello', placement: 'above' }
+  const [legacy, positioned] = readTextLayers([
+    base, { ...base, id: 'floating', position: { x: 36.5, y: 120 } },
+  ])
+  assert.equal(legacy.placement, 'above')
+  assert.equal(legacy.position, undefined)
+  assert.deepEqual(positioned.position, { x: 36.5, y: 100 })
+})
+
 test('daily quote follows the local calendar and locale; inserted templates remain editable', () => {
   const morning = localDay(new Date(2026, 10, 26, 0, 5))
   const evening = localDay(new Date(2026, 10, 26, 23, 55))

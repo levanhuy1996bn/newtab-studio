@@ -1,14 +1,8 @@
-import { useThemeDraft } from './useThemeDraft.js'
-import { useEffect, useState } from 'react'
-import { Check, Plus, Trash2 } from 'lucide-react'
-import { readThemeDesign } from './studioRepository.js'
+import { useState } from 'react'
+import { Plus, Trash2 } from 'lucide-react'
 import { backdropEffects, effectSpeeds, effectStrengths, entryEffects, liveWallpaperEnabled, readEffects,
-  readSchedule, scheduleLimit, suggestedEffects, supportsLiveWallpaper } from './effects.js'
+  readSchedule, scheduleLimit, supportsLiveWallpaper } from './effects.js'
 import { localized, themes, themesById } from './themeCatalog.js'
-import { Clock, ThemeScene } from './ThemeScene.jsx'
-import { motionAttributes } from './SceneEffects.jsx'
-import { orderedWidgets } from './widgetLayouts.js'
-import { WidgetFlow } from './Widgets.jsx'
 import { t } from './i18n.js'
 import { WindControls } from './WeatherEffectControls.jsx'
 
@@ -101,35 +95,20 @@ function ScheduleForm({ schedule, language, onSave, onResume, tabSelection, cust
   </form>
 }
 
-function EffectControls({ theme, design, current, motion, language, onApply, onApplied }) {
-  const [effects, setEffects] = useState(design.effects)
-  const [saving, setSaving] = useState(false)
-  const [preview, setPreview] = useState(0)
-  const draftStatus = useThemeDraft(theme.id, 'effects', effects)
-  const auto = design.canvas.widgetLayout?.mode === 'auto'
-  const background = current ? current.background : design.background
-  const visualBackground = background ?? theme.wallpaper
+export function EffectsStudio({ theme, design, motion, language, saving, onChange, onReplay }) {
+  const { effects, background } = design
+  const visualBackground = background?.type === 'preset' ? theme.wallpaper : background
+  const setEffects = (change) => onChange('effects', (previous) =>
+    readEffects({ ...(typeof change === 'function' ? change(previous) : change), suggestionSeen: true }))
 
-  async function apply() {
-    setSaving(true)
-    const savedEffects = suggestedEffects(visualBackground) ? { ...effects, suggestionSeen: true } : effects
-    if (await onApply(theme.id, current?.overrides ?? theme.overrides ?? null, { effects: savedEffects, draftPart: 'effects' })) onApplied()
-    else setSaving(false)
-  }
-
-  return <div className="effects-workspace">
-    <section className="effects-preview" key={preview} aria-label={t('preview', language)} {...motionAttributes(effects, motion)}>
-      <ThemeScene theme={theme} background={background} overrides={current?.overrides}
-        textLayers={design.textLayers} canvas={design.canvas} dockWidgets={auto}
-        effects={effects} motion={motion} language={language} className="effects-scene">
-        <Clock language={language} />
-      </ThemeScene>
-      {auto && <WidgetFlow layers={orderedWidgets(design.canvas).filter((layer) => !layer.hidden)} language={language} />}
-    </section>
-    <fieldset className="studio-panel effects-panel" disabled={saving} aria-label={t('effectTitle', language)}>
+  return <fieldset className="studio-panel effects-panel" disabled={saving} aria-label={t('effectTitle', language)}>
       {Object.entries(effectFields).map(([key, items]) => <label key={key} className="text-field">
         <span>{t('effectField_' + key, language)}</span>
-        <select value={effects[key]} onChange={(event) => { setEffects({ ...effects, [key]: event.target.value }); setPreview(preview + 1) }}>
+        <select aria-label={t('effectField_' + key, language)} value={effects[key]} onChange={(event) => {
+          const value = event.target.value
+          setEffects((previous) => ({ ...previous, [key]: value }))
+          onReplay()
+        }}>
           {items.map((value) => <option value={value} key={value}>{t('effect_' + value, language)}</option>)}
         </select>
       </label>)}
@@ -138,42 +117,12 @@ function EffectControls({ theme, design, current, motion, language, onApply, onA
         onChange={(changes) => setEffects((previous) => readEffects({ ...previous, ...changes }))} />
       {motion.disabled && <p role="status" className="studio-muted">{t('motionDisabled', language)}</p>}
       <div className="tab-actions">
-        <button type="button" className="secondary-button" disabled={motion.disabled} onClick={() => setPreview(preview + 1)}>{t('effectReplay', language)}</button>
-        <button type="button" className="primary-button" onClick={apply}>
-          <Check size={16} aria-hidden="true" /> {t(saving ? 'working' : 'effectApply', language)}
-        </button>
-        {draftStatus && <p className="studio-muted" role="status">{t(draftStatus, language)}</p>}
+        <button type="button" className="secondary-button" disabled={motion.disabled} onClick={onReplay}>{t('effectReplay', language)}</button>
       </div>
-    </fieldset>
-  </div>
+  </fieldset>
 }
 
-export function EffectsStudio({ theme, current, motion, language, onApply, onApplied, preferences, customThemes }) {
-  const [design, setDesign] = useState(null)
-  const [failed, setFailed] = useState(false)
-  useEffect(() => {
-    let cancel = false
-    readThemeDesign(theme.id, 'effects').then((value) => { if (!cancel) setDesign(value) })
-      .catch(() => { if (!cancel) setFailed(true) })
-    return () => { cancel = true }
-  }, [theme.id])
-  const {
-    error, schedule, setSchedule, tabSelection, resumeSchedule,
-    focusMode, performanceMode, setFocusMode, setPerformanceMode,
-  } = preferences
-  return <main id="main" tabIndex={-1} className="background-studio content-width">
-    <div className="studio-heading"><div><h1>{t('effectTitle', language)}</h1><p>{localized(theme.names, language)}</p></div></div>
-    {(failed || error) && <p role="alert" className="error-message">{t(failed ? 'readError' : error, language)}</p>}
-    {design ? <EffectControls {...{ theme, design, current, motion, language, onApply, onApplied }} />
-      : !failed && <p role="status">{t('loading', language)}</p>}
-    <div className="effects-settings">
-      <ScheduleForm {...{ schedule, tabSelection, language, customThemes }} onSave={setSchedule} onResume={resumeSchedule} />
-      <section className="studio-panel effects-panel">
-        <h2>{t('effectModes', language)}</h2>
-        <label className="text-checkbox"><input type="checkbox" checked={focusMode} onChange={(event) => setFocusMode(event.target.checked)} />{t('focusMode', language)}</label>
-        <label className="text-checkbox"><input type="checkbox" checked={performanceMode} onChange={(event) => setPerformanceMode(event.target.checked)} />{t('performanceMode', language)}</label>
-        <p className="studio-muted">{t('performanceHelp', language)}</p>
-      </section>
-    </div>
-  </main>
+export function ThemeScheduleSettings({ preferences, customThemes }) {
+  const { language, schedule, setSchedule, tabSelection, resumeSchedule } = preferences
+  return <ScheduleForm {...{ schedule, tabSelection, language, customThemes }} onSave={setSchedule} onResume={resumeSchedule} />
 }

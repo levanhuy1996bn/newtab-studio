@@ -3,8 +3,8 @@ import { bundledById, imageTypes, maxImageBytes } from './background.js'
 import { canvasLimit } from './canvasModel.js'
 import { exportStudioSnapshot, portablePreferences, readActiveTheme } from './preferences.js'
 import { StudioError } from './studioRepository.js'
-import { assetReferences, cleanName, defaultWorkspaceId, designParts, isCustomThemeId, isThemeId, isWorkspaceId,
-  readDesignPart, readThemeCanvas, themeRecord } from './studioData.js'
+import { assetReferences, cleanName, defaultWorkspaceId, editableThemeParts, isCustomThemeId, isThemeId, isWorkspaceId,
+  isPersonalLayoutId, personalLayoutLimit, readDesignPart, readPersonalLayout, readThemeCanvas, themeRecord } from './studioData.js'
 import { themesById } from './themeCatalog.js'
 import { legacyTimerTypes, personalTypes, readWidgetData } from './widgetModel.js'
 
@@ -107,6 +107,8 @@ export async function createTransfer(themeId, name, overrides) {
       active: active ?? null, preferences: snapshot.preferences,
       drafts: snapshot.drafts, workspaces: snapshot.workspaces,
       widgets: snapshot.widgetData.filter(({ kind }) => personalTypes.has(kind)),
+      personalLayouts: snapshot.studioSettings.filter(({ id }) => isPersonalLayoutId(id))
+        .map(readPersonalLayout).filter(Boolean),
     }),
   }
   const blob = new Blob([JSON.stringify(document)], { type: 'application/json' })
@@ -138,6 +140,9 @@ export async function readTransfer(file, fallbackName) {
     && (!isCustomThemeId(id) || (schemaVersion === 6 && themesById.has(presetId) && cleanName(name))))
   if (!full && (themes.size !== 1 || !isCustomThemeId(input.themes[0].id))) fail()
   const workspaces = full ? input.workspaces : []
+  const personalLayouts = full ? input.personalLayouts ?? [] : []
+  uniqueRecords(personalLayouts, personalLayoutLimit, ({ id, name, canvas }) =>
+    isPersonalLayoutId(id) && Boolean(cleanName(name)) && Array.isArray(canvas?.layers) && canvas.layers.length <= canvasLimit)
   const workspaceIds = uniqueRecords(workspaces, 1024, ({ id, name }) =>
     id !== defaultWorkspaceId && isWorkspaceId(id) && Boolean(cleanName(name)))
   const documents = input.themes.map((entry) => {
@@ -147,7 +152,7 @@ export async function readTransfer(file, fallbackName) {
   })
   const rawDrafts = full ? input.drafts : []
   uniqueRecords(rawDrafts, 8192, ({ id, themeId, part }) => (themes.has(themeId) || themesById.has(themeId))
-    && designParts.includes(part) && id === themeId + '|' + part)
+    && editableThemeParts.includes(part) && id === themeId + '|' + part)
   const drafts = rawDrafts.map((entry) => {
     // A background draft may intentionally have no selected image yet.
     if (entry.part !== 'background' || entry.value?.assetId || entry.value?.assetIds?.length) {
@@ -173,7 +178,7 @@ export async function readTransfer(file, fallbackName) {
   const assets = []
   for (const picture of input.assets) assets.push(await decodePicture(picture))
   return {
-    full, assets, themes: documents, drafts,
+    full, assets, themes: documents, drafts, personalLayouts: personalLayouts.map(readPersonalLayout),
     widgets: widgets.filter(({ kind }) => personalTypes.has(kind))
       .map(({ id, kind, value }) => ({ id, kind, value: readWidgetData(kind, value) })),
     workspaces: workspaces.map(({ id, name }) => ({ id, name: cleanName(name) })),

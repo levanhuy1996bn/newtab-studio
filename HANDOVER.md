@@ -1,5 +1,38 @@
 # Bàn giao phiên làm việc
 
+## 01/12/2026 · Chỉnh theme trực tiếp trên New Tab
+
+- Phase 2/3/4/6. `App.jsx` và `ThemeEditor.jsx` mở trình chỉnh toàn khung từ New Tab hoặc Thư viện. `NewTab.jsx` dựng cùng cảnh với các bảng nổi từ `BackgroundStudio.jsx`, `TextEditor.jsx`, `VisualEditor.jsx` và `EffectsStudio.jsx`. `TextLayers.jsx` hỗ trợ kéo chữ và lưu tọa độ tương đối qua `typography.js`.
+- Chrome kiểm tra tọa độ widget khi thu bảng ở 1440 × 960 và 390 × 844. Đã kéo đồng hồ, chữ, hình trang trí, đổi thứ tự widget trong Tự sắp xếp, chỉnh vùng cắt và thử mưa. Thoát giữ bản nháp, Áp dụng ghi bản đã chỉnh. Bản `dist/` có thể nạp lại trong Chrome.
+
+## 01/12/2026 · Gộp Thư viện và Chỉnh theme
+
+- Phase 1–7. `App.jsx`, `MyThemes.jsx` và `ThemeEditor.jsx` gộp điều hướng và dùng cùng bản nháp qua bốn tab. Repository đọc các bản nháp cũ và mới, ghi áp dụng chung và giữ bản nháp khác nội dung đã áp dụng. Lịch đổi theme chuyển vào Cài đặt.
+- Form bản sao, đổi tên/chuyển và Workspace dùng hộp riêng có viền, lỗi tên trống và trả focus khi thoát. Chrome New Tab kiểm tra tìm kiếm riêng từng tab, lưu bản sao vào Workspace mới, đổi tên và form ở 1440/390 px. Kiểm tra lại nhập/chia sẻ link với RPC mô phỏng.
+- Chrome xác nhận nền, bảng màu, chữ, bố cục cá nhân, lớp canvas và hiệu ứng theo cùng bản nháp qua lần mở lại. Xem thử và một lần áp dụng cho cùng thiết kế. `npm run check` đạt 60 bài. Nạp lại bản local từ `dist/` để dùng.
+
+## 01/12/2026 · Thư viện theme và xem thử hình nền
+
+- Phase 2. `BackgroundStudio.jsx` và `styles.css` đặt trạng thái lưu bản nháp vào một dòng dành sẵn dưới hàng nút. Chrome xác nhận nút và khung xem giữ nguyên vị trí ở 1440 px tiếng Việt và 390 px tiếng Anh.
+- Phase 1/2. `App.jsx` và `styles.css` gom nút tạo theme từ ảnh với ô tìm kiếm trong Thư viện. `BackgroundStudio.jsx` mở renderer New Tab bằng bản nháp nền hiện tại.
+- Chrome kiểm tra khoảng cách ở 1440, 820 và 390 px, lọc theme bằng ô tìm kiếm, rồi đối chiếu ảnh và vùng cắt của Background Studio trước và sau khi áp dụng. Esc giữ giá trị đang chỉnh và trả focus. Nạp lại bản local để dùng.
+
+## 01/12/2026 · Xem thử theo khung New Tab
+
+- Phase 4. `App.jsx` và `VisualEditor.jsx` dùng chung `NewTabPreview.jsx` để xem bản đang chỉnh theo vùng nội dung Chrome và cách hiển thị của `NewTab.jsx`. Esc/Thoát xem trước trả về nút mở cùng bản nháp.
+- Chrome headless so vị trí Daily Quote ở 1440 × 960 và vị trí lớp canvas trong bố cục Tự sắp xếp ở 390 × 844 với New Tab sau khi áp dụng. Cả hai luồng giữ lựa chọn theme trong IndexedDB tới khi bấm áp dụng. `npm run check` đạt 59 bài. Nạp lại bản local để dùng.
+
+## 01/12/2026 · Phối màu theo ảnh và bố cục cá nhân
+
+- Phase 2/4. `BackgroundStudio.jsx`, `photoPalette.js` và `styles.css` thêm gợi ý màu theo ảnh tải lên và xem thử trên widget. `TabWidgetEditor.jsx` lưu bố cục đang chỉnh, `LayoutPicker.jsx` mở lại bố cục đó khi tạo theme từ ảnh. Repository và transfer giữ bố cục trong IndexedDB và bản sao lưu đầy đủ.
+- Chrome New Tab xác nhận ba bảng màu trên hai ảnh, tên bố cục, vị trí widget, ngày riêng được bỏ khi dùng lại và bảng màu còn sau reload. Kiểm tra EN/VI và khung 390 px. `npm run check` đạt 59 bài. Nạp lại bản local từ `dist/` để dùng.
+
+## 01/12/2026 · Chuẩn bị bản 1.4.0
+
+- Phase 2. `BackgroundStudio.jsx`, `i18n.js` và `styles.css` làm rõ ô Tên khi tạo theme từ ảnh và báo thiếu tên hoặc ảnh khi bấm lưu. Chrome New Tab đã xác nhận cả hai lỗi, lưu và áp dụng theme, sau đó tải lại và mở tab khác. Nạp lại extension từ `dist/` để dùng bản sửa.
+- Chrome 1.4.0 xác nhận luồng Tạo theme từ ảnh → Tải ảnh lên → Lưu theme mới → Theme của tôi → Áp dụng theme. Ảnh cục bộ hiển thị lại sau tải lại và khi mở New Tab thứ hai. Hộp chia sẻ báo chỉ lưu trên thiết bị.
+- Đồng bộ 1.4.0 trong manifest, package và lockfile. Changelog và chính sách quyền riêng tư EN/VI ghi luồng chia sẻ 7 ngày qua Supabase và Cloudflare. 58 bài kiểm thử đạt. Chrome nạp bản 1.4.0 qua New Tab và xác minh luồng chia sẻ với RPC mô phỏng. Chủ dự án tự đóng ZIP và cập nhật bản chính sách công khai trước khi gửi Store.
+
 ## 01/12/2026 · Phase 8 · Chia sẻ theme qua link
 
 - Dùng chung kiểu ô nhập 44 px có viền cho tên và URL trong hộp Chia sẻ lẫn Nhập từ liên kết. Chrome xác nhận viền khi focus, chọn toàn bộ URL và bố cục 390 px. 58 bài kiểm thử đạt. Nạp lại extension để xem bản mới.
