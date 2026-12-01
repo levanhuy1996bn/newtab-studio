@@ -8,7 +8,7 @@ import { Shortcuts } from './Shortcuts.jsx'
 import { AnalogDial } from './AnalogClock.jsx'
 import { Clock } from './Clock.jsx'
 import { useDailyQuoteCatalog } from './useDailyQuoteCatalog.js'
-import { Countdown } from './Countdown.jsx'
+import { Countdown, countdownTitle } from './Countdown.jsx'
 import { Weather, WeatherCredit } from './Weather.jsx'
 import { YouTube } from './YouTube.jsx'
 
@@ -311,7 +311,7 @@ export function Widget({ layer, language, live = false, rotateQuotes = false, sa
     data-countdown-style={kind === 'eventCountdown' ? config.appearance : undefined}
     data-plain={transparentWidgets.has(kind) || undefined}
     style={{ '--widget-color': color, '--widget-surface-opacity': surfaceOpacity === undefined ? undefined : `${surfaceOpacity}%` }}
-    aria-label={config.title || t('widget_' + kind, language)}>
+    aria-label={kind === 'eventCountdown' ? countdownTitle(config, language, sample) : config.title || t('widget_' + kind, language)}>
     {kind !== 'eventCountdown' && (config.title || !['analog', 'greeting', 'digital'].includes(kind)) &&
       <h3 className={kind === 'weather' ? 'weather-heading' : undefined}>{config.title || t('widget_' + kind, language)}
         {kind === 'weather' && live && !sample && <WeatherCredit language={language} />}</h3>}
@@ -320,12 +320,13 @@ export function Widget({ layer, language, live = false, rotateQuotes = false, sa
   </section>
 }
 
-export function WidgetFlow({ layers, language, live = false, rotateQuotes = false, visibleIds, className = '' }) {
+export function WidgetFlow({ layers, language, live = false, rotateQuotes = false, visibleIds, sample = false, className = '' }) {
   if (!layers.length) return null
   return <section className={`widget-flow ${className}`} aria-label={t('widgets', language)}>
     {layers.map((layer) => <div key={layer.id} data-widget-id={layer.id} hidden={visibleIds && !visibleIds.has(layer.id)}
       style={{ opacity: layer.opacity / 100 }}>
       <Widget layer={layer} language={language}
+        sample={sample === 'share' && visibleIds && !visibleIds.has(layer.id) ? 'share-local' : sample}
         live={live && (!['weather', 'youtube'].includes(layer.props.kind) || !visibleIds || visibleIds.has(layer.id))}
         rotateQuotes={rotateQuotes && (!visibleIds || visibleIds.has(layer.id))} />
     </div>)}

@@ -82,6 +82,7 @@ export function readWidget(kind, input) {
     })
   }
   if (kind === 'eventCountdown') {
+    if (!title && value.newYearSample === true) config.newYearSample = true
     if (countdownAppearances.includes(value.appearance)) config.appearance = value.appearance
     if (typeof value.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.date)) {
       const date = new Date(value.date)

@@ -2,6 +2,7 @@
 
 | Phạm vi | Quyết định và lý do |
 | --- | --- |
+| Liên kết chia sẻ | Bản chụp thiết kế đã làm sạch dùng ảnh đóng gói và widget mẫu. Supabase lưu token riêng với hạn 168 giờ, chỉ người tạo quản lý link. Cron xóa bản hết hạn mỗi 15 phút và giữ log của tác vụ trong 168 giờ. Cloudflare phục vụ tệp tĩnh và renderer New Tab dùng chung với extension. |
 | Thời tiết hiện tại theo vị trí | Sáu thành phố dùng chung một yêu cầu và một bộ nhớ đệm. Vị trí của tôi dùng tùy chọn và bộ nhớ đệm độc lập. Dữ liệu định vị cũ giữ giá trị hiện tại qua lần mở đầu. Dữ liệu theo giờ đã được bỏ khỏi giao diện và yêu cầu. |
 | Điều hướng trong xem trước | Giữ một dialog trong phiên xem. Thứ tự Trước và Tiếp theo lấy từ danh sách đã mở, tìm kiếm dùng catalog cùng theme cá nhân. Nạp lại phần chỉnh theo ID theme và chỉ ghi trạng thái New Tab khi áp dụng. |
 | Đóng gói | React, Vite, JavaScript, Tailwind và Manifest V3. Vite tạo asset với đường dẫn tương đối để `dist/` chạy từ origin extension. Logic, font và tài nguyên đi kèm được đóng gói cục bộ. |
@@ -31,6 +32,8 @@
 | Tự chuyển châm ngôn | Daily Quote trên New Tab dùng 12 giây cho câu ngắn và 20 giây cho đoạn trên 220 ký tự. Tạm dừng bằng nút, khi đọc bằng chuột hoặc bàn phím, khi widget ngoài trang thẻ hiện hành hoặc tab nền. Tôn trọng giảm chuyển động và Chế độ hiệu năng. Trạng thái phát thuộc phiên hiển thị của widget. |
 | Nguồn châm ngôn | Daily Quote dùng 34 câu đóng gói và bản lưu các câu đã xuất bản trên Supabase. Web Locks và thời điểm lưu trong `chrome.storage.local` giới hạn một lần kiểm tra trên mỗi hồ sơ trong 24 giờ. UUID của dữ liệu nhập sẵn khớp mục gốc để nội dung cập nhật không tạo bản trùng. API dùng khóa publishable và RLS chỉ đọc. |
 | Đồng bộ cá nhân | Google OAuth dùng PKCE qua Supabase Auth. Chỉ bật khi người dùng đăng nhập từ Cài đặt. Đọc và ghi bản ghi theo chủ tài khoản bằng RPC Supabase. IndexedDB giữ mốc phiên bản và cả hai giá trị khi có xung đột. Theme tham chiếu ảnh tải lên và widget cá nhân thuộc theme đó được giữ trên máy. |
+| Tên theme trên preview web | Snapshot JSON có cờ tùy chọn khi người gửi giữ tên gốc của theme đóng gói. Web dùng ID preset để dịch tên trên trang và tiêu đề tab. Tên tự đặt và snapshot cũ dùng chuỗi đã lưu. |
+| Tiêu đề Countdown mẫu khi nhập link | Dùng cờ tùy chọn trong cấu hình widget. Tiêu đề mặc định tra bản dịch lúc render. Khi người dùng tự nhập tên, lưu chữ và bỏ cờ. Countdown cũ giữ nguyên chữ đã lưu. |
 | Trạng thái thiết kế đồng bộ | Mục Đồng bộ so sánh phiên bản thiết kế đã lưu trên máy với nội dung và revision Supabase đã xác nhận. Bản mới chưa khớp được hiển thị là đang chờ. Bản có xung đột xuất hiện trong mục xem lại. Lựa chọn theme hiện tại và nội dung widget có bản ghi riêng. |
 | Theme từ ảnh tải lên | Tạo theme bằng một ID mới trong workspace Cá nhân và khởi tạo các widget mặc định với ID riêng. Preset đã lưu và lựa chọn đang dùng giữ nguyên khi tạo. |
 | Thời tiết | Chỉ bật qua nút trong widget. Web Locks dùng chung dự báo đã lưu giữa các tab. Dịch vụ nhận tọa độ làm tròn, dữ liệu lưu trên máy chỉ gồm dự báo và trạng thái bật. |

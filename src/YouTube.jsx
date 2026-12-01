@@ -29,14 +29,15 @@ export function YouTubeField({ videoId, language, disabled, onChange }) {
   </label>
 }
 
-export function YouTube({ config, language, live }) {
+export function YouTube({ config, language, live, sample }) {
   const stage = useRef(null)
   const [fits, setFits] = useState(false)
   const [playing, setPlaying] = useState('')
   const [busy, setBusy] = useState(false)
   const [unavailable, setUnavailable] = useState(false)
   const id = config.videoId
-  const ready = live && Boolean(id) && fits
+  const canPlay = live || sample === 'share'
+  const ready = canPlay && Boolean(id) && fits
   const showPlayer = ready && playing === id
 
   useEffect(() => {
@@ -56,7 +57,7 @@ export function YouTube({ config, language, live }) {
     setBusy(true)
     setUnavailable(false)
     try {
-      if (await allowYoutubePlayer()) {
+      if ((sample === 'share' && !globalThis.chrome?.runtime?.id) || await allowYoutubePlayer()) {
         const element = stage.current
         if (element && element.clientWidth >= youtubePlayerMinimum && element.clientHeight >= youtubePlayerMinimum) setPlaying(id)
       } else setUnavailable(true)
@@ -72,15 +73,16 @@ export function YouTube({ config, language, live }) {
       {showPlayer ? <iframe title={config.title || t('widget_youtube', language)} src={youtubeEmbedUrl(id)}
         referrerPolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
         : <div className="youtube-placeholder">
-          {live && id ? <button type="button" disabled={!ready || busy} onClick={() => void play()}>
+          {canPlay && id ? <button type="button" disabled={!ready || busy} onClick={() => void play()}>
             <Play size={15} aria-hidden="true" /> {t(busy ? 'working' : 'youtubePlay', language)}
           </button> : <Play size={24} aria-hidden="true" />}
+          {typeof sample === 'string' && <p>{t('shareSampleVideo', language)}</p>}
           {!id && <p>{t('youtubeSetup', language)}</p>}
-          {live && id && !fits && <p>{t('youtubeSmall', language)}</p>}
+          {canPlay && id && !fits && <p>{t('youtubeSmall', language)}</p>}
           {unavailable && <p role="status">{t('youtubeUnavailable', language)}</p>}
         </div>}
     </div>
-    {live && id && <div className="youtube-actions">
+    {canPlay && id && <div className="youtube-actions">
       <a href={watchUrl(id)} target="_blank" rel="noopener noreferrer">
         <ExternalLink size={13} aria-hidden="true" /> {t('youtubeOpen', language)}
       </a>
