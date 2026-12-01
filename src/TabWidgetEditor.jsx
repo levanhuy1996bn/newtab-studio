@@ -8,7 +8,7 @@ import { useCanvasGesture } from './useCanvasGesture.js'
 import { insertWidget } from './widgetLayouts.js'
 import { countdownLimit, widgetKinds, widgetLimits } from './widgetModel.js'
 import { AnalogOptions } from './AnalogClock.jsx'
-import { CountdownFields } from './Countdown.jsx'
+import { CountdownFields, countdownTitle } from './Countdown.jsx'
 import { YouTubeField } from './YouTube.jsx'
 
 const directions = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }
@@ -147,7 +147,8 @@ export function TabWidgetEditor({ active, language, onApply, onClose, children }
     widgetsOnly: true, planeRef: gesture.planeRef, selected: selected ? [selected.id] : [],
     guides: gesture.preview?.guides ?? {}, onLayer, onHandle, onKeyDown, onLostCapture: gesture.lostCapture,
   }
-  const name = (layer) => layer.props.config.title || t('widget_' + layer.props.kind, language)
+  const name = (layer) => layer.props.kind === 'eventCountdown'
+    ? countdownTitle(layer.props.config, language) : layer.props.config.title || t('widget_' + layer.props.kind, language)
   const canvas = { ...original, layers: gesture.preview?.layers ?? layers }
   const configDisabled = saving || Boolean(gesture.preview)
   function changeConfig(values) {

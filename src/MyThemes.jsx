@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Download, FolderOpen, Plus, Upload } from 'lucide-react'
+import { ChevronDown, Download, FolderOpen, Link2, Plus, Share2, SlidersHorizontal, Upload } from 'lucide-react'
 import { t } from './i18n.js'
 import { restoreStudioData } from './preferences.js'
 import { defaultWorkspaceId, isCustomThemeId } from './studioData.js'
@@ -9,6 +9,8 @@ import { localized, themesById } from './themeCatalog.js'
 import { ThemeScene } from './ThemeScene.jsx'
 import { CloudSyncPanel } from './CloudSyncPanel.jsx'
 import { syncableTheme } from './cloudModel.js'
+import { shareAvailable } from './shareApi.js'
+import { ImportShareDialog, ShareThemeDialog } from './ShareDialogs.jsx'
 
 function download(blob, name) {
   const browserUrl = URL.createObjectURL(blob)
@@ -108,12 +110,19 @@ export function TransferPanel({ language }) {
   </section>
 }
 
-export function MyThemes({ activeTheme, active, library, language, onPreview, onEditor, applyTheme, navigate }) {
+export function MyThemes({ activeTheme, active, library, language, onPreview, onEditor, applyTheme, navigate, initialShareToken, clearShareToken }) {
   const [workspace, setWorkspace] = useState(defaultWorkspaceId)
   const [form, setForm] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [deletion, setDeletion] = useState(null)
+  const [sharing, setSharing] = useState(null)
+  const [importing, setImporting] = useState(Boolean(initialShareToken))
+  const [shareSaved, setShareSaved] = useState(false)
+  function closeImport() {
+    setImporting(false)
+    clearShareToken()
+  }
 
   const workspaceName = (item) => item.name || t('phaseDefaultWorkspace', language)
   const selected = library.workspaces.find(({ id }) => id === workspace) ?? library.workspaces[0]
@@ -187,15 +196,22 @@ export function MyThemes({ activeTheme, active, library, language, onPreview, on
         </button>
         <button type="button" className="secondary-button" disabled={busy}
           onClick={() => chooseForm('copy', activeTheme)}>{t('phaseCopyCurrent', language)}</button>
+        {shareAvailable && <button type="button" className="secondary-button" onClick={() => {
+          setShareSaved(false)
+          setImporting(true)
+        }}><Link2 size={16} aria-hidden="true" /> {t('shareImport', language)}</button>}
       </div>
     </header>
 
     <section className="studio-panel phase-panel">
       <div className="phase-actions">
         <label className="text-field"><span>{t('phaseWorkspace', language)}</span>
-          <select value={selected.id} onChange={(event) => { setWorkspace(event.target.value); setDeletion(null); setForm(null) }}>
-            {library.workspaces.map((item) => <option key={item.id} value={item.id}>{workspaceName(item)}</option>)}
-          </select>
+          <span className="phase-workspace-picker">
+            <select value={selected.id} onChange={(event) => { setWorkspace(event.target.value); setDeletion(null); setForm(null) }}>
+              {library.workspaces.map((item) => <option key={item.id} value={item.id}>{workspaceName(item)}</option>)}
+            </select>
+            <ChevronDown size={15} aria-hidden="true" />
+          </span>
         </label>
         <button type="button" className="secondary-button" disabled={busy}
           onClick={() => chooseForm('workspace')}><FolderOpen size={16} aria-hidden="true" /> {t('phaseNewWorkspace', language)}</button>
@@ -242,13 +258,19 @@ export function MyThemes({ activeTheme, active, library, language, onPreview, on
         {library.drafts.has(theme.id) && <p className="studio-muted">{t('phaseDraftSaved', language)}</p>}
         <div className="phase-actions">
           <button type="button" className="secondary-button" onClick={() => onPreview(theme, records)}>{t('preview', language)}</button>
-          <label className="phase-editor-select"><span className="sr-only">{t('customize', language)}</span>
-            <select value="" onChange={(event) => onEditor(theme.id, event.target.value)}>
+          {shareAvailable && <button type="button" className="secondary-button" onClick={() => setSharing(theme)}>
+            <Share2 size={16} aria-hidden="true" /> {t('shareTheme', language)}
+          </button>}
+          <div className="phase-editor-select">
+            <select className="secondary-button" aria-label={t('customize', language)}
+              value="" onChange={(event) => onEditor(theme.id, event.target.value)}>
               <option value="" disabled>{t('customize', language)}</option>
               {Object.entries({ studio: 'studio', text: 'textEditor', canvas: 'visualEditor', effects: 'effectTitle' })
                 .map(([id, label]) => <option key={id} value={id}>{t(label, language)}</option>)}
             </select>
-          </label>
+            <SlidersHorizontal size={16} className="phase-editor-icon" aria-hidden="true" />
+            <ChevronDown size={15} className="phase-editor-chevron" aria-hidden="true" />
+          </div>
           <button type="button" className="secondary-button" disabled={busy} onClick={() => run(async () => {
             if (await applyTheme(theme.id, theme.overrides ?? (active.themeId === theme.id ? active.overrides : null),
               { keepBackground: true })) navigate('tab')
@@ -276,6 +298,17 @@ export function MyThemes({ activeTheme, active, library, language, onPreview, on
         {deletion === 'draft:' + theme.id && <p role="status">{t('phaseDraftWarning', language)}</p>}
       </article>)}
     </div> : <p className="studio-muted">{t('phaseThemesEmpty', language)}</p>}
+    {shareSaved && <p role="status">{t('shareSaved', language)}</p>}
+    {sharing && <ShareThemeDialog theme={sharing} supported={syncableTheme(designs.get(sharing.id) ?? sharing)}
+      overrides={active.themeId === sharing.id ? active.overrides : sharing.overrides} language={language}
+      onClose={() => setSharing(null)} openSettings={() => { setSharing(null); navigate('settings') }} />}
+    {importing && <ImportShareDialog initialToken={initialShareToken} language={language} onClose={closeImport}
+      onSaved={() => { closeImport(); setWorkspace(defaultWorkspaceId); setShareSaved(true) }} onApply={async (copy) => {
+        if (!await applyTheme(copy.id, copy.overrides, { keepBackground: true })) return false
+        closeImport()
+        navigate('tab')
+        return true
+      }} />}
   </main>
 }
 

@@ -397,6 +397,20 @@ export async function saveCustomTheme({ id, sourceId, workspaceId, name, overrid
   return record
 }
 
+export async function saveSharedThemeCopy(design, widgets) {
+  const layers = new Map(design.canvas.layers.map(({ id }) => [id, crypto.randomUUID()]))
+  const record = themeRecord({ ...design, ...remapDesign(design, new Map(), layers) }, newThemeId())
+  if (!record?.name || assetReferences(record).length) throw new StudioError('shareUnavailable')
+  await transaction(['themes', 'widgetData'], 'readwrite', async (store) => {
+    await result(store('themes').add(record))
+    await Promise.all(widgets.map(({ id, kind, value }) => result(store('widgetData').add({
+      id: layers.get(id), kind, value: readWidgetData(kind, value),
+    }))))
+  })
+  publish('library')
+  return record
+}
+
 export async function createPhotoTheme(name, value, layout = defaultStarterLayout) {
   const background = readBackground(value)
   const ids = localPictureIds(background)

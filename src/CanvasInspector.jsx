@@ -69,7 +69,9 @@ function WidgetSettings({ props, update, language }) {
     </label>
   }
   return <div className="widget-config">
-    <Field text label={t('widgetHeading', language)} value={config.title} update={(title) => patch({ title })} />
+    <Field text label={t('widgetHeading', language)} value={config.title}
+      placeholder={config.newYearSample ? t('shareNewYear', language) : undefined}
+      update={(title) => patch({ title, ...(kind === 'eventCountdown' && { newYearSample: false }) })} />
     {!transparentWidgets.has(kind) && field('surface', ['glass', 'paper', 'clear'].map((id) => [id, t('widgetSurface_' + id, language)]))}
     {kind === 'digital' && field('hourCycle', [['24', '24h'], ['12', '12h']])}
     {kind === 'analog' && <AnalogOptions config={config} language={language} onChange={patch} />}
@@ -87,7 +89,7 @@ function WidgetSettings({ props, update, language }) {
   </div>
 }
 
-function Field({ label, value, update, min, max, text = false }) {
+function Field({ label, value, update, min, max, placeholder, text = false }) {
   const initial = String(text ? value : Math.round(value * 10) / 10)
   const [draft, setDraft] = useState(initial)
   useEffect(() => { setDraft(initial) }, [initial])
@@ -106,7 +108,7 @@ function Field({ label, value, update, min, max, text = false }) {
   return (
     <label className="text-field">
       <span>{label}</span>
-      <input type={text ? 'text' : 'number'} aria-label={label} value={draft} min={min} max={max}
+      <input type={text ? 'text' : 'number'} aria-label={label} value={draft} min={min} max={max} placeholder={placeholder}
         maxLength={text ? 60 : undefined} step={text ? undefined : 'any'}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commit} onKeyDown={(event) => {

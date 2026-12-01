@@ -5,6 +5,7 @@ import { bundledPictures, bundledUrl } from '../src/background.js'
 import { textFonts } from '../src/typography.js'
 import { bundledShortcutIcon, starterShortcuts } from '../src/shortcutCatalog.js'
 import { readQuoteFeedConfig } from '../src/quoteFeedConfig.js'
+import { shareOrigin } from '../src/themeShare.js'
 
 const dist = new URL('../dist/', import.meta.url)
 const readJson = async (path) => JSON.parse(await readFile(new URL(path, dist), 'utf8'))
@@ -19,7 +20,10 @@ assert.deepEqual(manifest.chrome_url_overrides, { newtab: 'index.html' })
 assert.equal(manifest.host_permissions, undefined)
 assert.deepEqual(manifest.optional_host_permissions, ['https://www.youtube.com/*'])
 assert.match(manifest.content_security_policy.extension_pages, /\bframe-src https:\/\/www\.youtube\.com;/)
-const quoteFeed = readQuoteFeedConfig(loadEnv('production', process.cwd(), 'VITE_SUPABASE_'))
+const env = loadEnv('production', process.cwd(), 'VITE_')
+const quoteFeed = readQuoteFeedConfig(env)
+const share = quoteFeed && shareOrigin(env.VITE_SHARE_PREVIEW_URL)
+assert.deepEqual(manifest.externally_connectable, share ? { matches: [share + '/*'] } : undefined)
 const connectSource = manifest.content_security_policy.extension_pages.match(/(?:^|;)\s*connect-src ([^;]+);/)?.[1]
 assert.equal(connectSource, ["'self'", 'https://api.open-meteo.com', quoteFeed?.origin].filter(Boolean).join(' '))
 const html = await readFile(new URL(manifest.chrome_url_overrides.newtab, dist), 'utf8')
@@ -43,7 +47,9 @@ for (const { url } of starterShortcuts) {
   const icon = await readFile(new URL(bundledShortcutIcon(url), dist))
   assert.equal(icon.toString('ascii', 1, 4), 'PNG', url)
 }
-assert.ok((await readFile(new URL(manifest.background.service_worker, dist))).length > 0)
+const background = await readFile(new URL(manifest.background.service_worker, dist), 'utf8')
+assert.ok(background.length > 0)
+if (share) assert.ok(background.startsWith('const mangoShareOrigin = ' + JSON.stringify(share)))
 for (const language of ['en', 'vi']) {
   const messages = await readJson('_locales/' + language + '/messages.json')
   assert.ok(messages.extensionDescription.message)

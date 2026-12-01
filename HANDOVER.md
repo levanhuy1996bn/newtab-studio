@@ -1,5 +1,19 @@
 # Bàn giao phiên làm việc
 
+## 01/12/2026 · Phase 8 · Chia sẻ theme qua link
+
+- Dùng chung kiểu ô nhập 44 px có viền cho tên và URL trong hộp Chia sẻ lẫn Nhập từ liên kết. Chrome xác nhận viền khi focus, chọn toàn bộ URL và bố cục 390 px. 58 bài kiểm thử đạt. Nạp lại extension để xem bản mới.
+- Link mới từ theme có sẵn với tên gốc ghi cờ tùy chọn trong snapshot JSON. Khi đổi EN/VI, web dịch tên trên trang và nhãn tab. Tên tự đặt và link cũ dùng tên đã lưu. 58 bài kiểm thử đạt và Chrome kiểm tra riêng ba trường hợp. Cần cập nhật bản web trên Cloudflare và nạp lại extension để tạo link mới có cờ.
+- Countdown mẫu mới nhập dùng cờ tùy chọn để dịch Năm mới / New Year lúc render. Tiêu đề nhập tay thắng cờ và các bản cũ lưu chữ nguyên văn giữ nguyên. Ô nhập link có chiều cao tối thiểu 44 px, viền, placeholder EN/VI, màu viền vàng khi tương tác. Chrome kiểm tra từ New Tab với RPC mô phỏng, đổi ngôn ngữ sau áp dụng, tải lại và nhập tay chính cụm New Year để xác nhận giữ tên.
+- Đã thêm Chia sẻ vào thanh trái New Tab và cạnh Tìm theme trong popup. New Tab chia sẻ thiết kế đang áp dụng. Popup chia sẻ theme đang xem cùng bố cục, màu và hiệu ứng đang chọn, không ghi hoặc áp dụng theme. Hai điểm mở dùng chung hộp tạo link 7 ngày. Chrome kiểm tra với RPC mô phỏng rằng theme đang dùng giữ đủ 12 widget và gió, theme chưa áp dụng giữ bố cục Chỉ hình nền đã chọn ở 390 px, New Tab không đổi, Escape trả focus, và nhãn VI mở đúng hộp.
+- Đếm ngược mẫu trong link đổi tiêu đề ngắn thành Năm mới / New Year. Chrome xác nhận cả hai nhãn và độ tương phản nút Sao chép link, đổi ngôn ngữ trên web. Bản web mới chờ cập nhật lên Cloudflare.
+- Theme của tôi dùng cùng kiểu nút cho Tùy chỉnh và tăng ô Workspace lên 44 px với chữ 14 px. Hộp Chia sẻ tăng tương phản nút đóng, CTA Đồng bộ đám mây và ô nhập. Chrome kiểm tra từ New Tab, thao tác chọn trình sửa, bố cục ở 390 px và luồng khi chưa đăng nhập. Các kiểm tra chia sẻ mô phỏng tiếp tục đạt.
+- Trang gốc preview dùng phương án B bằng EN/VI. Chrome xác minh hướng dẫn khi mở URL gốc và thông báo riêng cho link sai hoặc đã tắt. Bản `dist-share/` sẵn sàng cập nhật trên Worker đã deploy.
+- Cloudflare đã phục vụ trang preview qua HTTPS (HTTP 200). Đã cấu hình origin trong môi trường local và build lại extension, 57 bài kiểm thử đạt. Supabase trả 404 PGRST202 cho RPC đọc link, cần chạy migration chia sẻ trên dự án hiện tại rồi kiểm tra lại.
+- Cài đặt luồng tạo, vô hiệu hóa, xem và nhập link. Supabase chạy RPC từ `docs/supabase/theme-sharing.sql`. Trang `web/` dùng cùng `NewTab.jsx` với extension, kèm dựng cảnh và widget mẫu. `wrangler.jsonc` triển khai `dist-share/` dưới dạng tệp tĩnh.
+- 57 bài kiểm thử và hai bản build đạt. Chrome headless dùng RPC mô phỏng xác minh New Tab, 12 loại widget, Forest Hour động, EN/VI, giao diện hẹp, nhập, áp dụng và tắt link. PostgreSQL cục bộ kiểm tra quyền, hết hạn và xóa log với mô phỏng pg_cron.
+- Cloudflare đã được cấu hình. Chủ dự án chạy SQL chia sẻ, nhận ID tác vụ Cron 1 và API Supabase thật đã trả HTTP 200 cùng giá trị null cho token thử không tồn tại. Còn kiểm tra tạo, mở và tắt link thật bằng tài khoản Google. Quy trình trong [hướng dẫn triển khai](docs/SHARE_PREVIEW_DEPLOY.md).
+
 ## 30/11/2026 · Thời tiết mẫu C và sáu cảnh được chỉnh
 
 - Phase 5. `Weather.jsx` hiển thị sáu thành phố và Vị trí của tôi trên cùng thẻ. `weather.js` gửi yêu cầu theo lô cho thành phố, tách phần định vị và giữ dữ liệu thời tiết hiện tại cũ khi nâng cấp. Biểu tượng nguồn ở tiêu đề.

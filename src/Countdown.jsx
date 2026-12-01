@@ -4,11 +4,16 @@ import { countdownAppearances, countdownIsSoon, eventTime, eventTimeLeft, readWi
 
 export const CountdownSaveContext = createContext(null)
 
+export function countdownTitle(config, language, sample = false) {
+  return config.title || t(config.newYearSample ? 'shareNewYear' : sample ? 'starterCountdownExample' : 'widget_eventCountdown', language)
+}
+
 export function CountdownFields({ config, language, onChange, disabled, showTitle, required, showAppearance = true }) {
   return <div className="countdown-fields">
     {showTitle && <label className="text-field">{t('countdownTitle', language)}
       <input type="text" value={config.title} maxLength={60} disabled={disabled}
-        onChange={(event) => onChange({ title: event.target.value })} />
+        placeholder={config.newYearSample ? t('shareNewYear', language) : undefined}
+        onChange={(event) => onChange({ title: event.target.value, newYearSample: false })} />
     </label>}
     <label className="text-field">{t('countdownDate', language)}
       <input type="date" value={config.date} max="9999-12-31" disabled={disabled} required={required}
@@ -31,7 +36,7 @@ export function Countdown({ id, config, language, now, live, sample }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   const target = eventTime(config)
-  const title = config.title || t(sample ? 'starterCountdownExample' : 'widget_eventCountdown', language)
+  const title = countdownTitle(config, language, sample)
   const fields = draft ?? config
 
   async function submit(event) {

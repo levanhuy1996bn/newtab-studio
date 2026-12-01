@@ -1,5 +1,10 @@
+import { NewTab } from './NewTab.jsx'
+import { WidgetFlow } from './Widgets.jsx'
+import { shareAvailable } from './shareApi.js'
+import { validShareToken } from './themeShare.js'
+import { createPortal } from 'react-dom'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Focus, FolderOpen, Globe2, Heart, Image, LayoutGrid, Monitor, PanelsTopLeft, Search, Settings2, SlidersHorizontal, Sparkle, Sparkles, SquarePlus, Type, X } from 'lucide-react'
+import { ArrowRight, Check, Focus, FolderOpen, Globe2, Heart, Image, LayoutGrid, Monitor, PanelsTopLeft, Search, Settings2, Share2, SlidersHorizontal, Sparkle, Sparkles, SquarePlus, Type, X } from 'lucide-react'
 import { t, resultCount } from './i18n.js'
 import { connectPreferences, usePreferences } from './preferences.js'
 import { categories, defaultThemeId, filterThemes, galleryCategories, localized, themes, themesById } from './themeCatalog.js'
@@ -8,23 +13,20 @@ import { BackgroundStudio, PhotoThemeStudio } from './BackgroundStudio.jsx'
 import { TextEditor } from './TextEditor.jsx'
 import { VisualEditor } from './VisualEditor.jsx'
 import { readThemePreview, StudioError } from './studioRepository.js'
-import { WidgetFlow } from './Widgets.jsx'
 import { defaultStarterLayout, isDefaultClockPosition, orderedWidgets, starterCanvas } from './widgetLayouts.js'
 import { LayoutPicker } from './LayoutPicker.jsx'
-import { hasClockWidget } from './widgetModel.js'
 import { EffectsStudio } from './EffectsStudio.jsx'
 import { motionAttributes, useMotionPreference } from './SceneEffects.jsx'
 import { TabWidgetEditor } from './TabWidgetEditor.jsx'
-import { CreatorProjects } from './CreatorProjects.jsx'
-import { CountdownSaveContext } from './Countdown.jsx'
 import { connectCloudSync } from './cloudSync.js'
-import { defaultLinksId, defaultQuoteId, defaultSearchId, defaultWidgetId } from './studioData.js'
 import { useThemeLibrary } from './useThemeLibrary.js'
 import { hasEffectChoice, liveWallpaperEnabled, readEffects, suggestedEffects, supportsLiveWallpaper } from './effects.js'
 import { LiveWallpaperControl, SuggestedEffects } from './WeatherEffectControls.jsx'
 import { ThemePreviewDialog } from './ThemePreviewDialog.jsx'
+import { syncableTheme } from './cloudModel.js'
 
 const MyThemes = lazy(() => import('./MyThemes.jsx').then((module) => ({ default: module.MyThemes })))
+const ShareThemeDialog = lazy(() => import('./ShareDialogs.jsx').then((module) => ({ default: module.ShareThemeDialog })))
 const StudioSettings = lazy(() => import('./MyThemes.jsx').then((module) => ({ default: module.StudioSettings })))
 
 function Header({ page, setPage, language, setLanguage, ready }) {
@@ -90,7 +92,7 @@ function ThemeCard({ theme, active, favorite, onFavorite, onPreview, language })
   )
 }
 
-function ThemePreview({ theme, active, language, motion, scheduled, tabSelection, saving, setSaving, onClose, onApply, onApplied, onEdit, error }) {
+function ThemePreview({ theme, active, language, motion, scheduled, tabSelection, saving, setSaving, onClose, onApply, onApplied, onEdit, error, shareSlot, onShare }) {
   const name = localized(theme.names, language)
   const initial = active.themeId === theme.id ? active.overrides : theme.overrides
   const [base, setBase] = useState(initial?.base ?? theme.colors[0])
@@ -117,7 +119,7 @@ function ThemePreview({ theme, active, language, motion, scheduled, tabSelection
   const effects = liveWallpaper === undefined ? previewEffects : readEffects({ ...previewEffects, liveWallpaper })
   const animated = liveWallpaperEnabled(visualBackground, effects)
   const showOnlyWallpaper = animated && wallpaperOnlyPreview
-  const custom = base !== theme.colors[0] || accent !== theme.colors[2]
+  const overrides = base !== theme.colors[0] || accent !== theme.colors[2] ? { base, accent } : null
   const alreadyApplied = !starter && !suggestion && liveWallpaper === undefined
     && (!scheduled || tabSelection?.themeId === theme.id) && isActive
     && base === (active.overrides?.base ?? theme.colors[0])
@@ -128,7 +130,7 @@ function ThemePreview({ theme, active, language, motion, scheduled, tabSelection
     readThemePreview(theme.id).then((design) => {
       if (alive) setSavedDesign(design)
     }).catch(() => {
-      if (alive) setSavedDesign({ hasOwnLayout: true, hasOwnEffects: true })
+      if (alive) setSavedDesign({ hasOwnLayout: true, hasOwnEffects: true, readFailed: true })
     })
     return () => { alive = false }
   }, [theme.id])
@@ -143,7 +145,7 @@ function ThemePreview({ theme, active, language, motion, scheduled, tabSelection
       ...(suggestion && { effects: (latest) => hasEffectChoice(latest) ? latest
         : { ...(effectDraft ?? latest), suggestionSeen: true } }),
     }
-    if (await onApply(theme.id, custom ? { base, accent } : null, options)) {
+    if (await onApply(theme.id, overrides, options)) {
       onClose()
       onApplied()
     } else setSaving(false)
@@ -151,8 +153,15 @@ function ThemePreview({ theme, active, language, motion, scheduled, tabSelection
 
   return (
     <>
+      {shareSlot && createPortal(
+        <button type="button" className="preview-nav-button preview-share-button" aria-haspopup="dialog"
+          disabled={saving || !savedDesign || (!isActive && savedDesign.readFailed)} onClick={() => onShare(theme, {
+            background, canvas, effects, textLayers: previewDesign?.textLayers,
+          }, overrides)}><Share2 size={16} aria-hidden="true" /> {t('shareAction', language)}</button>,
+        shareSlot,
+      )}
       <div {...motionAttributes(effects, motion)}>
-        <ThemeScene theme={theme} overrides={custom ? { base, accent } : null} background={background}
+        <ThemeScene theme={theme} overrides={overrides} background={background}
           textLayers={showOnlyWallpaper ? undefined : previewDesign?.textLayers}
           canvas={showOnlyWallpaper ? undefined : canvas} dockWidgets={autoArrange}
           sceneClock={showOnlyWallpaper ? undefined : sceneClock}
@@ -186,7 +195,7 @@ function ThemePreview({ theme, active, language, motion, scheduled, tabSelection
         <div className="color-options">
           <label>{t('base', language)} <input type="color" value={base} onChange={(event) => setBase(event.target.value)} /></label>
           <label>{t('accent', language)} <input type="color" value={accent} onChange={(event) => setAccent(event.target.value)} /></label>
-          <button className="text-button" disabled={!custom} onClick={() => { setBase(theme.colors[0]); setAccent(theme.colors[2]) }}>
+          <button className="text-button" disabled={!overrides} onClick={() => { setBase(theme.colors[0]); setAccent(theme.colors[2]) }}>
             {t('reset', language)}
           </button>
         </div>
@@ -273,7 +282,7 @@ function Gallery({ active, favorites, language, openPreview, toggleFavorite, onC
 }
 
 function TabRail({ language, focusMode, onFocus, showResume, onResume, onCustomize, onNavigate, onLanguage,
-  widgetEditing, onToggleWidgets, widgetButton }) {
+  widgetEditing, onToggleWidgets, widgetButton, onShare }) {
   const menu = useRef(null)
   const tools = [
     ['studio', Image, 'studio'], ['photo', SquarePlus, 'photoThemeNew'], ['text', Type, 'textEditor'],
@@ -320,77 +329,16 @@ function TabRail({ language, focusMode, onFocus, showResume, onResume, onCustomi
         <button type="button" onClick={onLanguage}><Globe2 size={17} aria-hidden="true" /> {language === 'vi' ? 'English' : 'Tiếng Việt'}</button>
       </div>
       </details>
+      {onShare && <button type="button" className="tab-rail-button tab-share-button"
+        aria-label={t('shareTheme', language)} aria-haspopup="dialog" onClick={onShare}>
+        <Share2 size={19} aria-hidden="true" />
+        <span aria-hidden="true">{t('shareTheme', language)}</span>
+      </button>}
     </>}
     <button type="button" className="tab-rail-button" aria-pressed={focusMode}
       aria-label={t(focusMode ? 'focusExit' : 'focusMode', language)} title={t(focusMode ? 'focusExit' : 'focusMode', language)}
       onClick={onFocus}><Focus size={20} aria-hidden="true" /></button>
   </nav>
-}
-
-function TabWidgetPages({ widgets, language, themeId, width, height, compact, rotateQuotes }) {
-  const [page, setPage] = useState(0)
-  const quoteIds = [defaultQuoteId, defaultWidgetId(defaultQuoteId, themeId)]
-  const defaultQuoteOnly = widgets.length === 1 && widgets[0].props.kind === 'quote'
-  const starterIds = [...quoteIds, defaultWidgetId(defaultSearchId, themeId), defaultWidgetId(defaultLinksId, themeId)]
-  const starterStack = compact && widgets.every(({ id }) => starterIds.includes(id))
-  const singleColumn = defaultQuoteOnly || starterStack
-  const columns = singleColumn ? 1 : Math.max(1, Math.min(4, Math.floor((Math.min(width - 76, 920) + 10) / 220)))
-  const perPage = starterStack && height >= 700 ? 3 : columns * (height < 620 ? 1 : 2)
-  const total = Math.ceil(widgets.length / perPage)
-  const current = Math.min(page, total - 1)
-  const visible = widgets.slice(current * perPage, (current + 1) * perPage)
-  return <div className={singleColumn ? 'tab-widget-pages tab-widget-pages-aligned' : 'tab-widget-pages'}
-    style={{ '--widget-columns': columns }}>
-    <WidgetFlow layers={widgets} visibleIds={new Set(visible.map(({ id }) => id))} language={language} rotateQuotes={rotateQuotes} live
-      className={compact ? 'tab-widget-flow widget-dock' : 'tab-widget-flow'} />
-    {total > 1 && <div className="widget-pager" role="group" aria-label={t('widgetPage', language)}>
-      <button type="button" className="tab-rail-button" disabled={current === 0}
-        aria-label={t('previousWidgets', language)} onClick={() => setPage(current - 1)}><ChevronLeft size={18} aria-hidden="true" /></button>
-      <span aria-live="polite">{current + 1} / {total}</span>
-      <button type="button" className="tab-rail-button" disabled={current === total - 1}
-        aria-label={t('nextWidgets', language)} onClick={() => setPage(current + 1)}><ChevronRight size={18} aria-hidden="true" /></button>
-    </div>}
-  </div>
-}
-
-function NewTab({ theme, active, language, motion, focusMode, saveCountdown, canvas = active.canvas, canvasEditor, widgetTools }) {
-  const readViewport = () => ({ width: window.innerWidth, height: window.innerHeight })
-  const [{ width, height }, setViewport] = useState(readViewport)
-  useEffect(() => {
-    const resize = () => setViewport(readViewport())
-    window.addEventListener('resize', resize)
-    return () => window.removeEventListener('resize', resize)
-  }, [])
-  const compact = width <= 720
-  const autoArrange = canvas?.widgetLayout?.mode === 'auto'
-  const widgets = (autoArrange ? orderedWidgets(canvas)
-    : canvas?.layers.filter((layer) => layer.type === 'widget') ?? []).filter((layer) => !layer.hidden)
-  const sceneClock = !canvasEditor && !autoArrange && widgets.find(isDefaultClockPosition)
-  const docked = sceneClock ? widgets.filter(({ id }) => id !== sceneClock.id) : widgets
-  const dockWidgets = !canvasEditor && (autoArrange || compact)
-  const flow = dockWidgets && docked.length > 0
-  const hasSceneContent = sceneClock || (!canvas?.clockManaged && !hasClockWidget(canvas))
-    || active.textLayers?.some((layer) => layer.mode === 'daily' || layer.text.trim())
-    || canvas?.layers.some((layer) => layer.type !== 'widget' && !layer.hidden)
-  return (
-    <CountdownSaveContext.Provider value={saveCountdown}>
-      <main id="main" tabIndex={-1} className="new-tab" {...motionAttributes(active.effects, motion)}>
-        {widgetTools}
-        <ThemeScene theme={theme} overrides={active.overrides} background={active.background}
-          textLayers={active.textLayers} canvas={canvas} canvasEditor={canvasEditor} effects={active.effects} motion={motion} language={language}
-          className={flow ? `tab-scene tab-scene-flow${hasSceneContent ? '' : ' tab-scene-empty'}` : 'tab-scene'}
-          liveWidgets={!canvasEditor} dockWidgets={dockWidgets} sceneClock={sceneClock}>
-          <Clock language={language} />
-        </ThemeScene>
-        {flow && <TabWidgetPages key={theme.id} themeId={theme.id} widgets={docked}
-          rotateQuotes={!motion.disabled && !motion.paused} {...{ language, width, height, compact }} />}
-        {!focusMode && <div className="tab-bottom-bar">
-          {!canvasEditor && <CreatorProjects />}
-          <div className="tab-caption"><h1>{localized(theme.names, language)}</h1></div>
-        </div>}
-      </main>
-    </CountdownSaveContext.Provider>
-  )
 }
 
 export function App() {
@@ -399,8 +347,13 @@ export function App() {
     focusMode, performanceMode, setFocusMode, tabSelection, schedule, resumeSchedule, restoreEpoch } = preferences
   const library = useThemeLibrary()
   const motion = useMotionPreference(performanceMode)
-  const [page, setPage] = useState('tab')
+  const [initialShareToken, setInitialShareToken] = useState(() => {
+    const token = new URLSearchParams(location.hash.slice(1)).get('mango-share')
+    return shareAvailable && validShareToken(token) ? token : null
+  })
+  const [page, setPage] = useState(initialShareToken ? 'themes' : 'tab')
   const [preview, setPreview] = useState(null)
+  const [sharing, setSharing] = useState(null)
   const [editorThemeId, setEditorThemeId] = useState(null)
   const [widgetThemeId, setWidgetThemeId] = useState(null)
   const widgetButton = useRef(null)
@@ -410,12 +363,16 @@ export function App() {
   const editorActive = editorTheme.id === active.themeId ? active : null
   const editorKey = editorTheme.id + ':' + restoreEpoch
 
+  useEffect(() => {
+    if (initialShareToken) history.replaceState(null, '', location.pathname + location.search)
+  }, [initialShareToken])
   useEffect(connectPreferences, [])
   useEffect(connectCloudSync, [])
   useEffect(() => { document.documentElement.lang = language }, [language])
   useEffect(() => {
     if (!restoreEpoch) return
     setPreview(null)
+    setSharing(null)
     setWidgetThemeId(null)
     setEditorThemeId(null)
     setPage((current) => ['studio', 'text', 'canvas', 'effects'].includes(current) ? 'tab' : current)
@@ -427,6 +384,10 @@ export function App() {
     setEditorThemeId(['studio', 'text', 'canvas', 'effects'].includes(next) ? editorTheme.id : null)
     setPage(next)
     window.scrollTo(0, 0)
+  }
+
+  function shareTheme(theme, design, overrides) {
+    setSharing({ theme, design, overrides, supported: syncableTheme({ ...design, id: theme.id }) })
   }
 
   function openPreview(theme, sequence = themes) {
@@ -480,6 +441,8 @@ export function App() {
         setFocusMode(!focusMode)
       }} widgetEditing={widgetEditing} widgetButton={widgetButton}
         onToggleWidgets={() => widgetEditing ? closeWidgets() : setWidgetThemeId(activeTheme.id)}
+        onShare={shareAvailable && active.themeId === activeTheme.id
+          ? () => shareTheme(activeTheme, active, active.overrides) : undefined}
         showResume={Boolean(tabSelection && schedule.mode !== 'off')} onResume={resumeSchedule} onNavigate={navigate}
         onCustomize={() => { setWidgetThemeId(null); openPreview(activeTheme) }} onLanguage={() => setLanguage(language === 'en' ? 'vi' : 'en')} />
         : <Header page={page} setPage={navigate} language={language} setLanguage={setLanguage} ready={ready} />}
@@ -495,6 +458,7 @@ export function App() {
             </TabWidgetEditor>
             : <NewTab key={restoreEpoch} {...tabProps} />
           : page === 'themes' ? <MyThemes {...{ activeTheme, active, library, language, applyTheme, navigate }}
+            initialShareToken={initialShareToken} clearShareToken={() => setInitialShareToken(null)}
             onPreview={openPreview} onEditor={openEditor} />
           : page === 'settings' ? <StudioSettings {...{ preferences, library, activeTheme }} />
           : page === 'photo' ? <PhotoThemeStudio language={language} onCreated={() => navigate('themes')} />
@@ -515,11 +479,15 @@ export function App() {
                     openPreview={openPreview} toggleFavorite={toggleFavorite} onCreatePhoto={openPhotoStudio} />}
       </Suspense>
       {preview && <ThemePreviewDialog {...preview} language={language} customThemes={library.custom}
-        onClose={() => setPreview(null)} onSelect={selectPreview}>
-        {({ saving, setSaving, close }) => <ThemePreview key={preview.theme.id} theme={preview.theme}
-          {...{ active, language, motion, saving, setSaving, tabSelection, error }} scheduled={schedule.mode !== 'off'}
-          onClose={close} onApply={applyTheme} onApplied={() => navigate('tab')} onEdit={openEditor} />}
+        allowShare={shareAvailable} onClose={() => setPreview(null)} onSelect={selectPreview}>
+        {({ saving, setSaving, close, shareSlot }) => <ThemePreview key={preview.theme.id} theme={preview.theme}
+          {...{ active, language, motion, saving, setSaving, tabSelection, error, shareSlot }} scheduled={schedule.mode !== 'off'}
+          onClose={close} onApply={applyTheme} onApplied={() => navigate('tab')} onEdit={openEditor} onShare={shareTheme} />}
       </ThemePreviewDialog>}
+      <Suspense fallback={null}>
+        {sharing && <ShareThemeDialog {...sharing} language={language} onClose={() => setSharing(null)}
+          openSettings={() => { setSharing(null); setPreview(null); navigate('settings') }} />}
+      </Suspense>
     </div>
   )
 }

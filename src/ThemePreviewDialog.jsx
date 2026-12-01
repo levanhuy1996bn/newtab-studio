@@ -4,7 +4,7 @@ import { categories, filterThemes, localized, themes } from './themeCatalog.js'
 import { t } from './i18n.js'
 import { ThemeScene } from './ThemeScene.jsx'
 
-export function ThemePreviewDialog({ theme, sequence, index, language, customThemes, onClose, onSelect, children }) {
+export function ThemePreviewDialog({ theme, sequence, index, language, customThemes, allowShare, onClose, onSelect, children }) {
   const dialog = useRef(null)
   const search = useRef(null)
   const trigger = useRef(null)
@@ -13,6 +13,7 @@ export function ThemePreviewDialog({ theme, sequence, index, language, customThe
   const [saving, setSaving] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [shareSlot, setShareSlot] = useState(null)
   // A search result outside the filter sits just after the last browsed theme.
   const previous = sequence[sequence[index]?.id === theme.id ? index - 1 : index]
   const next = sequence[index + 1]
@@ -127,12 +128,13 @@ export function ThemePreviewDialog({ theme, sequence, index, language, customThe
             </ul> : <p className="preview-search-empty" role="status">{t('previewSearchEmpty', language)}</p>}
           </div>}
         </div>
+        {allowShare && <span ref={setShareSlot} />}
       </div>
       <button type="button" className="icon-button close-button" aria-label={t('close', language)}
         disabled={saving} onClick={onClose}>
         <X size={21} aria-hidden="true" />
       </button>
     </div>
-    {children({ saving, setSaving, close: onClose })}
+    {children({ saving, setSaving, close: onClose, shareSlot })}
   </dialog>
 }
