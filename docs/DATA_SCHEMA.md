@@ -54,6 +54,7 @@ Store `themes` lưu `{ id, schemaVersion: 2, background, textLayers, updatedAt }
 - Kho mới `widgetData` lưu `{ id, kind, value }` theo ID layer, tách khỏi `themes`. Todo lưu `tasks: [{ id, text, done }]`. Notes lưu `text`. Timer lưu `deadline` theo epoch mili giây, `remaining` khi tạm dừng và `phase` cho Pomodoro.
 - Bản 1.1.0 dùng `eventCountdown` với `title`, `date`, `time` và `appearance` trong cấu hình lớp. Kiểu mặc định là `gradient`, hai kiểu khác là `ring` và `calendar`. Giới hạn ba lớp Countdown mỗi Canvas, gồm cả lớp ẩn. Khi đọc Canvas hoặc nhập bản cũ, ứng dụng bỏ qua lớp và dữ liệu widget `pomodoro` và timer phút `countdown`. Các lớp còn lại và liên kết của chúng được giữ. Các widget trong suốt áp dụng quy tắc nền và độ đục tại bước đọc Canvas.
 - Từ 0.6.8, `widgetData` hỗ trợ `kind: "links"` với `source: "manual" | "frequent" | "recent"` và `links: null | [{ url, label }]`. `null` dùng danh sách đã lưu trong cấu hình canvas, còn `[]` là danh sách người dùng đã xóa hết. Lối tắt chỉnh trên New Tab nằm trong kho cá nhân. Kết quả lịch sử không ghi vào IndexedDB hoặc JSON. Giữ IndexedDB v2.
+- Bản ghi `links` giữ danh sách gốc trong trường `links` cho nhóm Mặc định. `groups: [{ id, name, links }]` và `activeGroupId` là hai trường tùy chọn. Nhóm đang mở thiếu hoặc không hợp lệ sẽ dùng nhóm Mặc định. Bản sao lưu đầy đủ giữ cả hai trường. Dữ liệu cũ được đọc theo cấu trúc hiện có.
 - `newtab-studio.layout` v1 chỉ xuất cấu hình theme, chữ, canvas và tham chiếu tài nguyên. Backup riêng sẽ xác định cách gom nội dung cá nhân cùng asset tại Phase 7.
 
 ## Phase 6 · Theme document v5
@@ -74,6 +75,6 @@ Store `themes` lưu `{ id, schemaVersion: 2, background, textLayers, updatedAt }
 
 - IndexedDB v4 bổ sung `cloudSync` để lưu tài khoản liên kết với hồ sơ, mốc phiên bản và xung đột. Khi nâng cấp từ v3, dữ liệu theme và tiện ích đã có giữ nguyên. Tệp sao lưu chỉ chứa các kho dữ liệu Phase 7.
 - Phiên Supabase lưu trong `chrome.storage.local`. Postgres giữ các bản ghi riêng của từng tài khoản theo khóa theme, theme đang dùng, ghi chú và liên kết nhanh đã lưu. SQL giới hạn RPC theo `auth.uid()`. Bản ghi xóa giữ phiên bản với giá trị rỗng để các máy khác nhận được thao tác xóa.
-- Lựa chọn nguồn lịch sử vẫn thuộc mỗi trình duyệt. Bản ghi đồng bộ của Quick Links chỉ chứa danh sách lối tắt người dùng đã lưu. Theme có tham chiếu ảnh tải lên và các widget cá nhân thuộc theme đó chỉ dùng trên máy.
+- Dữ liệu đồng bộ Liên kết nhanh gồm danh sách Mặc định và một bản ghi riêng cho các nhóm tùy chỉnh. Nguồn lịch sử và ID nhóm đang mở thuộc hồ sơ Chrome. Theme có tham chiếu ảnh tải lên và các widget cá nhân thuộc theme đó chỉ dùng trên máy.
 
 - Từ 1.1.0, đồng hồ kim lưu `props.config.face` và `props.config.markings`. Bản ghi cũ đọc mặc định `ivory` và `numbers`; tùy chọn kim giây cũ giữ nguyên. Kích thước widget tiếp tục dùng `width` và `height` của lớp canvas.

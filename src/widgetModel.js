@@ -27,6 +27,8 @@ export const widgetLimits = { eventCountdown: countdownLimit, youtube: 1 }
 
 const trim = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : ''
 export const shortcutLimit = 12
+export const shortcutGroupLimit = 12
+export const shortcutGroupNameLimit = 40
 export const shortcutSources = ['manual', 'frequent', 'recent']
 
 export function httpUrl(value) {
@@ -52,6 +54,32 @@ function readShortcuts(links, limit) {
     if (byUrl.size === limit) break
   }
   return [...byUrl.values()]
+}
+
+export function shortcutGroupName(value) {
+  return trim(value, shortcutGroupNameLimit).normalize('NFC')
+}
+
+function readShortcutData(data) {
+  const value = {
+    source: shortcutSources.includes(data?.source) ? data.source : 'manual',
+    links: Array.isArray(data?.links) ? readShortcuts(data.links, shortcutLimit) : null,
+  }
+  if (!Array.isArray(data?.groups)) return value
+  const groups = new Map()
+  const names = new Set()
+  for (const group of data.groups) {
+    const name = shortcutGroupName(group?.name)
+    const key = name.toLowerCase()
+    const id = group?.id
+    if (!name || names.has(key) || typeof id !== 'string' || !/^[\w-]{1,64}$/.test(id) || groups.has(id)) continue
+    names.add(key)
+    groups.set(id, { id, name, links: readShortcuts(Array.isArray(group.links) ? group.links : [], shortcutLimit) })
+    if (groups.size === shortcutGroupLimit) break
+  }
+  if (groups.size) value.groups = [...groups.values()]
+  if (groups.has(data.activeGroupId)) value.activeGroupId = data.activeGroupId
+  return value
 }
 
 export function historyShortcuts(items, source) {
@@ -128,10 +156,7 @@ export const personalTypes = new Set(['links', 'todo', 'notes'])
 export const legacyTimerTypes = new Set(['pomodoro', 'countdown'])
 
 export function readWidgetData(kind, data) {
-  if (kind === 'links') return {
-    source: shortcutSources.includes(data?.source) ? data.source : 'manual',
-    links: Array.isArray(data?.links) ? readShortcuts(data.links, shortcutLimit) : null,
-  }
+  if (kind === 'links') return readShortcutData(data)
   if (kind === 'notes') return { text: typeof data?.text === 'string' ? data.text.slice(0, 4000) : '' }
   if (kind === 'todo') {
     const seen = new Set()

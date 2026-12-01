@@ -24,6 +24,9 @@
 - **Thư viện theme → Của tôi → Gửi lên Cộng đồng** dùng ảnh nền hoặc trình chiếu có sẵn. Ảnh tự tải lên trong nền, trình chiếu hay canvas không đủ điều kiện. Người gửi đăng nhập Google, nhập tên và mô tả tùy chọn, rồi xem cùng bản mẫu mà người duyệt sẽ thấy. Thẻ hiển thị trạng thái và lý do nếu có. Bản bị từ chối có thể sửa rồi gửi lại. Mỗi tài khoản có tối đa 10 bản chờ và 100 thiết kế đã từng gửi. Giới hạn kích thước cấu hình là 64 KiB.
 - Hộp gửi thông báo giới hạn mỗi tài khoản là **2 lượt trong 24 giờ và 10 lượt trong 30 ngày**, tính theo thời gian trượt. Lượt gửi mới và lượt gửi lại sau khi bị từ chối đều được tính sau khi lưu thành công. Gửi trùng một theme đang chờ hoặc đã duyệt trả lại trạng thái hiện tại. Hạn mức tính từ khi chạy bản SQL có bộ đếm lượt gửi.
 - Màn duyệt nằm tại **/admin/community** trên web Cloudflare. **/admin** là Dashboard với điều hướng bên trái trên màn rộng và phía trên trên màn hẹp. Chỉ tài khoản có quyền duyệt mới thấy hàng chờ. Người duyệt xem theme, duyệt đăng, từ chối kèm lý do tùy chọn hoặc gỡ theme đã đăng. Sau khi Supabase xác nhận, màn duyệt giữ các theme còn lại. Nếu lưu lỗi, theme đang xem và lý do vẫn còn để thử lại. Bản đã áp dụng trên máy vẫn sử dụng được sau khi bị gỡ. Link riêng tiếp tục hết hạn sau 7 ngày.
+- **Cộng đồng → ⋯ → Báo cáo theme** mở form lý do và chi tiết tùy chọn. Người dùng đã đăng nhập Google tiếp tục ngay. Người chưa đăng nhập có thể đăng nhập trong form bằng phiên dành riêng cho báo cáo. Mỗi tài khoản gửi được một báo cáo cho mỗi theme. Báo cáo, lý do và chi tiết chỉ có trong hàng chờ riêng cho người duyệt.
+- Dashboard **/admin/reports** có mục **Chờ xử lý** và **Đã xử lý**. Chỉ quyết định **Gỡ theme** có xác nhận mới ngừng đăng phiên bản được báo cáo. **Bỏ qua báo cáo** chỉ đóng báo cáo. Báo cáo cũ không thể gỡ phiên bản đã chỉnh sửa và đăng lại.
+- Hai trang duyệt và báo cáo dùng ảnh nền thu nhỏ. Bấm ảnh mở **Xem như New Tab** toàn vùng nội dung của tab với cấu hình và dữ liệu mẫu của bản đang xem. Esc quay lại mục đang mở và giữ trạng thái của form. Mở và thoát preview không gọi thêm RPC.
 
 ### Bật trên Supabase
 
@@ -39,6 +42,8 @@ on conflict do nothing;
 3. Dựng và nạp lại extension để kiểm tra tab Cộng đồng và gửi theme. [Cấu hình đăng nhập và deploy Dashboard](../SHARE_PREVIEW_DEPLOY.md#triển-khai-dashboard-quản-trị-cộng-đồng) trên cùng Worker đang phục vụ preview chia sẻ.
 
 Nếu Cộng đồng đã được bật trước khi thêm hạn mức, chạy lại toàn bộ `theme-community.sql` để tạo bộ đếm và cập nhật RPC gửi. Lệnh giữ các theme đã có và danh sách tài khoản duyệt.
+
+Để bật báo cáo trong dự án đã chạy Cộng đồng, chạy thêm [theme-community-reports.sql](../supabase/theme-community-reports.sql). Dùng lại cấu hình Google hiện có. Build và reload extension cho form báo cáo, rồi deploy web preview cho hàng chờ trên Dashboard.
 
 ## Các mục còn lại
 

@@ -51,6 +51,25 @@ test('shortcuts preserve legacy fallback, deliberate removal, and safe history o
   assert.equal(readWidgetData('links', { links: Array.from({ length: 14 }, (_, index) => ({ url: 'https://example.com/' + index })) }).links.length, 12)
 })
 
+test('shortcut groups retain the original list and normalize stored group data', () => {
+  const legacyLink = { url: 'https://legacy.example/', label: 'Legacy' }
+  const groupLink = { url: 'https://team.example/', label: 'Team' }
+  const value = readWidgetData('links', {
+    links: [legacyLink], activeGroupId: 'missing',
+    groups: [
+      { id: 'work', name: ' Công việc ', links: [groupLink, groupLink, { url: 'data:text/html,hi' }] },
+      { id: 'duplicate', name: 'CÔNG VIỆC', links: [] },
+      { id: 'personal', name: 'Cá nhân', links: [] },
+    ],
+  })
+  assert.deepEqual(value, { source: 'manual', links: [legacyLink], groups: [
+    { id: 'work', name: 'Công việc', links: [groupLink] },
+    { id: 'personal', name: 'Cá nhân', links: [] },
+  ] })
+  assert.equal(readWidgetData('links', { ...value, activeGroupId: 'work' }).activeGroupId, 'work')
+  assert.equal(readWidgetData('links', { links: null, groups: value.groups }).links, null)
+})
+
 test('preset insertion finds space, preserves existing layers and creates distinct IDs', () => {
   const first = insertPreset([], 'minimal')
   const second = insertPreset(first, 'minimal')

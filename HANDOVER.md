@@ -1,5 +1,23 @@
 # Bàn giao phiên làm việc
 
+## 01/12/2026 · Phase 6 · Hiệu ứng tiện ích khi rời focus
+
+- `SceneEffects.jsx` và `styles.css` giữ hoạt ảnh phát một lần qua hover/focus và dùng trạng thái tạm dừng cho chế độ lặp. Chrome New Tab tái hiện lỗi Trượt lên trước khi sửa và xác nhận bản sửa trên Tìm kiếm, Thêm lối tắt và Châm ngôn mỗi ngày. `npm run check` đạt 63 bài. Reload `dist/` để thử. Phiên bản 1.4.0.
+
+## 01/12/2026 · Phase 5 · Nhóm Liên kết nhanh
+
+- `Shortcuts.jsx`, `Widgets.jsx`, `styles.css` và `i18n.js` thêm bộ chọn nhóm trên New Tab. Tạo nhóm đầu tiên qua Cài đặt lối tắt. Dữ liệu IndexedDB cũ trở thành nhóm Mặc định. Nhóm mới mở ngay, nút + thêm vào nhóm đang xem.
+- `widgetModel.js`, `cloudModel.js` và `cloudRepository.js` giữ dữ liệu từng widget, cho đồng bộ nội dung nhóm bằng RPC sẵn có và giữ nhóm đang mở ở hồ sơ. Chrome đã kiểm tra tải lại, bàn phím, khung hẹp và hai ngôn ngữ. `npm run check` đạt 63 bài. `npm run share:build` thành công. Bước còn lại để thử cá nhân là reload `dist/`. Chưa kiểm tra đồng bộ nhóm trên Supabase thật. Phiên bản 1.4.0.
+
+## 01/12/2026 · Phase 8 · Xem như New Tab trong Dashboard
+
+- `CommunityReviewPreview` dùng ảnh nền thu nhỏ ở hai màn admin, mở `NewTabPreview` với bản chụp đang xem và widget mẫu. Chrome đối chiếu tọa độ, kích thước widget với New Tab thật ở 1320 × 850, xác nhận phủ khung ở 390 × 844, Esc giữ mục đang xem và lý do, không phát sinh RPC khi mở hoặc đóng. Chờ deploy lại web Cloudflare.
+
+## 01/12/2026 · Phase 8 · Báo cáo theme
+
+- Extension mở form Báo cáo theme từ menu trên thẻ. Tái dùng phiên Google hiện có hoặc đăng nhập riêng ngay trong form. `docs/supabase/theme-community-reports.sql` ràng buộc một báo cáo mỗi tài khoản/theme và kiểm tra quyền duyệt. Dashboard có `/admin/reports` để đọc, bỏ qua hoặc gỡ theo quyết định của người duyệt.
+- Chrome và PostgreSQL cục bộ kiểm tra đăng nhập mô phỏng, phiên có sẵn, chống gửi trùng, báo lỗi, bỏ qua và xác nhận gỡ. Để thử Supabase thật, chạy migration mới, reload `dist/` và deploy bản web. Phiên bản package và manifest vẫn là 1.4.0.
+
 ## 01/12/2026 · Phase 8 · Giao diện Dashboard
 
 - `web/admin.css`, `web/Admin.jsx` và `src/CommunityReviewQueue.jsx` chuyển điều hướng sang trái và gọn lại trang tổng quan, bộ lọc, thẻ và thông báo duyệt. Chrome xác nhận điều hướng bên trái ở 1320/900 px, phía trên ở 390 px, cùng hồi quy đăng nhập, duyệt và xem preview. Bước phát hành là deploy lại Worker Cloudflare.

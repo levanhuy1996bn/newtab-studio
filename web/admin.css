@@ -187,3 +187,41 @@
   .admin-shortcuts { grid-template-columns: minmax(0, 1fr); }
   .admin-site .community-review-filters { width: 100%; flex-wrap: wrap; }
 }
+
+.admin-dashboard-sections { display: grid; gap: 14px; }
+.admin-report-category { display: block; margin-block-start: 4px; color: var(--muted); font-size: .75rem; font-weight: 500; }
+.admin-report-reason {
+  display: grid; gap: 5px; min-width: 0; padding: 10px 12px; border: 1px solid #ead8cf;
+  border-radius: 8px; background: #fbf3ef; overflow-wrap: anywhere; white-space: pre-wrap;
+}
+.admin-report-reason h3 { color: #793e32; font-size: .85rem; font-weight: 700; }
+.admin-report-description { overflow-wrap: anywhere; }
+
+.community-review-thumbnail {
+  position: relative;
+  display: block;
+  width: min(100%, 320px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 10px;
+  background: #172820;
+  text-align: start;
+}
+.community-review-thumbnail-scene { position: absolute; inset: 0; }
+.community-review-thumbnail > span {
+  position: absolute;
+  inset-inline-start: 8px;
+  inset-block-end: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #fffdf45c;
+  border-radius: 8px;
+  padding: 7px 9px;
+  background: #172d26ef;
+  color: #fffdf4;
+  font-size: .82rem;
+  font-weight: 650;
+}
+.community-review-thumbnail:hover:not(:disabled) > span { background: #315848; }

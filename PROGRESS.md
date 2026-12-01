@@ -1,5 +1,21 @@
 # Tiến độ
 
+## 2026-12-01 · Phase 6 · Trượt lên khi rời widget
+
+- Chrome xác nhận CSS cũ khởi động lại hoạt ảnh khi ô Tìm kiếm mất focus. Sau bản sửa, hiệu ứng một lần giữ trạng thái đã chạy sau khi rời Tìm kiếm, đóng Thêm lối tắt và rời Châm ngôn mỗi ngày. Chế độ lặp tiếp tục từ thời điểm tạm dừng và giảm chuyển động vẫn tắt hiệu ứng. `npm run check` đạt 63 bài.
+
+## 2026-12-01 · Phase 5 · Nhóm Liên kết nhanh
+
+- Chrome New Tab thật giữ link mẫu từ bản ghi cũ, ẩn bộ chọn lúc chỉ có nhóm Mặc định, mở nhóm vừa tạo và thêm/sửa/gỡ link trong đúng nhóm. Đã kiểm tra tên trùng, khôi phục nhóm khi tải lại, Esc trả focus, EN/VI và bộ chọn trong khung 640 × 860. `npm run check` đạt 63 bài và xác thực gói MV3. `npm run share:build` thành công. Kiểm thử đồng bộ ở lớp mô hình, chưa dùng Supabase thật.
+
+## 2026-12-01 · Phase 8 · Preview toàn cửa sổ ở màn duyệt và báo cáo
+
+- Hai màn admin chỉ hiện ảnh nền thu nhỏ. Bấm ảnh mở bản xem như New Tab và giữ cấu hình đã lưu. Chrome xác nhận vị trí và kích thước widget, gồm Countdown dạng vòng, khớp New Tab ở cùng kích thước. Esc trả focus và giữ lý do đang nhập. `npm run check` đạt 61 bài, `npm run share:build` thành công.
+
+## 2026-12-01 · Phase 8 · Báo cáo theme
+
+- Thêm nút báo cáo, form EN/VI và hàng chờ Dashboard. PostgreSQL kiểm tra quyền Google, chống trùng, khóa thao tác gỡ cho người duyệt và bảo vệ phiên bản đã đăng lại. Chrome xác nhận hai luồng tài khoản, giữ theme sau khi gửi hoặc bỏ qua và chỉ gỡ sau khi xác nhận. `npm run check` đạt 61 bài. `npm run share:build` thành công. Chưa nâng phiên bản.
+
 ## 2026-12-01 · Phase 8 · Sidebar trái
 
 - Làm lại CSS Dashboard và phần duyệt. Chrome kiểm tra 1320, 900 và 390 px, hai ngôn ngữ, duyệt thành công và duyệt lỗi, cùng link preview. `npm run check` đạt 61 bài, `npm run share:build` thành công.

@@ -11,6 +11,7 @@ import { ShareDialog } from './ShareDialogs.jsx'
 import { SharedThemeScene } from './SharedThemeScene.jsx'
 import { communityDescriptionLimit, listCommunityThemes, loadCommunityTheme, submitCommunityTheme } from './communityApi.js'
 import { EmbeddedPreview, PageActions, Thumbnail, usePages } from './CommunityViews.jsx'
+import { CommunityReportDialog, CommunityReportMenu } from './CommunityReportDialog.jsx'
 
 export function CommunityGallery({ query, language, onApply }) {
   const [search, setSearch] = useState(query.trim())
@@ -24,6 +25,7 @@ export function CommunityGallery({ query, language, onApply }) {
 function CommunityResults({ query, language, onApply }) {
   const page = usePages(listCommunityThemes, query)
   const [candidate, setCandidate] = useState(null)
+  const [reportedTheme, setReportedTheme] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const copy = useRef(null)
@@ -59,7 +61,10 @@ function CommunityResults({ query, language, onApply }) {
           <button className="community-thumbnail" disabled={busy} type="button"
             aria-label={t('preview', language) + ' · ' + item.name} onClick={preview}><Thumbnail pictureId={item.pictureId} /></button>
           <div className="community-card-body">
-            <h2>{item.name}</h2>
+            <div className="community-card-heading">
+              <h2>{item.name}</h2>
+              <CommunityReportMenu {...{ language }} disabled={busy} onReport={() => setReportedTheme(item)} />
+            </div>
             <div className="phase-actions">
               <button className="secondary-button" type="button" disabled={busy} onClick={preview}><Eye size={16} aria-hidden="true" /> {t('preview', language)}</button>
               <button className="primary-button" type="button" disabled={busy} onClick={() => apply(item.id)}><Check size={16} aria-hidden="true" /> {t('editThemeApply', language)}</button>
@@ -70,6 +75,7 @@ function CommunityResults({ query, language, onApply }) {
     </div> : !page.busy && !page.error && <p className="empty-state">{t(query ? 'empty' : 'communityEmpty', language)}</p>}
     <PageActions {...{ page, language }} />
     {busy && !candidate && <p className="community-page-actions" role="status">{t('working', language)}</p>}
+    {reportedTheme && <CommunityReportDialog theme={reportedTheme} {...{ language }} onClose={() => setReportedTheme(null)} />}
     {candidate && <ShareDialog wide busy={busy} onClose={() => { setCandidate(null); setError(null) }}>{(heading) =>
       <SharedThemeScene snapshot={candidate.snapshot} language={language} tools={<div className="share-toolbar">
         <div><h2 id={heading}>{candidate.snapshot.name}</h2>

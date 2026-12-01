@@ -41,4 +41,6 @@ bash -c 'source "$HOME/.bash_profile" && npm run share:build && npx wrangler dep
 
 Web gọi các RPC duyệt bằng phiên của tài khoản đang đăng nhập. Supabase kiểm tra UUID trên từng thao tác. Bản web dùng khóa publishable, không chứa Google client secret, khóa Supabase secret hoặc service role. Nếu SQL Cộng đồng và quyền duyệt đã thiết lập, thay đổi này không yêu cầu chạy lại migration.
 
+Mục **/admin/reports** cần migration [theme-community-reports.sql](supabase/theme-community-reports.sql) sau khi Cộng đồng đã hoạt động. Trang dùng cùng callback Google và quyền duyệt hiện có.
+
 Nếu đăng nhập quay về `http://localhost:3000`, kiểm tra **Redirect URLs** trong đúng dự án Supabase của build web. URL `https://<preview-host>/admin/auth/callback` phải khớp đầy đủ và được lưu ở danh sách này. `Site URL` là URL mặc định cho các luồng không có đích hợp lệ. Sau khi cập nhật, bắt đầu lượt đăng nhập mới từ trang quản trị để trình duyệt dùng mã PKCE của lượt mới.

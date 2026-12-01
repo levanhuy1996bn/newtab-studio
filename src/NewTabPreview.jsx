@@ -4,7 +4,7 @@ import { X } from 'lucide-react'
 import { NewTab } from './NewTab.jsx'
 import { t } from './i18n.js'
 
-export function NewTabPreview({ theme, active, language, motion, focusMode, performanceMode, onClose }) {
+export function NewTabPreview({ theme, active, language, motion, focusMode, performanceMode, sample, onClose }) {
   const dialog = useRef(null)
   const title = useId()
 
@@ -32,7 +32,7 @@ export function NewTabPreview({ theme, active, language, motion, focusMode, perf
           <X size={17} aria-hidden="true" /> {t('newTabPreviewExit', language)} <kbd aria-hidden="true">Esc</kbd>
         </button>
       </div>
-      <NewTab {...{ theme, active, language, motion, focusMode }} preview />
+      <NewTab {...{ theme, active, language, motion, focusMode, sample }} preview />
     </dialog>, document.body,
   )
 }

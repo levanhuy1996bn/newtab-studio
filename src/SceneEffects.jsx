@@ -38,6 +38,7 @@ export function motionAttributes(effects, motion) {
   return {
     'data-text-motion': effects.text,
     'data-widget-motion': effects.widget,
+    'data-motion-loop': loop || undefined,
     'data-motion-paused': motion.paused || undefined,
     style: {
       '--motion-cycle': loop ? 'infinite' : '1',

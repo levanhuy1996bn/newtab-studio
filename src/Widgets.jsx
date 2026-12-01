@@ -312,7 +312,7 @@ export function Widget({ layer, language, live = false, rotateQuotes = false, sa
     data-plain={transparentWidgets.has(kind) || undefined}
     style={{ '--widget-color': color, '--widget-surface-opacity': surfaceOpacity === undefined ? undefined : `${surfaceOpacity}%` }}
     aria-label={kind === 'eventCountdown' ? countdownTitle(config, language, sample) : config.title || t('widget_' + kind, language)}>
-    {kind !== 'eventCountdown' && (config.title || !['analog', 'greeting', 'digital'].includes(kind)) &&
+    {kind !== 'eventCountdown' && kind !== 'links' && (config.title || !['analog', 'greeting', 'digital'].includes(kind)) &&
       <h3 className={kind === 'weather' ? 'weather-heading' : undefined}>{config.title || t('widget_' + kind, language)}
         {kind === 'weather' && live && !sample && <WeatherCredit language={language} />}</h3>}
     <View key={kind === 'youtube' ? config.videoId + ':' + live : undefined}

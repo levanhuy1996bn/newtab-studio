@@ -2,12 +2,14 @@ import { cloudLock, freshCloudSession, readCloudSession } from './cloudAuth.js'
 import { normalizeSearch, themesById } from './themeCatalog.js'
 import { readShareSnapshot } from './themeShare.js'
 import { bundledById } from './background.js'
+import { reportAccessToken } from './communityReportAuth.js'
 
 const config = typeof __QUOTE_FEED_CONFIG__ === 'undefined' ? null : __QUOTE_FEED_CONFIG__
 export const communityAvailable = Boolean(config)
 export const reviewStatuses = ['pending', 'approved', 'rejected']
 export const communityStatusKey = { pending: 'communityPending', approved: 'communityApproved', rejected: 'communityRejected' }
 export const communityDescriptionLimit = 280
+export const communityReportReasons = ['spam', 'abuse', 'privacy', 'copyright', 'other']
 
 const cacheKey = 'nts.communityCatalog:v1:' + config?.origin
 const cacheLifetime = 15 * 60 * 1000
@@ -41,6 +43,8 @@ async function request(action, body, token) {
       const error = await response.json().catch(() => null)
       throw problem(submissionLimitMessages.get(error?.message) ?? 'communityLimit')
     }
+    if (action === 'report' && [401, 403].includes(response.status)) throw problem('communityReportSignIn')
+    if (action === 'report_decide' && response.status === 409) throw problem('communityReportChanged')
     const error = response.status === 400 && action === 'submit' ? 'communityInvalid' : requestErrors[response.status]
     throw problem(error || 'communityUnavailable')
   }
@@ -107,20 +111,38 @@ export async function loadCommunityTheme(id) {
 export const submitCommunityTheme = (source, snapshot, description) =>
   withAccount('submit', { p_source: source, p_snapshot: snapshot, p_description: description.trim() })
 export const listMyCommunityThemes = () => withAccount('mine')
+
+export function submitCommunityReport(themeId, reason, details) {
+  return navigator.locks.request(cloudLock, async () => {
+    const token = await reportAccessToken()
+    if (!token) throw problem('communityReportSignIn')
+    const result = await request('report', { p_theme_id: themeId, p_reason: reason, p_details: details.trim() }, token)
+    if (result?.status === 'unavailable') throw problem('communityMissing')
+    if (!['submitted', 'duplicate'].includes(result?.status)) throw problem('communityUnavailable')
+    return result.status
+  })
+}
+
 export function createCommunityReviewApi(withToken) {
   const run = (action, body = {}) => withToken((token) => request(action, body, token))
+  async function read(action, id) {
+    const item = await run(action, { p_id: id })
+    if (!item) throw problem('communityMissing')
+    const snapshot = readShareSnapshot(item.snapshot)
+    if (!snapshot) throw problem('communityUnavailable')
+    return { ...item, snapshot }
+  }
   return {
     canReview: () => run('can_review'),
     list: (status, cursor) => run('queue', { p_status: status, p_before: cursor }),
-    async read(id) {
-      const item = await run('review_read', { p_id: id })
-      if (!item) throw problem('communityMissing')
-      const snapshot = readShareSnapshot(item.snapshot)
-      if (!snapshot) throw problem('communityUnavailable')
-      return { ...item, snapshot }
-    },
+    read: (id) => read('review_read', id),
     decide: (item, status, reason) => run('decide', {
       p_id: item.id, p_updated_at: item.updatedAt, p_status: status, p_reason: reason.trim(),
     }),
+    reports: {
+      list: (queue, cursor) => run('report_queue', { p_queue: queue, p_before: cursor }),
+      read: (id) => read('report_read', id),
+      decide: (id, decision) => run('report_decide', { p_id: id, p_decision: decision }),
+    },
   }
 }

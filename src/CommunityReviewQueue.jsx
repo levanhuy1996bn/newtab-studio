@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { t } from './i18n.js'
 import { communityDescriptionLimit, communityStatusKey, reviewStatuses } from './communityApi.js'
-import { EmbeddedPreview, PageActions, Thumbnail, usePages } from './CommunityViews.jsx'
+import { CommunityReviewPreview, PageActions, Thumbnail, usePages } from './CommunityViews.jsx'
 
 export function CommunityReviewQueue({ language, api, initialStatus = 'pending' }) {
   const [status, setStatus] = useState(initialStatus)
@@ -25,7 +25,7 @@ function ReviewQueue({ language, status, locked, setLocked, onRefresh, children,
   const id = selected === undefined ? page.items[0]?.id : selected
 
   function onDecided(id, decision) {
-    page.remove(id)
+    page.removeWhere((item) => item.id === id)
     setSelected(null)
     setNotice(decision === 'approved' ? 'communityReviewPublished'
       : status === 'approved' ? 'communityReviewUnpublished' : 'communityReviewRejected')
@@ -80,7 +80,7 @@ function ReviewDetails({ id, language, locked, setLocked, onRefresh, onDecided, 
   return <section className="studio-panel community-review-details">
     {item && <>
       <h2>{item.snapshot.name}</h2>
-      <EmbeddedPreview snapshot={item.snapshot} language={language} />
+      <CommunityReviewPreview snapshot={item.snapshot} language={language} disabled={locked} />
       {item.description && <p>{item.description}</p>}
       {item.status === 'rejected' ? item.reason && <p>{item.reason}</p> : <>
         <label className="text-field">{t('communityReason', language)}

@@ -11,7 +11,7 @@ function readStored(key) {
 }
 
 function adminDestination(path) {
-  return /^\/admin\/community(?:\?status=(pending|approved|rejected))?$/.test(path) ? path : '/admin'
+  return path === '/admin/reports' || /^\/admin\/community(?:\?status=(pending|approved|rejected))?$/.test(path) ? path : '/admin'
 }
 
 export function readAdminSession() {

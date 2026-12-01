@@ -1,8 +1,9 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link2, Pencil, Plus, Settings2, Trash2, X } from 'lucide-react'
+import { Check, ChevronDown, Link2, Pencil, Plus, Settings2, Trash2, X } from 'lucide-react'
 import { t } from './i18n.js'
-import { historyShortcuts, readShortcut, shortcutLimit, shortcutSources } from './widgetModel.js'
+import { historyShortcuts, readShortcut, shortcutGroupLimit, shortcutGroupName, shortcutGroupNameLimit,
+  shortcutLimit, shortcutSources } from './widgetModel.js'
 import { bundledShortcutIcon } from './shortcutCatalog.js'
 
 const historyAccess = { permissions: ['history'] }
@@ -120,10 +121,73 @@ function ShortcutMark({ url, chromeIcons }) {
   </span>
 }
 
-function ShortcutEditor({ section, links, source, language, mutate, config, error, onClose, icons }) {
+function groupLinks(value, defaults, groupId) {
+  return groupId ? value?.groups?.find(({ id }) => id === groupId)?.links : value?.links ?? defaults
+}
+
+function updateGroupLinks(value, groupId, links) {
+  return groupId
+    ? { ...value, groups: value.groups.map((group) => group.id === groupId ? { ...group, links } : group) }
+    : { ...value, links }
+}
+
+function ShortcutGroupMenu({ id, anchor, groups, activeGroupId, language, onSelect, onAdd, onClose }) {
+  const menu = useRef(null)
+  useLayoutEffect(() => {
+    const panel = menu.current
+    function position() {
+      const rect = anchor.getBoundingClientRect()
+      const width = panel.offsetWidth
+      const below = Math.max(0, window.innerHeight - rect.bottom - 14)
+      const above = Math.max(0, rect.top - 14)
+      const opensUp = panel.scrollHeight + 2 > below && above > below
+      panel.style.left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)) + 'px'
+      panel.style.maxHeight = (opensUp ? above : below) + 'px'
+      panel.style.top = (opensUp ? rect.top - panel.offsetHeight - 6 : rect.bottom + 6) + 'px'
+    }
+    function dismiss(event) {
+      if (!panel.contains(event.target) && !anchor.contains(event.target)) onClose()
+    }
+    function escape(event) {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      onClose()
+      anchor.focus()
+    }
+    position()
+    panel.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true })
+    document.addEventListener('pointerdown', dismiss)
+    document.addEventListener('focusin', dismiss)
+    document.addEventListener('keydown', escape, true)
+    window.addEventListener('resize', position)
+    window.addEventListener('scroll', position, true)
+    return () => {
+      document.removeEventListener('pointerdown', dismiss)
+      document.removeEventListener('focusin', dismiss)
+      document.removeEventListener('keydown', escape, true)
+      window.removeEventListener('resize', position)
+      window.removeEventListener('scroll', position, true)
+    }
+  }, [anchor, onClose])
+
+  return createPortal(<div ref={menu} id={id} role="group" aria-label={t('shortcutGroups', language)}
+    className="shortcut-group-menu">
+    {groups.map(({ id, name }) => <button type="button" key={id ? 'group:' + id : 'default'}
+      aria-pressed={id === activeGroupId} onClick={() => onSelect(id)}>
+      <span>{name}</span>{id === activeGroupId && <Check size={15} aria-hidden="true" />}
+    </button>)}
+    <button className="shortcut-group-add" type="button" onClick={onAdd}>
+      <Plus size={16} aria-hidden="true" />{t('shortcutGroupAdd', language)}
+    </button>
+  </div>, document.body)
+}
+
+function ShortcutEditor({ section, groupId, links, source, language, mutate, config, error, onClose, onAddGroup, icons }) {
   const dialog = useRef(null)
   const heading = useId()
   const [form, setForm] = useState(section === 'add' ? { url: '', label: '' } : null)
+  const [groupName, setGroupName] = useState('')
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState(null)
   const historyAvailable = Boolean(globalThis.chrome?.permissions && globalThis.chrome?.runtime?.id)
@@ -165,7 +229,11 @@ function ShortcutEditor({ section, links, source, language, mutate, config, erro
     setMessage(null)
     let issue = null
     const saved = await mutate((current) => {
-      const stored = current.links ?? config.links
+      const stored = groupLinks(current, config.links, groupId)
+      if (!stored) {
+        issue = 'shortcutGroupMissing'
+        return current
+      }
       if (stored.some(({ url }) => url === link.url && url !== form.original)) {
         issue = 'shortcutsDuplicate'
         return current
@@ -181,7 +249,35 @@ function ShortcutEditor({ section, links, source, language, mutate, config, erro
       const links = form.original
         ? stored.map((item) => item.url === form.original ? link : item)
         : [...stored, link]
-      return { ...current, links }
+      return updateGroupLinks(current, groupId, links)
+    })
+    setSaving(false)
+    if (issue) setMessage(issue)
+    else if (saved) onClose()
+  }
+
+  async function saveGroup(event) {
+    event.preventDefault()
+    if (saving) return
+    const name = shortcutGroupName(groupName)
+    if (!name) return
+    setSaving(true)
+    setMessage(null)
+    let issue = null
+    const id = crypto.randomUUID()
+    const saved = await mutate((current) => {
+      const groups = current.groups ?? []
+      const key = name.toLowerCase()
+      if (['en', 'vi'].some((locale) => t('shortcutGroupDefault', locale).toLowerCase() === key) ||
+        groups.some((group) => group.name.toLowerCase() === key)) {
+        issue = 'shortcutGroupDuplicate'
+        return current
+      }
+      if (groups.length >= shortcutGroupLimit) {
+        issue = 'shortcutGroupFull'
+        return current
+      }
+      return { ...current, source: 'manual', activeGroupId: id, groups: [...groups, { id, name, links: [] }] }
     })
     setSaving(false)
     if (issue) setMessage(issue)
@@ -191,9 +287,10 @@ function ShortcutEditor({ section, links, source, language, mutate, config, erro
   async function remove(url) {
     setSaving(true)
     setMessage(null)
-    await mutate((current) => ({
-      ...current, links: (current.links ?? config.links).filter((link) => link.url !== url),
-    }))
+    await mutate((current) => {
+      const stored = groupLinks(current, config.links, groupId)
+      return stored ? updateGroupLinks(current, groupId, stored.filter((link) => link.url !== url)) : current
+    })
     setSaving(false)
   }
 
@@ -214,12 +311,23 @@ function ShortcutEditor({ section, links, source, language, mutate, config, erro
     if (!saving) onClose()
   }}>
     <header>
-      <h2 id={heading}>{t(form ? form.original ? 'shortcutsEdit' : 'shortcutsAdd' : 'shortcutsSettings', language)}</h2>
-      <button type="button" disabled={saving} onClick={onClose} aria-label={t('cancel', language)}>
+      <h2 id={heading}>{t(section === 'group' ? 'shortcutGroupAdd' :
+        form ? form.original ? 'shortcutsEdit' : 'shortcutsAdd' : 'shortcutsSettings', language)}</h2>
+      <button type="button" disabled={saving} onClick={onClose}
+        aria-label={t(section === 'group' ? 'shortcutGroupClose' : 'cancel', language)}>
         <X size={19} aria-hidden="true" />
       </button>
     </header>
-    {form ? <form className="shortcut-form" onSubmit={saveShortcut}>
+    {section === 'group' ? <form className="shortcut-form" onSubmit={saveGroup}>
+      <label>{t('shortcutGroupName', language)}
+        <input value={groupName} maxLength={shortcutGroupNameLimit} required autoFocus
+          onChange={(event) => setGroupName(event.target.value)} />
+      </label>
+      <div className="shortcut-dialog-actions">
+        <button type="button" className="secondary-button" disabled={saving} onClick={onClose}>{t('cancel', language)}</button>
+        <button className="primary-button" disabled={saving || !groupName.trim()}>{t('shortcutGroupCreate', language)}</button>
+      </div>
+    </form> : form ? <form className="shortcut-form" onSubmit={saveShortcut}>
       <label>{t('widgetLinkLabel', language)}
         <input value={form.label} maxLength={40} autoFocus onChange={(event) => setForm({ ...form, label: event.target.value })} />
       </label>
@@ -250,8 +358,13 @@ function ShortcutEditor({ section, links, source, language, mutate, config, erro
             onClick={() => remove(link.url)}><Trash2 size={15} aria-hidden="true" /></button>
         </li>)}
       </ul>
-      <button type="button" className="secondary-button" disabled={saving || links.length >= shortcutLimit}
-        onClick={() => { setMessage(null); setForm({ url: '', label: '' }) }}>{t('shortcutsAdd', language)}</button>
+      <div className="shortcut-dialog-actions">
+        <button type="button" className="secondary-button" disabled={saving || links.length >= shortcutLimit}
+          onClick={() => { setMessage(null); setForm({ url: '', label: '' }) }}>{t('shortcutsAdd', language)}</button>
+        <button type="button" className="secondary-button" disabled={saving} onClick={onAddGroup}>
+          <Plus size={16} aria-hidden="true" />{t('shortcutGroupAdd', language)}
+        </button>
+      </div>
     </>}
     {(message || error) && <p role="alert" className="shortcut-message">{t(message || error, language)}</p>}
   </dialog>
@@ -260,22 +373,48 @@ function ShortcutEditor({ section, links, source, language, mutate, config, erro
 export function Shortcuts({ config, language, live, personal }) {
   const { value, mutate, error } = personal
   const [editing, setEditing] = useState(null)
+  const [groupMenu, setGroupMenu] = useState(null)
+  const closeGroupMenu = useCallback(() => setGroupMenu(null), [])
   const opener = useRef(null)
+  const groupButton = useRef(null)
+  const menuId = useId()
   const icons = useShortcutIcons(live)
   const source = value?.source ?? 'manual'
-  const manual = value?.links ?? config.links
+  const activeGroupId = value?.activeGroupId
+  const groups = value?.groups ?? []
+  const activeName = groups.find(({ id }) => id === activeGroupId)?.name ?? t('shortcutGroupDefault', language)
+  const manual = groupLinks(value, config.links, activeGroupId) ?? []
   const history = useHistoryShortcuts(live ? source : 'manual')
   const links = source === 'manual' ? manual : history?.links ?? []
-  function open(event, section) {
-    opener.current = event.currentTarget
-    setEditing(section)
+  function open(section, trigger) {
+    if (trigger) opener.current = trigger
+    setEditing({ section, groupId: activeGroupId })
   }
   function close() {
     setEditing(null)
-    opener.current?.focus()
+    requestAnimationFrame(() => opener.current?.focus())
+  }
+  function selectGroup(groupId) {
+    closeGroupMenu()
+    groupButton.current?.focus()
+    if (groupId !== activeGroupId) void mutate((current) => ({ ...current, activeGroupId: groupId }))
   }
 
   return <>
+    <div className="shortcut-heading">
+      <h3>{config.title || t('widget_links', language)}</h3>
+      {live && source === 'manual' && groups.length > 0 && <button type="button" ref={groupButton}
+        className="shortcut-group-trigger" aria-label={t('shortcutGroups', language) + ' · ' + activeName}
+        aria-expanded={Boolean(groupMenu)} aria-controls={groupMenu ? menuId : undefined} title={activeName}
+        onClick={(event) => setGroupMenu(groupMenu ? null : event.currentTarget)}>
+        <span>{activeName}</span><ChevronDown size={15} aria-hidden="true" />
+      </button>}
+    </div>
+    {live && source === 'manual' && groups.length > 0 && groupMenu &&
+      <ShortcutGroupMenu id={menuId} anchor={groupMenu}
+        groups={[{ name: t('shortcutGroupDefault', language) }, ...groups]} {...{ activeGroupId, language }}
+        onSelect={selectGroup} onClose={closeGroupMenu}
+        onAdd={() => { closeGroupMenu(); open('group', groupButton.current) }} />}
     <div className="shortcut-strip">
       <ul className="shortcut-tiles" aria-label={t('shortcuts_' + source, language)}>
         {links.map(({ url, label }, index) => {
@@ -286,7 +425,7 @@ export function Shortcuts({ config, language, live, personal }) {
           </li>
         })}
         {source === 'manual' && manual.length < shortcutLimit && <li>
-          <button className="shortcut-tile" type="button" disabled={!live || !value} onClick={(event) => open(event, 'add')}>
+          <button className="shortcut-tile" type="button" disabled={!live || !value} onClick={(event) => open('add', event.currentTarget)}>
             <span className="shortcut-mark shortcut-add" aria-hidden="true"><Plus size={17} /></span>
             <span className="shortcut-label">{t('shortcutsAdd', language)}</span>
           </button>
@@ -294,12 +433,13 @@ export function Shortcuts({ config, language, live, personal }) {
       </ul>
       {live && <button type="button" className="shortcut-settings" disabled={!value}
         title={t('shortcutsSettings', language)} aria-label={t('shortcutsSettings', language)}
-        onClick={(event) => open(event, 'settings')}><Settings2 size={15} aria-hidden="true" /></button>}
+        onClick={(event) => open('settings', event.currentTarget)}><Settings2 size={15} aria-hidden="true" /></button>}
     </div>
     {live && source !== 'manual' && (!history || history.message) &&
       <p role="status" className="widget-muted">{t(history?.message ?? 'widgetLoading', language)}</p>}
     {live && error && !editing && <p className="widget-error" role="alert">{t(error, language)}</p>}
-    {editing && createPortal(<ShortcutEditor section={editing} links={manual} {...{ source, language, mutate, config, error, icons }}
-      onClose={close} />, document.body)}
+    {editing && createPortal(<ShortcutEditor key={editing.section} {...editing}
+      links={groupLinks(value, config.links, editing.groupId) ?? []} {...{ source, language, mutate, config, error, icons }}
+      onClose={close} onAddGroup={() => open('group')} />, document.body)}
   </>
 }

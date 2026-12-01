@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowUpRight, CheckCircle2, Clock4, Globe2, LayoutDashboard, ListChecks, LogOut, ShieldCheck, XCircle } from 'lucide-react'
+import { ArrowUpRight, CheckCircle2, Clock4, Flag, Globe2, LayoutDashboard, ListChecks, LogOut, ShieldCheck, XCircle } from 'lucide-react'
 import { CommunityReviewQueue } from '../src/CommunityReviewQueue.jsx'
+import { CommunityReports } from './CommunityReports.jsx'
 import { communityAvailable, communityStatusKey, createCommunityReviewApi, reviewStatuses } from '../src/communityApi.js'
 import { t } from '../src/i18n.js'
 import { adminCallbackPath, finishAdminSignIn, readAdminSession, signOutAdmin, startAdminSignIn, withAdminToken } from './adminAuth.js'
@@ -10,6 +11,7 @@ const reviewPath = '/admin/community'
 const navigation = [
   { href: '/admin', key: 'adminDashboard', icon: LayoutDashboard },
   { href: reviewPath, key: 'communityReview', icon: ListChecks },
+  { href: '/admin/reports', key: 'communityReportAdmin', icon: Flag },
 ]
 const queueIcons = { pending: Clock4, approved: CheckCircle2, rejected: XCircle }
 const languageKey = 'mango.admin.language'
@@ -23,7 +25,7 @@ function initialLanguage() {
 }
 
 function Dashboard({ language }) {
-  return <section className="admin-dashboard-card">
+  return <div className="admin-dashboard-sections"><section className="admin-dashboard-card">
     <header>
       <ListChecks size={23} aria-hidden="true" />
       <div>
@@ -41,10 +43,19 @@ function Dashboard({ language }) {
       })}
     </div>
   </section>
+  <section className="admin-dashboard-card">
+    <header><Flag size={23} aria-hidden="true" /><div>
+      <h2>{t('communityReportAdmin', language)}</h2>
+      <p>{t('communityReportAdminHint', language)}</p>
+    </div></header>
+    <a href="/admin/reports" className="secondary-button">
+      {t('communityReportsPending', language)} <ArrowUpRight size={15} aria-hidden="true" />
+    </a>
+  </section></div>
 }
 
 function AdminShell({ language, setLanguage, page, account, onSignOut, children, sidebar }) {
-  const title = t(page === 'review' ? 'communityReview' : 'adminDashboard', language)
+  const title = t(page.key, language)
   return <div className="admin-site">
     <header className="admin-header">
       <a className="admin-brand" href="/admin">
@@ -66,7 +77,7 @@ function AdminShell({ language, setLanguage, page, account, onSignOut, children,
       {sidebar && <aside className="admin-sidebar">
         <nav aria-label={t('navigation', language)}>
           {navigation.map(({ href, key, icon: Icon }) => <a key={href} href={href}
-            aria-current={href === (page === 'review' ? reviewPath : '/admin') ? 'page' : undefined}>
+            aria-current={href === page.href ? 'page' : undefined}>
             <Icon size={18} aria-hidden="true" /> {t(key, language)}
           </a>)}
         </nav>
@@ -133,13 +144,13 @@ export default function Admin() {
     return () => { active = false }
   }, [api, callback, check])
 
-  const page = location.pathname.replace(/\/$/, '') === reviewPath ? 'review' : 'dashboard'
+  const page = navigation.find(({ href }) => href === location.pathname.replace(/\/$/, '')) ?? navigation[0]
   const validStatus = new URLSearchParams(location.search).get('status')
   const initialStatus = reviewStatuses.includes(validStatus) ? validStatus : 'pending'
 
   useEffect(() => {
     document.documentElement.lang = language
-    document.title = t(page === 'review' ? 'communityReview' : 'adminDashboard', language) + ' · Mango New Tab Studio'
+    document.title = t(page.key, language) + ' · Mango New Tab Studio'
     try { sessionStorage.setItem(languageKey, language) } catch { /* Keep the selected locale for this view. */ }
   }, [language, page])
 
@@ -147,7 +158,7 @@ export default function Admin() {
     setSigningIn(true)
     setError(null)
     try {
-      await startAdminSignIn(page === 'review' ? reviewPath + '?status=' + initialStatus : '/admin')
+      await startAdminSignIn(page.href === reviewPath ? reviewPath + '?status=' + initialStatus : page.href)
     } catch {
       setError('cloudLoginError')
       setSigningIn(false)
@@ -163,8 +174,9 @@ export default function Admin() {
 
   return <AdminShell {...{ language, setLanguage, page }} account={session?.email}
     onSignOut={signOut} sidebar={stage === 'allowed'}>
-    {stage === 'allowed' ? page === 'review' ? <CommunityReviewQueue {...{ language, api, initialStatus }} />
-      : <Dashboard language={language} /> : <section className="admin-gate">
+    {stage === 'allowed' ? page.href === reviewPath ? <CommunityReviewQueue {...{ language, api, initialStatus }} />
+      : page.href === '/admin/reports' ? <CommunityReports api={api.reports} language={language} />
+        : <Dashboard language={language} /> : <section className="admin-gate">
         <ShieldCheck size={26} aria-hidden="true" />
         {stage === 'checking' && <p role="status">{t('adminCheckingAccess', language)}</p>}
         {stage === 'configuration' && <p role="alert">{t('adminSetup', language)}</p>}
