@@ -2,6 +2,8 @@
 
 ## 2026-12-01 · Chuẩn bị bản 1.4.0
 
+- Phase 2. Tạo theme từ ảnh có ô Tên với viền và gợi ý EN/VI. Chrome New Tab xác nhận nút Lưu theme mới báo khi chưa chọn ảnh hoặc khi tên chỉ có khoảng trắng, đưa con trỏ về ô tên, rồi lưu và hiển thị đúng ảnh sau khi áp dụng và tải lại.
+- Chrome 1.4.0 xác nhận luồng Tạo theme từ ảnh → Tải ảnh lên → Lưu theme mới → Theme của tôi → Áp dụng theme. Ảnh cục bộ hiển thị lại sau tải lại và khi mở New Tab thứ hai. Hộp chia sẻ báo chỉ lưu trên thiết bị.
 - Đồng bộ 1.4.0 trong manifest, package và lockfile. Changelog và chính sách quyền riêng tư EN/VI ghi luồng chia sẻ 7 ngày qua Supabase và Cloudflare. 58 bài kiểm thử đạt. Chrome nạp bản 1.4.0 qua New Tab và xác minh luồng chia sẻ với RPC mô phỏng. Chủ dự án tự đóng ZIP và cập nhật bản chính sách công khai trước khi gửi Store.
 
 ## 2026-12-01 · Phase 8 · Chia sẻ theme qua Cloudflare và Supabase

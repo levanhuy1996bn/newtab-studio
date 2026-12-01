@@ -1,5 +1,5 @@
 import { useThemeDraft } from './useThemeDraft.js'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { ArrowDown, ArrowUp, Check, Image, Layers, Palette, Square, X } from 'lucide-react'
 import { AssetLibrary } from './AssetLibrary.jsx'
 import { localPictureIds, maxSlides, needsImage, pictureControls, pictureIds, readBackground } from './background.js'
@@ -212,10 +212,21 @@ export function PhotoThemeStudio({ language, onCreated }) {
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const nameErrorId = useId()
+  const nameInvalid = error === 'phaseNameRequired'
 
   async function save(event) {
     event.preventDefault()
-    if (busy || !name.trim() || needsImage(background)) return
+    if (busy) return
+    if (!name.trim()) {
+      setError('phaseNameRequired')
+      event.currentTarget.elements.namedItem('themeName').focus()
+      return
+    }
+    if (needsImage(background)) {
+      setError('selectImage')
+      return
+    }
     setBusy(true)
     setError(null)
     try {
@@ -237,21 +248,33 @@ export function PhotoThemeStudio({ language, onCreated }) {
           language={language} className="dialog-scene" canvas={starterCanvas(layout)} sampleWidgets />
         <LayoutPicker value={layout} onChange={setLayout} language={language} disabled={busy} />
       </div>
-      <form className="studio-panel studio-settings" onSubmit={save}>
+      <form className="studio-panel studio-settings" onSubmit={save} noValidate>
         <fieldset className="studio-controls" disabled={busy}>
-          <label className="text-field"><span>{t('phaseName', language)}</span>
-            <input value={name} maxLength={60} required onChange={(event) => setName(event.target.value)} />
-          </label>
+          <div className="text-field">
+            <label htmlFor={nameErrorId + '-input'}>{t('phaseName', language)}</label>
+            <input id={nameErrorId + '-input'} name="themeName" className="photo-theme-name"
+              value={name} maxLength={60} required placeholder={t('photoThemeNamePlaceholder', language)}
+              aria-invalid={nameInvalid || undefined} aria-describedby={nameInvalid ? nameErrorId : undefined}
+              onChange={(event) => {
+                const value = event.target.value
+                setName(value)
+                if (nameInvalid && value.trim()) setError(null)
+              }} />
+            {nameInvalid && <p id={nameErrorId} className="error-message" role="alert">{t(error, language)}</p>}
+          </div>
           <BackgroundControls background={background} setBackground={setBackground} language={language} />
           <p className="studio-muted">{t('cloudUploadTheme', language)}</p>
-          {error && <p className="error-message" role="alert">{t(error, language)}</p>}
-          <button className="primary-button" type="submit" disabled={!name.trim() || needsImage(background)}>
+          {error && !nameInvalid && <p className="error-message" role="alert">{t(error, language)}</p>}
+          <button className="primary-button" type="submit">
             <Check size={17} aria-hidden="true" /> {t(busy ? 'working' : 'photoThemeSave', language)}
           </button>
         </fieldset>
       </form>
       <AssetLibrary background={background} source="uploads" language={language} disabled={busy}
-        onSelect={(assetId) => setBackground(readBackground({ ...background, assetId, positionX: 50, positionY: 50, zoom: 100 }))} />
+        onSelect={(assetId) => {
+          setBackground((current) => readBackground({ ...current, assetId, positionX: 50, positionY: 50, zoom: 100 }))
+          setError((current) => current === 'selectImage' ? null : current)
+        }} />
     </div>
   </main>
 }

@@ -2,6 +2,7 @@
 
 | Mục | Trạng thái và ảnh hưởng |
 | --- | --- |
+| Lưu theme mới bị vô hiệu hóa khi thiếu tên hoặc ảnh | Đã thêm viền và gợi ý vào ô Tên. Nút lưu hiện báo nội dung còn thiếu và đưa con trỏ về ô tên khi cần. Đã kiểm tra trên Chrome New Tab. |
 | Nút Tùy chỉnh, ô Workspace và nút trong hộp Chia sẻ | Đã điều chỉnh chiều cao và kiểu dáng trên thẻ theme, tăng cỡ chữ ô Workspace, và sửa màu chữ trên nút và ô nhập trong hộp nền tối. Đã kiểm tra trên Chrome. |
 | Ô nhập liên kết Mango khó thấy | Đã thêm viền, chiều cao 44 px, gợi ý dán liên kết và viền vàng khi tương tác. Ô tên theme và URL trong hộp Chia sẻ dùng cùng kiểu. |
 | Git | Dự án dùng nhánh `develop`. Khi bàn giao, so sánh thay đổi với [HANDOVER.md](HANDOVER.md). |

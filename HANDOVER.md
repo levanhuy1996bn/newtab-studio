@@ -2,6 +2,8 @@
 
 ## 01/12/2026 · Chuẩn bị bản 1.4.0
 
+- Phase 2. `BackgroundStudio.jsx`, `i18n.js` và `styles.css` làm rõ ô Tên khi tạo theme từ ảnh và báo thiếu tên hoặc ảnh khi bấm lưu. Chrome New Tab đã xác nhận cả hai lỗi, lưu và áp dụng theme, sau đó tải lại và mở tab khác. Nạp lại extension từ `dist/` để dùng bản sửa.
+- Chrome 1.4.0 xác nhận luồng Tạo theme từ ảnh → Tải ảnh lên → Lưu theme mới → Theme của tôi → Áp dụng theme. Ảnh cục bộ hiển thị lại sau tải lại và khi mở New Tab thứ hai. Hộp chia sẻ báo chỉ lưu trên thiết bị.
 - Đồng bộ 1.4.0 trong manifest, package và lockfile. Changelog và chính sách quyền riêng tư EN/VI ghi luồng chia sẻ 7 ngày qua Supabase và Cloudflare. 58 bài kiểm thử đạt. Chrome nạp bản 1.4.0 qua New Tab và xác minh luồng chia sẻ với RPC mô phỏng. Chủ dự án tự đóng ZIP và cập nhật bản chính sách công khai trước khi gửi Store.
 
 ## 01/12/2026 · Phase 8 · Chia sẻ theme qua link

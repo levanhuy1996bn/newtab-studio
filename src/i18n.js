@@ -97,6 +97,7 @@ const messages = {
   phaseNameRequired: ['Enter a name to continue.', 'Nhập tên để tiếp tục.'],
   photoThemeNew: ['Create theme from photo', 'Tạo theme từ ảnh'],
   photoThemeSave: ['Save new theme', 'Lưu theme mới'],
+  photoThemeNamePlaceholder: ['Enter a theme name', 'Nhập tên theme'],
   photoThemeHint: ['Upload a photo or pick one from your uploads. The new theme will appear in My Themes.', 'Tải ảnh lên hoặc chọn từ ảnh đã tải. Theme mới sẽ xuất hiện trong Theme của tôi.'],
   photoThemePreserve: ['To use an uploaded photo, create a new photo theme. Choose Theme artwork to restore this theme’s original wallpaper.', 'Để dùng ảnh tải lên, hãy tạo theme từ ảnh. Chọn Nền gốc của theme để khôi phục hình nền có sẵn.'],
   phaseDraftSaved: ['Draft saved', 'Đã lưu bản nháp'],
