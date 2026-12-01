@@ -4,12 +4,13 @@ import { readEffects } from './effects.js'
 import { defaultThemeId, isCustomThemeId, themesById } from './themeCatalog.js'
 import { readTextLayers } from './typography.js'
 import { hasClockWidget, widgetRegistry } from './widgetModel.js'
-import { defaultClockLayer } from './widgetLayouts.js'
+import { defaultClockLayer, personalLayoutCanvas } from './widgetLayouts.js'
 import { starterShortcuts } from './shortcutCatalog.js'
 
 export const defaultWorkspaceId = 'default'
 export const defaultWorkspace = { id: defaultWorkspaceId, name: '' }
 export const designParts = ['background', 'textLayers', 'canvas', 'effects']
+export const editableThemeParts = [...designParts, 'overrides']
 export const defaultQuoteId = 'default-daily-quote'
 export const defaultSearchId = 'default-search'
 export const defaultLinksId = 'default-quick-links'
@@ -20,11 +21,21 @@ export function defaultWidgetId(id, themeId) {
 export { isCustomThemeId, isThemeId } from './themeCatalog.js'
 export const isWorkspaceId = (id) => id === defaultWorkspaceId || (typeof id === 'string' && /^workspace:[\w-]{1,64}$/.test(id))
 export const cleanName = (value) => typeof value === 'string' ? value.trim().slice(0, 60) : ''
+export const isPersonalLayoutId = (id) => typeof id === 'string' && /^layout:[\w-]{1,64}$/.test(id)
+export const personalLayoutLimit = 2048
+
+export function readPersonalLayout(value) {
+  const name = cleanName(value?.name)
+  if (!name || !isPersonalLayoutId(value.id) || !Array.isArray(value.canvas?.layers)) return null
+  return { id: value.id, name, canvas: personalLayoutCanvas(value.canvas),
+    createdAt: Number.isFinite(value.createdAt) ? value.createdAt : 0 }
+}
 
 export function readPalette(value) {
-  const { base, accent } = value ?? {}
-  return [base, accent].every((color) => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color))
-    ? { base: base.toLowerCase(), accent: accent.toLowerCase() } : null
+  const { base, accent, text } = value ?? {}
+  const valid = (color) => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)
+  if (!valid(base) || !valid(accent)) return null
+  return { base: base.toLowerCase(), accent: accent.toLowerCase(), ...(valid(text) && { text: text.toLowerCase() }) }
 }
 
 export function readDesignPart(key, value) {
@@ -33,6 +44,7 @@ export function readDesignPart(key, value) {
     case 'textLayers': return readTextLayers(value)
     case 'canvas': return readCanvas(value)
     case 'effects': return readEffects(value)
+    case 'overrides': return readPalette(value)
     default: return undefined
   }
 }
@@ -110,17 +122,19 @@ export function catalogTheme(theme) {
 // Old records stored only the parts present at the time. Their defaults are read on demand.
 export function themeRecord(input, id = input.id) {
   const design = readDesign(input)
+  const overrides = readPalette(input.overrides)
   const background = !design.background || design.background.type === 'preset' ? null : design.background
   if (background && needsImage(background)) return null
   return {
     ...design, background, id,
     schemaVersion: isCustomThemeId(id) ? 6 : 5,
     updatedAt: Number.isFinite(input.updatedAt) ? input.updatedAt : Date.now(),
+    ...(overrides && { overrides }),
     ...(isCustomThemeId(id) && {
       presetId: themesById.has(input.presetId) ? input.presetId : defaultThemeId,
       name: cleanName(input.name),
       workspaceId: isWorkspaceId(input.workspaceId) ? input.workspaceId : defaultWorkspaceId,
-      overrides: readPalette(input.overrides),
+      overrides,
     }),
   }
 }

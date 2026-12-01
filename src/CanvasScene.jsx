@@ -11,10 +11,10 @@ function CanvasImage({ id, name }) {
   return url ? <img src={url} alt={name} draggable={false} /> : null
 }
 
-function artwork(layer, language, live, rotateQuotes, sample) {
+function artwork(layer, language, live, rotateQuotes, sample, inert) {
   const { type, props, name } = layer
   if (type === 'image') return <CanvasImage id={props.assetId} name={name} />
-  if (type === 'widget') return <Widget layer={layer} language={language} live={live} rotateQuotes={rotateQuotes} sample={sample} />
+  if (type === 'widget') return <Widget layer={layer} language={language} live={live} rotateQuotes={rotateQuotes} sample={sample} inert={inert} />
   if (type === 'sticker') return <span className="canvas-symbol" aria-hidden="true">{props.symbol}</span>
   if (type === 'text') return <span className="canvas-lettering" style={{
     fontFamily: textFonts[props.font].stack, fontSize: `calc(${props.size / 12} * var(--canvas-unit))`,
@@ -33,11 +33,13 @@ function boxStyle(box) {
   }
 }
 
-export function SceneCanvas({ canvas, editor, language, liveWidgets = false, dockWidgets = false, sceneClockId, rotateQuotes, sampleWidgets }) {
+export function SceneCanvas({ canvas, editor, language, liveWidgets = false, dockWidgets = false, sceneClockId,
+  rotateQuotes, sampleWidgets, readOnlyWidgets }) {
   const layers = (canvas?.layers ?? []).filter((layer) => layer.id !== sceneClockId && (!dockWidgets || layer.type !== 'widget'))
   if (!editor && !layers.some((layer) => !layer.hidden)) return null
   const selected = editor ? layers.filter((layer) => editor.selected.includes(layer.id) && !layer.hidden && !layer.locked) : []
   const selection = selected.length === 1 ? selected[0] : selected.length > 1 ? bounds(selected) : null
+  const fitted = editor?.fittedFrameRef && selected.length > 0 && selected.every((layer) => layer.type !== 'widget')
 
   return (
     <div className="canvas-overlay" data-editing={Boolean(editor)} data-widget-editing={editor?.widgetsOnly || undefined}>
@@ -45,6 +47,7 @@ export function SceneCanvas({ canvas, editor, language, liveWidgets = false, doc
         aria-label={editor ? t('canvasArea', language) : undefined}
         data-grid={editor?.grid || undefined}
         onPointerDown={editor?.onBlank} onLostPointerCapture={editor?.onLostCapture} onKeyDown={editor?.onKeyDown}>
+        {editor?.fittedFrameRef && <span className="canvas-fitted-frame" aria-hidden="true" ref={editor.fittedFrameRef} />}
         {layers.filter((layer) => !layer.hidden).map((layer) => (
           <div className="canvas-artwork" key={layer.id} data-layer-id={layer.id} data-layer-type={layer.type}
             data-locked={editor && layer.locked || undefined}
@@ -55,16 +58,19 @@ export function SceneCanvas({ canvas, editor, language, liveWidgets = false, doc
             }}
             onPointerDown={editor && ((event) => editor.onLayer(event, layer.id))}
             onContextMenu={editor?.onMenu && ((event) => editor.onMenu(event, layer.id))}>
-            {artwork(layer, language, liveWidgets, rotateQuotes, sampleWidgets)}
+            {artwork(layer, language, liveWidgets, rotateQuotes, sampleWidgets, readOnlyWidgets)}
             {editor?.widgetsOnly && layer.type === 'widget' && !layer.locked &&
               <span className="canvas-widget-grip" aria-hidden="true"><Move size={14} /></span>}
           </div>
         ))}
-        {editor?.guides.x !== undefined && <span className="canvas-guide vertical" aria-hidden="true"
-          style={{ left: editor.guides.x / canvasSize.width * 100 + '%' }} />}
-        {editor?.guides.y !== undefined && <span className="canvas-guide horizontal" aria-hidden="true"
-          style={{ top: editor.guides.y / canvasSize.height * 100 + '%' }} />}
-        {selection && <div className="canvas-selection" style={boxStyle(selection)}>
+        {(editor?.guides.x !== undefined || editor?.guides.y !== undefined) &&
+          <span className={fitted ? 'canvas-fitted-frame' : 'canvas-guides-frame'} aria-hidden="true">
+            {editor.guides.x !== undefined && <span className="canvas-guide vertical"
+              style={{ left: editor.guides.x / canvasSize.width * 100 + '%' }} />}
+            {editor.guides.y !== undefined && <span className="canvas-guide horizontal"
+              style={{ top: editor.guides.y / canvasSize.height * 100 + '%' }} />}
+          </span>}
+        {selection && <div className="canvas-selection" data-fitted={fitted || undefined} style={boxStyle(selection)}>
           {!editor.widgetsOnly && <button type="button" className="canvas-rotate" aria-label={t('rotateHandle', language)}
             title={t('rotateHandle', language)} onPointerDown={(event) => editor.onHandle(event, 'rotate')}>
             <RotateCw size={12} aria-hidden="true" />

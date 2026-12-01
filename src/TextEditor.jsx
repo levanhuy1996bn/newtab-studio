@@ -1,13 +1,10 @@
-import { useThemeDraft } from './useThemeDraft.js'
-import { useEffect, useRef, useState } from 'react'
-import { CalendarDays, Check, Plus, Shuffle, Trash2, Type } from 'lucide-react'
+import { useState } from 'react'
+import { CalendarDays, Plus, Shuffle, Trash2, Type } from 'lucide-react'
 import { t } from './i18n.js'
 import { StudioColor, StudioRange } from './StudioFields.jsx'
-import { readThemeDesign } from './studioRepository.js'
 import { localized } from './themeCatalog.js'
-import { Clock, ThemeScene } from './ThemeScene.jsx'
 import {
-  maxTextLayers, maxTextLength, newTextLayer, randomQuote, textEntries,
+  maxTextLayers, maxTextLength, randomQuote, textEntries,
   textFonts, textPresets, textRanges,
 } from './typography.js'
 
@@ -80,7 +77,17 @@ function TextControls({ layer, language, update, contentRef }) {
       {options('font', Object.entries(textFonts).map(([id, font]) =>
         [id, id === 'mono' ? t('fontMono', language) : font.name]))}
       <div className="text-control-pair">
-        {options('placement', ['above', 'below'].map((key) => [key, t('text_' + key, language)]))}
+        <label className="text-field">
+          <span>{t('text_placement', language)}</span>
+          <select aria-label={t('text_placement', language)} value={layer.position ? 'free' : layer.placement}
+            onChange={(event) => {
+              const placement = event.target.value
+              update(placement === 'free' ? { position: { x: 36, y: 24 } } : { placement, position: null })
+            }}>
+            <option value="free">{t('textOnCanvas', language)}</option>
+            {['above', 'below'].map((key) => <option key={key} value={key}>{t('text_' + key, language)}</option>)}
+          </select>
+        </label>
         {options('alignment', ['left', 'center', 'right'].map((key) => [key, t('text_' + key, language)]))}
       </div>
       <StudioColor label={t('text_color', language)} value={layer.color} onChange={(color) => update({ color })} />
@@ -107,79 +114,28 @@ function TextControls({ layer, language, update, contentRef }) {
   )
 }
 
-export function TextEditor({ theme, current, language, error, onApply, onApplied }) {
-  const [design, setDesign] = useState(null)
-  const [selectedId, setSelectedId] = useState(null)
-  const [failed, setFailed] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const contentRef = useRef(null)
-  const draftStatus = useThemeDraft(theme.id, 'textLayers', design?.textLayers)
-  const layers = design?.textLayers ?? []
+export function TextEditor({ design, language, saving, onChange, selectedId, setSelectedId, onAddText, contentRef }) {
+  const { textLayers: layers } = design
   const selected = layers.find((layer) => layer.id === selectedId)
   const full = layers.length >= maxTextLayers
 
-  useEffect(() => {
-    let alive = true
-    readThemeDesign(theme.id, 'textLayers').then((saved) => {
-      if (alive) {
-        setDesign(saved)
-        setSelectedId(saved.textLayers[0]?.id ?? null)
-      }
-    }).catch(() => {
-      if (alive) setFailed(true)
-    })
-    return () => { alive = false }
-  }, [theme.id])
-
   function insert(options) {
-    if (!design || full || saving) return
-    const layer = newTextLayer({ ...options, language })
-    setDesign((value) => ({ ...value, textLayers: [...value.textLayers, layer] }))
-    setSelectedId(layer.id)
-    if (!options.entry && !options.daily) window.requestAnimationFrame(() => contentRef.current?.focus())
+    if (full || saving) return
+    onAddText(options)
   }
 
   function update(values) {
-    setDesign((value) => ({
-      ...value,
-      textLayers: value.textLayers.map((layer) => layer.id === selectedId ? { ...layer, ...values } : layer),
-    }))
+    onChange('textLayers', (value) => value.map((layer) => layer.id === selectedId ? { ...layer, ...values } : layer))
   }
 
   function removeSelected() {
     const index = layers.findIndex((layer) => layer.id === selectedId)
     const remaining = layers.filter((layer) => layer.id !== selectedId)
-    setDesign((value) => ({ ...value, textLayers: remaining }))
+    onChange('textLayers', remaining)
     setSelectedId(remaining[Math.min(index, remaining.length - 1)]?.id ?? null)
   }
 
-  async function apply() {
-    setSaving(true)
-    if (await onApply(theme.id, current?.overrides ?? theme.overrides ?? null, { textLayers: layers, draftPart: 'textLayers' })) onApplied()
-    else setSaving(false)
-  }
-
-  const background = current ? current.background : design?.background
-  return (
-    <main id="main" tabIndex={-1} className="background-studio text-editor content-width">
-      <div className="studio-heading">
-        <div>
-          <h1>{t('textEditor', language)}</h1>
-          <p>{localized(theme.names, language)}</p>
-        </div>
-        <button className="primary-button" type="button" disabled={!design || saving} onClick={apply}>
-          <Check size={17} aria-hidden="true" /> {t(saving ? 'working' : 'applyText', language)}
-        </button>
-        {draftStatus && <p className="studio-muted" role="status">{t(draftStatus, language)}</p>}
-      </div>
-      {failed && <p role="alert" className="error-message">{t('readError', language)}</p>}
-      {!failed && !design && <p role="status" className="studio-muted">{t('textLoading', language)}</p>}
-      {error && <p role="alert" className="error-message">{t(error, language)}</p>}
-      {design && <div className="studio-workspace text-workspace">
-        <ThemeScene theme={theme} overrides={current?.overrides} background={background} canvas={current?.canvas ?? design.canvas}
-          textLayers={layers} language={language} className="studio-scene typography-scene">
-          <Clock language={language} />
-        </ThemeScene>
+  return <>
         <fieldset className="studio-panel studio-settings text-settings" disabled={saving} aria-label={t('textBlocks', language)}>
           <div className="asset-library-heading">
             <h2>{t('textBlocks', language)}</h2>
@@ -214,7 +170,5 @@ export function TextEditor({ theme, current, language, error, onApply, onApplied
         <TextLibrary language={language} disabled={saving || full} insert={insert}
           insertRandom={() => insert({ entry: randomQuote(layers.findLast((layer) => layer.entryId)?.entryId) })}
           insertDaily={() => insert({ daily: true })} />
-      </div>}
-    </main>
-  )
+  </>
 }

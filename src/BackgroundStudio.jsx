@@ -1,16 +1,17 @@
-import { useThemeDraft } from './useThemeDraft.js'
 import { useEffect, useId, useState } from 'react'
 import { ArrowDown, ArrowUp, Check, Image, Layers, Palette, Square, X } from 'lucide-react'
 import { AssetLibrary } from './AssetLibrary.jsx'
 import { localPictureIds, maxSlides, needsImage, pictureControls, pictureIds, readBackground } from './background.js'
 import { t } from './i18n.js'
 import { StudioColor as Color, StudioRange as Range } from './StudioFields.jsx'
-import { Clock, ThemeScene } from './ThemeScene.jsx'
-import { createPhotoTheme, readThemeDesign, StudioError } from './studioRepository.js'
-import { defaultThemeId, isCustomThemeId, localized, sceneColors, themesById } from './themeCatalog.js'
+import { ThemeScene } from './ThemeScene.jsx'
+import { createPhotoTheme, listPersonalLayouts, StudioError, watchStudio } from './studioRepository.js'
+import { defaultThemeId, isCustomThemeId, sceneColors, themesById } from './themeCatalog.js'
 import { syncableTheme } from './cloudModel.js'
 import { LayoutPicker } from './LayoutPicker.jsx'
-import { defaultStarterLayout, starterCanvas } from './widgetLayouts.js'
+import { defaultStarterLayout, orderedWidgets, starterCanvas, starterLayouts } from './widgetLayouts.js'
+import { photoPaletteStyle, usePhotoPalettes } from './photoPalette.js'
+import { WidgetFlow } from './Widgets.jsx'
 
 const modes = [
   ['preset', Layers, 'presetBackground'],
@@ -109,30 +110,15 @@ function BackgroundControls({ background, setBackground, language }) {
   )
 }
 
-export function BackgroundStudio({ theme, overrides, language, onApply, onApplied, onCreatePhoto, error }) {
-  const [draft, setDraft] = useState(null)
-  const [textLayers, setTextLayers] = useState([])
-  const [canvas, setCanvas] = useState(null)
-  const [failedToRead, setFailedToRead] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const draftStatus = useThemeDraft(theme.id, 'background', draft)
+export function BackgroundStudio({ theme, design, language, saving, onChange }) {
+  const { background: draft, canvas, overrides } = design
+  const setDraft = (change) => onChange('background', change)
   const palette = sceneColors(theme, overrides)
   const isPreset = !isCustomThemeId(theme.id)
-  const blocked = isPreset && localPictureIds(draft).length > 0
-
-  useEffect(() => {
-    let alive = true
-    readThemeDesign(theme.id, 'background').then((saved) => {
-      if (alive) {
-        setDraft(saved.background ?? { type: 'preset' })
-        setTextLayers(saved.textLayers)
-        setCanvas(saved.canvas)
-      }
-    }).catch(() => {
-      if (alive) setFailedToRead(true)
-    })
-    return () => { alive = false }
-  }, [theme.id])
+  const pictureId = draft.type === 'preset' ? theme.wallpaper?.assetId : pictureIds(draft)[0]
+  const palettes = usePhotoPalettes(pictureId)
+  const picked = Object.keys(palettes ?? {}).find((id) =>
+    Object.entries(palettes[id]).every(([key, value]) => overrides?.[key] === value))
 
   function setMode(type) {
     setDraft((current) => {
@@ -154,37 +140,7 @@ export function BackgroundStudio({ theme, overrides, language, onApply, onApplie
     })
   }
 
-  async function apply() {
-    setSaving(true)
-    if (await onApply(theme.id, overrides, { background: draft, draftPart: 'background' })) onApplied()
-    else setSaving(false)
-  }
-
-  return (
-    <main id="main" tabIndex={-1} className="background-studio content-width">
-      <div className="studio-heading">
-        <div>
-          <h1>{t('studio', language)}</h1>
-          <p>{localized(theme.names, language)}</p>
-        </div>
-        <div className="phase-actions">
-          {isPreset && <button className="secondary-button" type="button" disabled={saving} onClick={onCreatePhoto}>
-            <Image size={17} aria-hidden="true" /> {t('photoThemeNew', language)}
-          </button>}
-          <button className="primary-button" type="button" disabled={!draft || saving || blocked || needsImage(draft)} onClick={apply}>
-            <Check size={17} aria-hidden="true" /> {t(saving ? 'working' : 'applyBackground', language)}
-          </button>
-        </div>
-        {draftStatus && <p className="studio-muted" role="status">{t(draftStatus, language)}</p>}
-      </div>
-      {failedToRead && <p className="error-message" role="alert">{t('libraryError', language)}</p>}
-      {!failedToRead && !draft && <p className="studio-muted" role="status">{t('libraryLoading', language)}</p>}
-      {error && <p className="error-message" role="alert">{t(error, language)}</p>}
-      {draft && <div className="studio-workspace">
-        <ThemeScene theme={theme} overrides={overrides} background={draft} textLayers={textLayers} canvas={canvas}
-          language={language} className="studio-scene">
-          <Clock language={language} />
-        </ThemeScene>
+  return <>
         <fieldset className="studio-panel studio-settings" disabled={saving} aria-label={t('backgroundType', language)}>
           <h2>{t('backgroundType', language)}</h2>
           <div className="background-modes" role="group" aria-label={t('backgroundType', language)}>
@@ -195,15 +151,35 @@ export function BackgroundStudio({ theme, overrides, language, onApply, onApplie
             ))}
           </div>
           <BackgroundControls background={draft} setBackground={setDraft} language={language} />
-          {blocked && <p className="studio-muted" role="status">{t('photoThemePreserve', language)}</p>}
+          {pictureId && <PhotoPalettePicker palettes={palettes} picked={picked} language={language}
+            onChange={(id) => onChange('overrides', id ? palettes[id] : null)} />}
           {!syncableTheme({ id: theme.id, background: draft, canvas }) &&
             <p className="studio-muted" role="status">{t('cloudUploadTheme', language)}</p>}
         </fieldset>
         <AssetLibrary background={draft} onSelect={chooseImage} disabled={saving} language={language}
           source={isPreset ? 'bundled' : undefined} />
-      </div>}
-    </main>
-  )
+  </>
+}
+
+function PhotoPalettePicker({ palettes, picked, onChange, language }) {
+  return <section className="photo-palette-picker" aria-label={t('photoPalette', language)}>
+    <h2>{t('photoPalette', language)}</h2>
+    {palettes === undefined && <p role="status">{t('photoPaletteLoading', language)}</p>}
+    {palettes === null && <p role="status">{t('photoPaletteUnavailable', language)}</p>}
+    {palettes && <>
+      <div className="photo-palette-options">
+        {Object.entries(palettes).map(([id, palette]) => <button type="button" key={id} aria-pressed={picked === id}
+          onClick={() => onChange(picked === id ? null : id)}>
+          <span>{t('photoPalette_' + id, language)}</span>
+          <span className="photo-palette-swatches" aria-hidden="true">
+            {[palette.base, palette.text, palette.accent].map((color) => <i key={color} style={{ backgroundColor: color }} />)}
+          </span>
+          {picked === id && <Check size={15} aria-hidden="true" />}
+        </button>)}
+      </div>
+      <p>{t('photoPalettePreview', language)}</p>
+    </>}
+  </section>
 }
 
 export function PhotoThemeStudio({ language, onCreated }) {
@@ -212,8 +188,35 @@ export function PhotoThemeStudio({ language, onCreated }) {
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const [paletteChoice, setPaletteChoice] = useState(null)
+  const [layoutLibrary, setLayoutLibrary] = useState({ entries: [], failed: false })
   const nameErrorId = useId()
   const nameInvalid = error === 'phaseNameRequired'
+  const palettes = usePhotoPalettes(background.assetId)
+  const picked = paletteChoice?.assetId === background.assetId ? paletteChoice?.id : null
+  const overrides = palettes?.[picked] ?? null
+  const canvas = layoutLibrary.entries.find(({ id }) => id === layout)?.canvas ?? starterCanvas(layout)
+  const autoArrange = canvas?.widgetLayout?.mode === 'auto'
+
+  useEffect(() => {
+    let active = true
+    let revision = 0
+    const load = () => {
+      const current = ++revision
+      listPersonalLayouts().then((entries) => {
+        if (active && current === revision) {
+          setLayoutLibrary({ entries, failed: false })
+          setLayout((previous) => Object.hasOwn(starterLayouts, previous) || entries.some(({ id }) => id === previous)
+            ? previous : defaultStarterLayout)
+        }
+      }).catch(() => {
+        if (active && current === revision) setLayoutLibrary((previous) => ({ ...previous, failed: true }))
+      })
+    }
+    const stop = watchStudio((part) => { if (part === 'layouts' || part === 'restore') load() })
+    load()
+    return () => { active = false; stop() }
+  }, [])
 
   async function save(event) {
     event.preventDefault()
@@ -230,7 +233,7 @@ export function PhotoThemeStudio({ language, onCreated }) {
     setBusy(true)
     setError(null)
     try {
-      await createPhotoTheme(name, background, layout)
+      await createPhotoTheme(name, background, layout, overrides)
       onCreated()
     } catch (problem) {
       setError(problem instanceof StudioError ? problem.code : 'saveError')
@@ -245,8 +248,12 @@ export function PhotoThemeStudio({ language, onCreated }) {
     <div className="studio-workspace">
       <div className="photo-layout-preview">
         <ThemeScene theme={themesById.get(defaultThemeId)} background={needsImage(background) ? { type: 'solid', color: '#172b28' } : background}
-          language={language} className="dialog-scene" canvas={starterCanvas(layout)} sampleWidgets />
-        <LayoutPicker value={layout} onChange={setLayout} language={language} disabled={busy} />
+          language={language} className="dialog-scene" canvas={canvas} overrides={overrides} dockWidgets={autoArrange} sampleWidgets />
+        {autoArrange && <div data-photo-palette={overrides?.text ? '' : undefined} style={photoPaletteStyle(overrides)}>
+          <WidgetFlow layers={orderedWidgets(canvas)} language={language} sample />
+        </div>}
+        <LayoutPicker value={layout} onChange={setLayout} language={language} disabled={busy} personalLayouts={layoutLibrary.entries} />
+        {layoutLibrary.failed && <p className="error-message" role="alert">{t('personalLayoutReadError', language)}</p>}
       </div>
       <form className="studio-panel studio-settings" onSubmit={save} noValidate>
         <fieldset className="studio-controls" disabled={busy}>
@@ -263,6 +270,8 @@ export function PhotoThemeStudio({ language, onCreated }) {
             {nameInvalid && <p id={nameErrorId} className="error-message" role="alert">{t(error, language)}</p>}
           </div>
           <BackgroundControls background={background} setBackground={setBackground} language={language} />
+          {background.assetId && <PhotoPalettePicker palettes={palettes} picked={picked} language={language}
+            onChange={(id) => setPaletteChoice({ assetId: background.assetId, id })} />}
           <p className="studio-muted">{t('cloudUploadTheme', language)}</p>
           {error && !nameInvalid && <p className="error-message" role="alert">{t(error, language)}</p>}
           <button className="primary-button" type="submit">

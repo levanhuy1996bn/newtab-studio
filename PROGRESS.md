@@ -1,5 +1,33 @@
 # Tiến độ
 
+## 2026-12-01 · Chỉnh trực tiếp trên New Tab
+
+- Phase 2/3/4/6. Từ New Tab hoặc Thư viện, mở Chỉnh theme với bảng nổi Bố cục, Chữ, Hình nền và Hiệu ứng. Thêm và kéo chữ trực tiếp, chỉnh ảnh và thử hiệu ứng trên cùng cảnh.
+- Chrome New Tab đã xác nhận hình học ở 1440 × 960 và 390 × 844, kéo đồng hồ, chữ và lớp trang trí, đổi thứ tự widget trong Tự sắp xếp, chỉnh vùng cắt và bật mưa. Thoát rồi mở lại phục hồi bản nháp. Áp dụng ghi một lần và mở New Tab với bản đã chỉnh. `npm run check` đạt 61 bài.
+
+## 2026-12-01 · Gộp Thư viện và Chỉnh theme
+
+- Header có New Tab, Thư viện theme và Cài đặt. Menu nổi có Chỉnh theme, Theme của tôi, Cài đặt và đổi ngôn ngữ. Thư viện có Có sẵn/Của tôi và tìm theo tab. Lịch đổi theme chuyển vào Cài đặt.
+- Hình nền, Chữ, Bố cục & tiện ích và Hiệu ứng dùng chung bản nháp, xem thử toàn khung và Áp dụng. Chrome New Tab xác nhận mọi phần còn sau mở lại, xem thử và áp dụng chung. Backup đọc thêm phần bản nháp bảng màu.
+- Form lưu bản sao, đổi tên/chuyển và tạo Workspace dùng dialog với ô tên có viền. Chrome thử tên trống, Esc, tạo Workspace, lưu bản sao và đổi tên ở luồng thực. Kiểm tra kích thước hộp ở 1440 và 390 px. `npm run check` đạt 60 bài.
+
+## 2026-12-01 · Thư viện theme và xem thử hình nền
+
+- Phase 2. Tách trạng thái lưu bản nháp khỏi hàng điều khiển Background Studio. Chrome đo nút và khung xem trước/sau khi hiện trạng thái ở 1440 px VI và 390 px EN. `npm run check` đạt 59 bài.
+- Phase 1/2. Gom nút tạo theme từ ảnh và ô tìm kiếm thành một nhóm. Background Studio thêm Xem như New Tab cạnh Áp dụng nền.
+- Chrome xác nhận nhóm nút ở 1440, 820 và 390 px và thử tìm kiếm. Ảnh nền và vị trí cắt trong bản xem thử khớp New Tab sau khi áp dụng. Esc giữ bản nháp. `npm run check` đạt 59 bài.
+
+## 2026-12-01 · Xem thử theo khung New Tab
+
+- Phase 4. Popup theme có **Xem như New Tab**, Visual Editor dùng nút **Preview** để mở cùng hộp xem thử. Hộp đọc bản đang chỉnh, dùng lại renderer của New Tab và giữ các điều khiển widget ở chế độ xem.
+- Chrome New Tab kiểm tra vùng nền phủ đúng 1440 × 960 và 390 × 844, vị trí Daily Quote và lớp canvas khớp sau áp dụng. Thoát bằng Esc hoặc nút thoát trả focus, bố cục, bảng màu và lớp đang chọn. Chỉ thao tác áp dụng mới ghi lại lựa chọn theme. `npm run check` đạt 59 bài.
+
+## 2026-12-01 · Phối màu theo ảnh và bố cục cá nhân
+
+- Phase 2. Ba bảng màu được tính từ ảnh tải lên trên thiết bị. Chọn bảng màu cập nhật Search và các thẻ widget trong bản xem trước. Theme mới lưu bảng màu và hiển thị lại khi áp dụng hoặc mở tab khác.
+- Phase 4. Chỉnh tiện ích lưu bố cục tên riêng. Tạo theme từ ảnh dùng lại bố cục, vị trí và kích thước widget. Cấu hình riêng của ghi chú, liên kết và Countdown thuộc thiết kế gốc. Bản sao lưu đầy đủ chứa các bố cục đã lưu.
+- `npm run check` đạt 59 bài, gồm đọc bản sao lưu cũ và xác minh loại dữ liệu riêng khỏi bố cục. Chrome headless qua New Tab thử EN/VI, 390 px, hai ảnh, lưu và dùng lại bố cục, áp dụng và tải lại.
+
 ## 2026-12-01 · Chuẩn bị bản 1.4.0
 
 - Phase 2. Tạo theme từ ảnh có ô Tên với viền và gợi ý EN/VI. Chrome New Tab xác nhận nút Lưu theme mới báo khi chưa chọn ảnh hoặc khi tên chỉ có khoảng trắng, đưa con trỏ về ô tên, rồi lưu và hiển thị đúng ảnh sau khi áp dụng và tải lại.

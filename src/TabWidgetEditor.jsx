@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Plus, X } from 'lucide-react'
+import { ChevronDown, LayoutTemplate, Plus, X } from 'lucide-react'
 import { canvasLimit, countWidgetLayers, makeLayer, readCanvas, widgetAtLimit } from './canvasModel.js'
 import { moveLayers, resizeLayers } from './canvasGeometry.js'
 import { t } from './i18n.js'
-import { StudioError } from './studioRepository.js'
+import { savePersonalLayout, StudioError } from './studioRepository.js'
 import { useCanvasGesture } from './useCanvasGesture.js'
 import { insertWidget } from './widgetLayouts.js'
 import { countdownLimit, widgetKinds, widgetLimits } from './widgetModel.js'
@@ -13,6 +13,56 @@ import { YouTubeField } from './YouTube.jsx'
 
 const directions = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }
 const quickConfig = { analog: ['face', 'markings', 'seconds'], eventCountdown: ['title', 'date', 'time', 'appearance'], youtube: ['videoId'] }
+
+function SaveLayoutDialog({ dialog, canvas, language, onSaved }) {
+  const [name, setName] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  async function submit(event) {
+    event.preventDefault()
+    if (saving) return
+    if (!name.trim()) {
+      setError('phaseNameRequired')
+      event.currentTarget.elements.namedItem('layoutName').focus()
+      return
+    }
+    setSaving(true)
+    setError('')
+    try {
+      await savePersonalLayout(name, canvas)
+      onSaved()
+      dialog.current.close()
+    } catch (problem) {
+      setError(problem instanceof StudioError ? problem.code : 'saveError')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return <dialog ref={dialog} className="personal-layout-dialog" aria-labelledby="personal-layout-title"
+    onKeyDown={(event) => { if (event.key === 'Escape') event.stopPropagation() }}
+    onCancel={(event) => { if (saving) event.preventDefault() }}
+    onClose={() => { setName(''); setError('') }}>
+    <form onSubmit={submit} noValidate>
+      <h2 id="personal-layout-title">{t('personalLayoutSave', language)}</h2>
+      <label className="text-field">
+        <span>{t('personalLayoutName', language)}</span>
+        <input className="photo-theme-name" name="layoutName" autoFocus required maxLength={60} value={name}
+          aria-invalid={error === 'phaseNameRequired' || undefined} aria-describedby={error ? 'personal-layout-error' : undefined}
+          placeholder={t('personalLayoutPlaceholder', language)} disabled={saving} onChange={(event) => {
+            setName(event.target.value)
+            if (error === 'phaseNameRequired') setError('')
+          }} />
+      </label>
+      {error && <p id="personal-layout-error" className="error-message" role="alert">{t(error, language)}</p>}
+      <div className="personal-layout-actions">
+        <button type="button" className="secondary-button" disabled={saving} onClick={() => dialog.current.close()}>{t('cancel', language)}</button>
+        <button type="submit" className="primary-button" disabled={saving}>{t(saving ? 'working' : 'widgetSaveTab', language)}</button>
+      </div>
+    </form>
+  </dialog>
+}
 
 function applyWidgetDraft(saved, original, draft, layoutChanged) {
   const before = new Map(original.layers.map((layer) => [layer.id, layer]))
@@ -60,8 +110,10 @@ export function TabWidgetEditor({ active, language, onApply, onClose, children }
   const [layoutChanged, setLayoutChanged] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [layoutSaved, setLayoutSaved] = useState(false)
   const savingRef = useRef(false)
   const pickerButton = useRef(null)
+  const layoutDialog = useRef(null)
 
   useEffect(() => { pickerButton.current?.focus() }, [])
 
@@ -220,11 +272,20 @@ export function TabWidgetEditor({ active, language, onApply, onClose, children }
         disabled={configDisabled} onChange={changeConfig} showTitle />}
       {selected?.props.kind === 'youtube' && <YouTubeField key={selected.id} videoId={selected.props.config.videoId}
         language={language} disabled={configDisabled} onChange={(videoId) => changeConfig({ videoId })} />}
+      <button type="button" className="tab-widget-tool" aria-haspopup="dialog" disabled={configDisabled}
+        onClick={() => { showPicker(false); setLayoutSaved(false); layoutDialog.current.showModal() }}>
+        <LayoutTemplate size={16} aria-hidden="true" /> {t('personalLayoutSave', language)}
+      </button>
       <button type="button" className="tab-widget-tool tab-widget-save" disabled={!dirty || saving || Boolean(gesture.preview)}
         onClick={save}>{t(saving ? 'widgetSavingTab' : 'widgetSaveTab', language)}</button>
       <button type="button" className="tab-widget-tool" aria-label={t('cancel', language)} title={t('cancel', language)}
         onClick={onClose} disabled={saving}><X size={17} aria-hidden="true" /></button>
     </div>
+    <SaveLayoutDialog dialog={layoutDialog} canvas={layoutChanged ? {
+      ...canvas, widgetLayout: { ...canvas.widgetLayout, mode: 'free' },
+    } : canvas}
+      language={language} onSaved={() => setLayoutSaved(true)} />
+    {layoutSaved && <p className="tab-widget-hint" role="status">{t('personalLayoutSaved', language)}</p>}
     <p className="tab-widget-hint">{t('widgetDragHelp', language)}</p>
     {layoutChanged && original.widgetLayout?.mode === 'auto' && <p className="tab-widget-hint">{t('widgetFreeAfterMove', language)}</p>}
     {error && <p className="tab-widget-hint" role="alert">{t(error, language)}</p>}

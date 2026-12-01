@@ -4,9 +4,10 @@ import { localCanvasPictures, readCanvas } from './canvasModel.js'
 import { personalTypes, readWidgetData } from './widgetModel.js'
 import { hasEffectChoice, readEffects } from './effects.js'
 import { defaultThemeId } from './themeCatalog.js'
-import { defaultStarterLayout, starterCanvas } from './widgetLayouts.js'
-import { assetReferences, catalogTheme, cleanName, defaultWorkspace, defaultWorkspaceId, designParts,
-  isCustomThemeId, isThemeId, readDesign, readDesignPart, readThemeCanvas, remapDesign, themeRecord } from './studioData.js'
+import { defaultStarterLayout, personalLayoutCanvas, starterCanvas } from './widgetLayouts.js'
+import { assetReferences, catalogTheme, cleanName, defaultWorkspace, defaultWorkspaceId, editableThemeParts,
+  isCustomThemeId, isPersonalLayoutId, isThemeId, personalLayoutLimit, readDesign, readDesignPart, readPalette, readPersonalLayout, readThemeCanvas,
+  remapDesign, themeRecord } from './studioData.js'
 
 const databaseName = 'newtab-studio'
 const activeId = 'activeTheme'
@@ -136,13 +137,25 @@ export function readActiveSelection(requestedSelection) {
   })
 }
 
-export function readThemeDesign(themeId, part) {
-  return transaction(part ? ['themes', 'drafts'] : ['themes'], 'readonly', async (store) => {
+function storedDesign(themeId, theme) {
+  return { ...readDesign(theme), canvas: readThemeCanvas(themeId, theme?.canvas) }
+}
+
+export function readThemeDesign(themeId) {
+  return transaction(['themes'], 'readonly', async (store) =>
+    storedDesign(themeId, await result(store('themes').get(themeId))))
+}
+
+export function readThemeEditor(themeId) {
+  return transaction(['themes', 'drafts'], 'readonly', async (store) => {
     const theme = await result(store('themes').get(themeId))
-    const design = readDesign(theme)
-    design.canvas = readThemeCanvas(themeId, theme?.canvas)
-    const draft = part && await result(store('drafts').get(draftId(themeId, part)))
-    return draft ? { ...design, [part]: part === 'canvas' ? readThemeCanvas(themeId, draft.value) : draft.value } : design
+    const design = storedDesign(themeId, theme)
+    const drafts = await Promise.all(editableThemeParts.map((part) => result(store('drafts').get(draftId(themeId, part)))))
+    const changes = Object.fromEntries(drafts.filter(Boolean).map(({ part, value }) => [
+      part, part === 'canvas' ? readThemeCanvas(themeId, value) : value,
+    ]))
+    return { design: { ...design, overrides: readPalette(theme?.overrides) }, changes,
+      draftValues: Object.fromEntries(drafts.filter(Boolean).map(({ part, value }) => [part, value])) }
   })
 }
 
@@ -156,6 +169,7 @@ export function readThemePreview(themeId) {
     const design = readDesign(theme)
     return {
       ...design,
+      overrides: readPalette(theme?.overrides),
       canvas: readThemeCanvas(themeId, theme?.canvas),
       hasOwnLayout: Boolean(theme?.canvas || canvasDraft || isCustomThemeId(themeId)),
       hasOwnEffects: Boolean(effectsDraft || hasEffectChoice(design.effects)),
@@ -164,7 +178,7 @@ export function readThemePreview(themeId) {
 }
 
 export async function saveActiveSelection(selection, {
-  background, textLayers, canvas, effects, draftPart, keepBackground = false, sessionOnly = false, previousSelection, layout,
+  background, textLayers, canvas, effects, draftValues, keepBackground = false, sessionOnly = false, previousSelection, layout,
   liveWallpaper,
 } = {}) {
   const layoutCanvas = layout && starterCanvas(layout.id, true)
@@ -226,7 +240,7 @@ export async function saveActiveSelection(selection, {
     }
     if (editingBackground || editingDesign) {
       const nextText = readTextLayers(editingText ? textLayers : saved?.textLayers)
-      if (custom || nextBackground || nextText.length > 0 || editingCanvas || saved?.canvas || storedEffects) {
+      if (custom || nextBackground || nextText.length > 0 || editingCanvas || saved?.canvas || storedEffects || saved?.overrides) {
         const phase4 = editingCanvas || saved?.schemaVersion >= 3
         const phase5 = saved?.schemaVersion >= 4 || Boolean(nextCanvas.widgetLayout) || nextCanvas.layers.some((layer) => layer.type === 'widget')
         const phase6 = saved?.schemaVersion >= 5 || Boolean(storedEffects)
@@ -242,12 +256,24 @@ export async function saveActiveSelection(selection, {
     }
     const useBackground = Boolean(nextBackground && (editingBackground
       || (sameTheme ? current.useBackground && (keepBackground || editingDesign) : keepBackground || editingDesign)))
-    const preservePalette = sameTheme && !layoutCanvas && (editingBackground || editingText || editingCanvas
+    const editingPalette = draftValues && Object.hasOwn(draftValues, 'overrides')
+    const preservePalette = !editingPalette && sameTheme && !layoutCanvas && (editingBackground || editingText || editingCanvas
       || (effects !== undefined && typeof effects !== 'function'))
     const overrides = preservePalette ? current.overrides : selection.overrides
-    if (custom && !editingBackground && !editingDesign) await result(themes.put({ ...saved, overrides }))
+    if (editingPalette || (custom && !editingBackground && !editingDesign)) {
+      const updated = editingBackground || editingDesign ? await result(themes.get(selection.themeId)) : saved
+      if (updated || overrides) await result(themes.put({
+        id: selection.themeId, schemaVersion: 5, ...updated, overrides,
+        ...(editingPalette && { updatedAt: Date.now() }),
+      }))
+    }
     const applied = { ...selection, id: activeId, overrides, useBackground }
-    if (designParts.includes(draftPart)) await result(store('drafts').delete(draftId(selection.themeId, draftPart)))
+    for (const [part, value] of Object.entries(draftValues ?? {})) {
+      const id = draftId(selection.themeId, part)
+      const drafts = store('drafts')
+      const savedDraft = await result(drafts.get(id))
+      if (savedDraft && JSON.stringify(savedDraft.value) === JSON.stringify(value)) await result(drafts.delete(id))
+    }
     if (!sessionOnly) await result(settings.put(applied))
     return applied
   })
@@ -317,7 +343,7 @@ const newThemeId = () => 'theme:' + crypto.randomUUID()
 const newWorkspaceId = () => 'workspace:' + crypto.randomUUID()
 
 export async function saveThemeDraft(themeId, part, value) {
-  if (!isThemeId(themeId) || !designParts.includes(part)) throw new StudioError('saveError')
+  if (!isThemeId(themeId) || !editableThemeParts.includes(part)) throw new StudioError('saveError')
   const created = await transaction(['drafts', 'themes', 'assets'], 'readwrite', async (store) => {
     if (isCustomThemeId(themeId) && !await result(store('themes').getKey(themeId))) return
     const normalized = readDesignPart(part, value)
@@ -333,7 +359,7 @@ export async function saveThemeDraft(themeId, part, value) {
 }
 
 export async function discardThemeDrafts(themeId) {
-  await transaction(['drafts'], 'readwrite', (store) => Promise.all(designParts.map((part) =>
+  await transaction(['drafts'], 'readwrite', (store) => Promise.all(editableThemeParts.map((part) =>
     result(store('drafts').delete(draftId(themeId, part))))))
   publish('draft')
 }
@@ -411,18 +437,39 @@ export async function saveSharedThemeCopy(design, widgets) {
   return record
 }
 
-export async function createPhotoTheme(name, value, layout = defaultStarterLayout) {
+function personalLayoutsRange() {
+  return IDBKeyRange.bound('layout:', 'layout;')
+}
+
+export function listPersonalLayouts() {
+  return transaction(['studioSettings'], 'readonly', async (store) => {
+    const values = await result(store('studioSettings').getAll(personalLayoutsRange()))
+    return values.map(readPersonalLayout).filter(Boolean).sort((a, b) => b.createdAt - a.createdAt)
+  })
+}
+
+export async function savePersonalLayout(name, canvas) {
+  const entry = readPersonalLayout({ id: 'layout:' + crypto.randomUUID(), name, canvas, createdAt: Date.now() })
+  if (!entry) throw new StudioError('phaseNameRequired')
+  await transaction(['studioSettings'], 'readwrite', async (store) => {
+    const settings = store('studioSettings')
+    if (await result(settings.count(personalLayoutsRange())) >= personalLayoutLimit) throw new StudioError('personalLayoutLimit')
+    await result(settings.add(entry))
+  })
+  publish('layouts')
+}
+
+export async function createPhotoTheme(name, value, layout = defaultStarterLayout, overrides = null) {
   const background = readBackground(value)
   const ids = localPictureIds(background)
   if (ids.length === 0) throw new StudioError('selectImage')
   const id = newThemeId()
-  const canvas = starterCanvas(layout, true)
-  if (!canvas) throw new StudioError('saveError')
-  const theme = themeRecord({
-    canvas, background, name, presetId: defaultThemeId,
-  }, id)
-  if (!theme?.name) throw new StudioError('phaseNameRequired')
-  await transaction(['assets', 'themes'], 'readwrite', async (store) => {
+  await transaction(['assets', 'themes', 'studioSettings'], 'readwrite', async (store) => {
+    const personal = isPersonalLayoutId(layout) && readPersonalLayout(await result(store('studioSettings').get(layout)))
+    const canvas = personal ? personalLayoutCanvas(personal.canvas, true) : starterCanvas(layout, true)
+    if (!canvas) throw new StudioError('saveError')
+    const theme = themeRecord({ canvas, background, name, presetId: defaultThemeId, overrides }, id)
+    if (!theme?.name) throw new StudioError('phaseNameRequired')
     const keys = await Promise.all(ids.map((key) => result(store('assets').getKey(key))))
     if (keys.some((key) => key === undefined)) throw new StudioError('selectImage')
     await result(store('themes').add(theme))
@@ -436,7 +483,7 @@ export async function removeCustomTheme(id) {
     const saved = await result(store('themes').get(id))
     const active = await result(store('studioSettings').get(activeId))
     if (active?.themeId === id) await result(store('studioSettings').delete(activeId))
-    for (const part of designParts) await result(store('drafts').delete(draftId(id, part)))
+    for (const part of editableThemeParts) await result(store('drafts').delete(draftId(id, part)))
     for (const layer of readCanvas(saved?.canvas).layers) {
       if (layer.type === 'widget') await result(store('widgetData').delete(layer.id))
     }
@@ -486,6 +533,14 @@ export async function installStudioData(data, mode, copyName) {
         ['assetPreviews', { ...metadata, thumbnail }],
       ]
     })
+    const personalLayouts = data.personalLayouts ?? []
+    if (personalLayouts.length) {
+      const count = await result(store('studioSettings').count(personalLayoutsRange()))
+      if (count + personalLayouts.length > personalLayoutLimit) throw new StudioError('personalLayoutLimit')
+      for (const entry of personalLayouts) {
+        jobs.push(['studioSettings', { ...entry, id: replace ? entry.id : 'layout:' + crypto.randomUUID() }])
+      }
+    }
     for (const workspace of data.workspaces) {
       jobs.push(['workspaces', { ...workspace, id: workspaces.get(workspace.id) }])
     }
@@ -526,4 +581,5 @@ export async function installStudioData(data, mode, copyName) {
   })
   publish(mode === 'replace' ? 'restore' : 'library')
   if (mode !== 'replace' && data.assets.length) publish('assets')
+  if (mode !== 'replace' && data.personalLayouts?.length) publish('layouts')
 }

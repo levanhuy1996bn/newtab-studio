@@ -110,6 +110,12 @@ export function readTextLayers(value) {
       color: typeof item.color === 'string' && /^#[0-9a-f]{6}$/i.test(item.color) ? item.color.toLowerCase() : textDefaults.color,
       alignment: ['left', 'center', 'right'].includes(item.alignment) ? item.alignment : textDefaults.alignment,
       placement: item.placement === 'above' ? 'above' : 'below',
+      ...(Number.isFinite(item.position?.x) && Number.isFinite(item.position?.y) && {
+        position: {
+          x: Math.max(0, Math.min(100, item.position.x)),
+          y: Math.max(0, Math.min(100, item.position.y)),
+        },
+      }),
       shadow: typeof item.shadow === 'boolean' ? item.shadow : textDefaults.shadow,
       ...settings,
     })

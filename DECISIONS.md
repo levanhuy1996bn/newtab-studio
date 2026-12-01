@@ -2,6 +2,11 @@
 
 | Phạm vi | Quyết định và lý do |
 | --- | --- |
+| Chỉnh trực tiếp trên New Tab | Trình chỉnh dùng renderer New Tab cùng kích thước viewport. Bảng nổi giữ kích thước vùng nền và bố cục khi mở. Chữ tự do lưu phần trăm theo khung cảnh, còn chữ cũ giữ vị trí trên/dưới đồng hồ tới khi được kéo hoặc đổi vị trí. |
+| Chỉnh theme hợp nhất | Các phần nền, chữ, canvas, hiệu ứng và bảng màu dùng chung bản nháp đang mở. Áp dụng ghi các phần đã chỉnh và giữ các phần còn lại. Lịch đổi theme nằm trong Cài đặt vì áp dụng cho toàn bộ New Tab. |
+| Xem thử như New Tab | Popup và trình chỉnh Canvas mở dialog bằng renderer New Tab trên toàn vùng nội dung trình duyệt. Dialog đọc lựa chọn và bản nháp trong phiên. Áp dụng vẫn đi qua thao tác hiện có ở màn gốc. |
+| Phối màu từ ảnh | Lấy mẫu pixel trên máy và đưa ra ba lựa chọn. Bảng màu được chọn dùng `overrides` của theme cùng trường chữ tùy chọn. Theme và bản sao lưu cũ đọc theo cấu trúc cũ. |
+| Bố cục widget cá nhân | Lưu bản ghi `layout:` trong kho `studioSettings` hiện có và đưa vào bản sao lưu đầy đủ. Chỉ giữ widget đang hiện, hình học, thứ tự và vài thuộc tính trình bày. Theme tạo từ mẫu cấp ID widget mới và dùng nội dung mặc định. |
 | Liên kết chia sẻ | Bản chụp thiết kế đã làm sạch dùng ảnh đóng gói và widget mẫu. Supabase lưu token riêng với hạn 168 giờ, chỉ người tạo quản lý link. Cron xóa bản hết hạn mỗi 15 phút và giữ log của tác vụ trong 168 giờ. Cloudflare phục vụ tệp tĩnh và renderer New Tab dùng chung với extension. |
 | Thời tiết hiện tại theo vị trí | Sáu thành phố dùng chung một yêu cầu và một bộ nhớ đệm. Vị trí của tôi dùng tùy chọn và bộ nhớ đệm độc lập. Dữ liệu định vị cũ giữ giá trị hiện tại qua lần mở đầu. Dữ liệu theo giờ đã được bỏ khỏi giao diện và yêu cầu. |
 | Điều hướng trong xem trước | Giữ một dialog trong phiên xem. Thứ tự Trước và Tiếp theo lấy từ danh sách đã mở, tìm kiếm dùng catalog cùng theme cá nhân. Nạp lại phần chỉnh theo ID theme và chỉ ghi trạng thái New Tab khi áp dụng. |

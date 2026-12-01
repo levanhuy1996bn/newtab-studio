@@ -1,16 +1,17 @@
-import { useRef, useState } from 'react'
-import { ChevronDown, Download, FolderOpen, Link2, Plus, Share2, SlidersHorizontal, Upload } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { ChevronDown, Download, FolderOpen, Link2, Plus, Share2, Sparkle, Upload, X } from 'lucide-react'
 import { t } from './i18n.js'
 import { restoreStudioData } from './preferences.js'
 import { defaultWorkspaceId, isCustomThemeId } from './studioData.js'
 import { createTransfer, readTransfer } from './studioTransfer.js'
 import { discardThemeDrafts, removeCustomTheme, removeWorkspace, saveCustomTheme, saveWorkspace, StudioError } from './studioRepository.js'
-import { localized, themesById } from './themeCatalog.js'
+import { filterThemes, localized, themesById } from './themeCatalog.js'
 import { ThemeScene } from './ThemeScene.jsx'
 import { CloudSyncPanel } from './CloudSyncPanel.jsx'
 import { syncableTheme } from './cloudModel.js'
 import { shareAvailable } from './shareApi.js'
 import { ImportShareDialog, ShareThemeDialog } from './ShareDialogs.jsx'
+import { ThemeScheduleSettings } from './EffectsStudio.jsx'
 
 function download(blob, name) {
   const browserUrl = URL.createObjectURL(blob)
@@ -110,7 +111,60 @@ export function TransferPanel({ language }) {
   </section>
 }
 
-export function MyThemes({ activeTheme, active, library, language, onPreview, onEditor, applyTheme, navigate, initialShareToken, clearShareToken }) {
+function ThemeDetailsDialog({ form, setForm, language, library, workspaceName, busy, designs, error, onSave, onClose }) {
+  const dialog = useRef(null)
+  const [nameMissing, setNameMissing] = useState(false)
+  const title = form.kind === 'workspace' ? form.id ? 'phaseRename' : 'phaseNewWorkspace'
+    : form.kind === 'rename' ? 'phaseEditTheme' : 'phaseCopyCurrent'
+  const issue = nameMissing ? 'phaseNameRequired' : error
+  useLayoutEffect(() => {
+    const element = dialog.current
+    const trigger = document.activeElement
+    element.showModal()
+    return () => {
+      element.close()
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true })
+    }
+  }, [])
+  return <dialog className="theme-details-dialog" ref={dialog} aria-labelledby="theme-details-title"
+    onCancel={(event) => { event.preventDefault(); if (!busy) onClose() }}>
+    <form noValidate onSubmit={(event) => {
+      if (!form.name.trim()) {
+        event.preventDefault()
+        setNameMissing(true)
+        event.currentTarget.elements.namedItem('name').focus()
+      } else onSave(event)
+    }}>
+      <header>
+        <div><h2 id="theme-details-title">{t(title, language)}</h2>
+          {form.theme && <p className="studio-muted">{localized(form.theme.names, language)}</p>}
+        </div>
+        <button type="button" className="secondary-button theme-details-close" disabled={busy}
+          aria-label={t('closeForm', language)} onClick={onClose}><X size={17} aria-hidden="true" /></button>
+      </header>
+      <label className="text-field"><span>{t('phaseName', language)}</span>
+        <input name="name" className="photo-theme-name" required value={form.name} maxLength={60} autoFocus disabled={busy}
+          aria-invalid={nameMissing || undefined} aria-describedby={issue ? 'theme-details-error' : undefined}
+          onChange={(event) => { setNameMissing(false); setForm({ ...form, name: event.target.value }) }} />
+      </label>
+      {form.kind !== 'workspace' && <label className="text-field"><span>{t('phaseWorkspace', language)}</span>
+        <select value={form.workspaceId} disabled={busy}
+          onChange={(event) => setForm({ ...form, workspaceId: event.target.value })}>
+          {library.workspaces.map((item) => <option key={item.id} value={item.id}>{workspaceName(item)}</option>)}
+        </select>
+      </label>}
+      {form.theme && !syncableTheme(designs.get(form.theme.id) ?? form.theme) &&
+        <p className="studio-muted">{t('cloudUploadTheme', language)}</p>}
+      {issue && <p id="theme-details-error" className="error-message" role="alert">{t(issue, language)}</p>}
+      <div className="phase-actions theme-details-actions">
+        <button type="button" className="secondary-button" disabled={busy} onClick={onClose}>{t('cancel', language)}</button>
+        <button type="submit" className="primary-button" disabled={busy}>{t(busy ? 'working' : 'widgetSaveTab', language)}</button>
+      </div>
+    </form>
+  </dialog>
+}
+
+export function MyThemes({ activeTheme, active, library, language, onPreview, onEditor, applyTheme, navigate, initialShareToken, clearShareToken, query }) {
   const [workspace, setWorkspace] = useState(defaultWorkspaceId)
   const [form, setForm] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -128,10 +182,11 @@ export function MyThemes({ activeTheme, active, library, language, onPreview, on
   const selected = library.workspaces.find(({ id }) => id === workspace) ?? library.workspaces[0]
   const saved = new Set([...library.saved.map(({ id }) => id), ...library.drafts])
   const designs = new Map(library.saved.map((theme) => [theme.id, theme]))
-  const records = [
+  const themePalette = (theme) => active.themeId === theme.id ? active.overrides : designs.get(theme.id)?.overrides ?? theme.overrides
+  const records = filterThemes({ query }, [
     ...library.custom.filter((theme) => theme.workspaceId === selected.id),
     ...(selected.id === defaultWorkspaceId ? [...saved].map((id) => themesById.get(id)).filter(Boolean) : []),
-  ]
+  ])
 
   function chooseForm(kind, theme) {
     setError(null)
@@ -164,7 +219,7 @@ export function MyThemes({ activeTheme, active, library, language, onPreview, on
         await saveCustomTheme({
           ...(form.kind === 'rename' ? { id: form.theme.id } : { sourceId: form.theme.id }),
           workspaceId: form.workspaceId, name: form.name,
-          overrides: active.themeId === form.theme.id ? active.overrides : form.theme.overrides,
+          overrides: themePalette(form.theme),
         })
         setWorkspace(form.workspaceId)
       }
@@ -187,22 +242,7 @@ export function MyThemes({ activeTheme, active, library, language, onPreview, on
     })
   }
 
-  return <main id="main" tabIndex={-1} className="content-width background-studio phase-studio">
-    <header className="studio-heading">
-      <div><h1>{t('phaseThemes', language)}</h1><p>{t('phaseThemesHint', language)}</p></div>
-      <div className="phase-actions">
-        <button type="button" className="primary-button" disabled={busy} onClick={() => navigate('photo')}>
-          <Plus size={17} aria-hidden="true" /> {t('photoThemeNew', language)}
-        </button>
-        <button type="button" className="secondary-button" disabled={busy}
-          onClick={() => chooseForm('copy', activeTheme)}>{t('phaseCopyCurrent', language)}</button>
-        {shareAvailable && <button type="button" className="secondary-button" onClick={() => {
-          setShareSaved(false)
-          setImporting(true)
-        }}><Link2 size={16} aria-hidden="true" /> {t('shareImport', language)}</button>}
-      </div>
-    </header>
-
+  return <div className="personal-theme-library">
     <section className="studio-panel phase-panel">
       <div className="phase-actions">
         <label className="text-field"><span>{t('phaseWorkspace', language)}</span>
@@ -225,31 +265,25 @@ export function MyThemes({ activeTheme, active, library, language, onPreview, on
           </button>
         </>}
       </div>
+      <div className="phase-actions">
+        <button type="button" className="secondary-button" disabled={busy} onClick={() => chooseForm('copy', activeTheme)}>
+          {t('phaseCopyCurrent', language)}
+        </button>
+        {shareAvailable && <button type="button" className="secondary-button" onClick={() => {
+          setShareSaved(false)
+          setImporting(true)
+        }}><Link2 size={16} aria-hidden="true" /> {t('shareImport', language)}</button>}
+      </div>
       {deletion === selected.id && <p role="status">{t('phaseWorkspaceWarning', language)}</p>}
-      {form && <form className="phase-edit-form" onSubmit={save}>
-        <label className="text-field">{t('phaseName', language)}
-          <input required value={form.name} maxLength={60} autoFocus
-            onChange={(event) => setForm({ ...form, name: event.target.value })} />
-        </label>
-        {form.kind !== 'workspace' && <label className="text-field">{t('phaseWorkspace', language)}
-          <select value={form.workspaceId} onChange={(event) => setForm({ ...form, workspaceId: event.target.value })}>
-            {library.workspaces.map((item) => <option key={item.id} value={item.id}>{workspaceName(item)}</option>)}
-          </select>
-        </label>}
-        {form.theme && !syncableTheme(designs.get(form.theme.id) ?? form.theme) &&
-          <p className="studio-muted" role="status">{t('cloudUploadTheme', language)}</p>}
-        <div className="phase-actions">
-          <button className="primary-button" disabled={busy}>{t('widgetSaveTab', language)}</button>
-          <button type="button" className="secondary-button" disabled={busy} onClick={() => setForm(null)}>{t('cancel', language)}</button>
-        </div>
-      </form>}
-      {(error || library.error) && <p className="error-message" role="alert">{t(error || library.error, language)}</p>}
+      {form && <ThemeDetailsDialog {...{ form, setForm, language, library, workspaceName, busy, designs }}
+        error={error} onSave={save} onClose={() => { setForm(null); setError(null) }} />}
+      {((!form && error) || library.error) && <p className="error-message" role="alert">{t(error || library.error, language)}</p>}
     </section>
 
     {records.length ? <div className="phase-theme-list">
       {records.map((theme) => <article key={theme.id} className="studio-panel phase-panel">
         <div aria-hidden="true">
-          <ThemeScene theme={theme} background={(designs.get(theme.id) ?? theme).background} overrides={theme.overrides}
+          <ThemeScene theme={theme} background={(designs.get(theme.id) ?? theme).background} overrides={themePalette(theme)}
             className="phase-theme-preview" language={language} still />
         </div>
         <h2>{localized(theme.names, language)}</h2>
@@ -257,50 +291,48 @@ export function MyThemes({ activeTheme, active, library, language, onPreview, on
         {!syncableTheme(designs.get(theme.id) ?? theme) && <p className="studio-muted">{t('cloudUploadTheme', language)}</p>}
         {library.drafts.has(theme.id) && <p className="studio-muted">{t('phaseDraftSaved', language)}</p>}
         <div className="phase-actions">
+          <button type="button" className="primary-button" onClick={() => onEditor(theme.id)}>
+            <Sparkle size={16} aria-hidden="true" /> {t('editTheme', language)}
+          </button>
           <button type="button" className="secondary-button" onClick={() => onPreview(theme, records)}>{t('preview', language)}</button>
           {shareAvailable && <button type="button" className="secondary-button" onClick={() => setSharing(theme)}>
             <Share2 size={16} aria-hidden="true" /> {t('shareTheme', language)}
           </button>}
-          <div className="phase-editor-select">
-            <select className="secondary-button" aria-label={t('customize', language)}
-              value="" onChange={(event) => onEditor(theme.id, event.target.value)}>
-              <option value="" disabled>{t('customize', language)}</option>
-              {Object.entries({ studio: 'studio', text: 'textEditor', canvas: 'visualEditor', effects: 'effectTitle' })
-                .map(([id, label]) => <option key={id} value={id}>{t(label, language)}</option>)}
-            </select>
-            <SlidersHorizontal size={16} className="phase-editor-icon" aria-hidden="true" />
-            <ChevronDown size={15} className="phase-editor-chevron" aria-hidden="true" />
-          </div>
           <button type="button" className="secondary-button" disabled={busy} onClick={() => run(async () => {
-            if (await applyTheme(theme.id, theme.overrides ?? (active.themeId === theme.id ? active.overrides : null),
+            if (await applyTheme(theme.id, themePalette(theme),
               { keepBackground: true })) navigate('tab')
             else throw new Error('apply failed')
           })}>{t('apply', language)}</button>
-          <button type="button" className="secondary-button" disabled={busy}
-            onClick={() => chooseForm('copy', theme)}>{t('phaseDuplicate', language)}</button>
-          {library.drafts.has(theme.id) && <button type="button" className="secondary-button" disabled={busy} onClick={() => {
-            if (deletion === 'draft:' + theme.id) void run(async () => { await discardThemeDrafts(theme.id); setDeletion(null) })
-            else setDeletion('draft:' + theme.id)
-          }}>{t(deletion === 'draft:' + theme.id ? 'phaseConfirmDelete' : 'phaseDiscardDrafts', language)}</button>}
-          <button type="button" className="secondary-button" disabled={busy} onClick={() => run(async () => {
-            const file = await createTransfer(theme.id, localized(theme.names, language),
-              active.themeId === theme.id ? active.overrides : theme.overrides)
-            download(file, 'newtab-studio-theme.json')
-          })}>{t('phaseExportTheme', language)}</button>
-          {isCustomThemeId(theme.id) && <>
-            <button type="button" className="secondary-button" disabled={busy}
-              onClick={() => chooseForm('rename', theme)}>{t('phaseEditTheme', language)}</button>
-            <button type="button" className="secondary-button" disabled={busy}
-              onClick={() => remove(theme)}>{t(deletion === theme.id ? 'phaseConfirmDelete' : 'phaseDeleteTheme', language)}</button>
-          </>}
         </div>
+        <details className="theme-more-actions">
+          <summary>{t('themeMoreActions', language)}</summary>
+          <div className="phase-actions">
+            <button type="button" className="secondary-button" disabled={busy}
+              onClick={() => chooseForm('copy', theme)}>{t('phaseDuplicate', language)}</button>
+            {library.drafts.has(theme.id) && <button type="button" className="secondary-button" disabled={busy} onClick={() => {
+              if (deletion === 'draft:' + theme.id) void run(async () => { await discardThemeDrafts(theme.id); setDeletion(null) })
+              else setDeletion('draft:' + theme.id)
+            }}>{t(deletion === 'draft:' + theme.id ? 'phaseConfirmDelete' : 'phaseDiscardDrafts', language)}</button>}
+            <button type="button" className="secondary-button" disabled={busy} onClick={() => run(async () => {
+              const file = await createTransfer(theme.id, localized(theme.names, language),
+                themePalette(theme))
+              download(file, 'newtab-studio-theme.json')
+            })}>{t('phaseExportTheme', language)}</button>
+            {isCustomThemeId(theme.id) && <>
+              <button type="button" className="secondary-button" disabled={busy}
+                onClick={() => chooseForm('rename', theme)}>{t('phaseEditTheme', language)}</button>
+              <button type="button" className="secondary-button" disabled={busy}
+                onClick={() => remove(theme)}>{t(deletion === theme.id ? 'phaseConfirmDelete' : 'phaseDeleteTheme', language)}</button>
+            </>}
+          </div>
+        </details>
         {deletion === theme.id && <p role="status">{t('phaseThemeWarning', language)}</p>}
         {deletion === 'draft:' + theme.id && <p role="status">{t('phaseDraftWarning', language)}</p>}
       </article>)}
-    </div> : <p className="studio-muted">{t('phaseThemesEmpty', language)}</p>}
+    </div> : <p className="studio-muted">{t(query?.trim() ? 'empty' : 'phaseThemesEmpty', language)}</p>}
     {shareSaved && <p role="status">{t('shareSaved', language)}</p>}
     {sharing && <ShareThemeDialog theme={sharing} supported={syncableTheme(designs.get(sharing.id) ?? sharing)}
-      overrides={active.themeId === sharing.id ? active.overrides : sharing.overrides} language={language}
+      overrides={themePalette(sharing)} language={language}
       onClose={() => setSharing(null)} openSettings={() => { setSharing(null); navigate('settings') }} />}
     {importing && <ImportShareDialog initialToken={initialShareToken} language={language} onClose={closeImport}
       onSaved={() => { closeImport(); setWorkspace(defaultWorkspaceId); setShareSaved(true) }} onApply={async (copy) => {
@@ -309,7 +341,7 @@ export function MyThemes({ activeTheme, active, library, language, onPreview, on
         navigate('tab')
         return true
       }} />}
-  </main>
+  </div>
 }
 
 export function StudioSettings({ preferences, library, activeTheme }) {
@@ -343,6 +375,7 @@ export function StudioSettings({ preferences, library, activeTheme }) {
       <label className="text-checkbox"><input type="checkbox" checked={performanceMode}
         onChange={(event) => setPerformanceMode(event.target.checked)} />{t('performanceMode', language)}</label>
     </section>
+    <ThemeScheduleSettings preferences={preferences} customThemes={library.custom} />
     <CloudSyncPanel language={language} localThemes={localThemes} activeTheme={activeTheme}
       temporary={preferences.schedule.mode !== 'off'} />
     <TransferPanel language={language} />

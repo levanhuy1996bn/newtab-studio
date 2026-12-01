@@ -67,6 +67,24 @@ export function starterCanvas(layout, newIds = false) {
   })
 }
 
+export function personalLayoutCanvas(canvas, newIds = false) {
+  const saved = readCanvas(canvas)
+  const ids = new Map()
+  const layers = saved.layers.filter((layer) => layer.type === 'widget' && !layer.hidden)
+    .map(({ id, type, x, y, width, height, rotation, props: { kind, config, surface, surfaceOpacity } }) => {
+      const nextId = newIds ? crypto.randomUUID() : id
+      ids.set(id, nextId)
+      const layoutConfig = kind === 'links' ? { links: layoutLinks }
+        : kind === 'eventCountdown' ? { appearance: config.appearance } : undefined
+      return { id: nextId, type, x, y, width, height, rotation, props: { kind, surface, surfaceOpacity, config: layoutConfig } }
+    })
+  const { widgetLayout } = saved
+  return readCanvas({
+    clockManaged: true, layers,
+    widgetLayout: widgetLayout && { mode: widgetLayout.mode, order: widgetLayout.order?.map((id) => ids.get(id)) },
+  })
+}
+
 export function orderedWidgets(canvas) {
   const widgets = new Map((canvas?.layers ?? []).filter(({ type }) => type === 'widget').map((layer) => [layer.id, layer]))
   const ordered = []

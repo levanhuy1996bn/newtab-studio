@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readTransfer } from '../src/studioTransfer.js'
 import { remapDesign, themeRecord } from '../src/studioData.js'
+import { personalLayoutCanvas } from '../src/widgetLayouts.js'
 
 const theme = { id: 'theme:test', schemaVersion: 6, name: 'My theme', presetId: 'forest-hour', canvas: { layers: [] } }
 const manifest = { format: 'newtab-studio.theme', schemaVersion: 1, themes: [theme], assets: [] }
@@ -53,4 +54,47 @@ test('older backups can restore active widgets alongside discarded minute timers
   })
   assert.deepEqual(data.themes[0].canvas.layers.map(({ id }) => id), ['notes'])
   assert.deepEqual(data.widgets, [{ id: 'notes', kind: 'notes', value: { text: 'Saved note' } }])
+  assert.deepEqual(data.personalLayouts, [])
+})
+
+test('backup layouts preserve geometry and widget order without carrying personal widget settings', async () => {
+  const overrides = { base: '#203225', accent: '#D6CF8B', text: '#F9F6E9' }
+  const data = await parse({ ...backup, themes: [{ ...theme, overrides }],
+    personalLayouts: [{ id: 'layout:desk', name: 'Desk', canvas: {
+      layers: [
+        { id: 'countdown', type: 'widget', x: 240, width: 280,
+          props: { kind: 'eventCountdown', config: { title: 'Birthday', date: '2030-01-20', appearance: 'ring' } } },
+        { id: 'links', type: 'widget', props: { kind: 'links', config: { links: [{ url: 'https://private.invalid' }] } } },
+        { id: 'picture', type: 'image', props: { assetId: 'asset:private-photo' } },
+      ],
+      widgetLayout: { mode: 'auto', order: ['links', 'picture', 'countdown'] },
+    } }],
+  })
+  assert.equal(data.themes[0].overrides.text, '#f9f6e9')
+  const layout = data.personalLayouts[0].canvas
+  assert.deepEqual(layout.widgetLayout, { mode: 'auto', order: ['links', 'countdown'] })
+  const cloned = personalLayoutCanvas(layout, true)
+  const [countdown, links] = cloned.layers
+  assert.equal(cloned.layers.length, 2)
+  assert.deepEqual(cloned.widgetLayout.order, [links.id, countdown.id])
+  assert.notEqual(countdown.id, 'countdown')
+  assert.equal(countdown.x, 240)
+  assert.equal(countdown.width, 280)
+  assert.equal(countdown.props.config.title, '')
+  assert.equal(countdown.props.config.date, '')
+  assert.equal(countdown.props.config.appearance, 'ring')
+  assert.equal(links.props.config.links[0].label, 'YouTube')
+  assert.ok(links.props.config.links.every(({ url }) => !url.includes('private.invalid')))
+})
+
+test('backups keep editor palette drafts with the other theme draft parts', async () => {
+  const data = await parse({ ...backup, drafts: [
+    { id: theme.id + '|background', themeId: theme.id, part: 'background', value: { type: 'solid', color: '#223344' } },
+    { id: theme.id + '|overrides', themeId: theme.id, part: 'overrides',
+      value: { base: '#223344', accent: '#FFDDCC', text: '#FFFFFF' } },
+  ] })
+  assert.deepEqual(data.drafts.map(({ part, value }) => [part, value]), [
+    ['background', { type: 'solid', color: '#223344' }],
+    ['overrides', { base: '#223344', accent: '#ffddcc', text: '#ffffff' }],
+  ])
 })

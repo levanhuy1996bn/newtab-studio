@@ -18,10 +18,10 @@ export function useCanvasGesture(onCommit, canSnapTo = () => true) {
     session.current = null
   }, [])
 
-  function begin(event, mode, layers, selected, grid) {
+  function begin(event, mode, layers, selected, grid, frame) {
     if (event.button !== 0 || session.current || !selected.length) return
     const plane = planeRef.current
-    const rect = plane.getBoundingClientRect()
+    const rect = (frame ?? plane).getBoundingClientRect()
     const items = layers.filter((layer) => selected.includes(layer.id) && !layer.hidden && !layer.locked)
     if (!items.length || !rect.width) return
     event.preventDefault()
@@ -39,7 +39,8 @@ export function useCanvasGesture(onCommit, canSnapTo = () => true) {
     session.current = {
       mode, rect, point, layers, items, grid, plane, pointerId: event.pointerId, next: null,
       startX: event.clientX, startY: event.clientY,
-      others: layers.filter((layer) => !layer.hidden && !items.includes(layer) && canSnapTo(layer)),
+      others: layers.filter((layer) => !layer.hidden && !items.includes(layer) && canSnapTo(layer)
+        && (!frame || layer.type !== 'widget')),
       pivot: center(bounds(items)),
       detach() {
         window.removeEventListener('pointermove', move)

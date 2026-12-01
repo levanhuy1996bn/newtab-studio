@@ -1,7 +1,6 @@
-import { useThemeDraft } from './useThemeDraft.js'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import {
-  AlignCenter, ArrowDown, ArrowUp, Check, Circle, Copy, Diamond, Eye, EyeOff, Frame, Grid2X2,
+  AlignCenter, ArrowDown, ArrowUp, Circle, Copy, Diamond, Eye, EyeOff, Frame, Grid2X2,
   Download, Group, Image, LayoutTemplate, Lock, Redo2, Square, Trash2, Type, Undo2, Ungroup, Unlock,
 } from 'lucide-react'
 import { bundledPictures } from './background.js'
@@ -9,14 +8,12 @@ import { alignLayers, moveLayers } from './canvasGeometry.js'
 import { CanvasInspector, canvasLayerName } from './CanvasInspector.jsx'
 import { canvasHistory, canvasLimit, duplicateLayers, makeLayer, readCanvas, reorderLayers, tidyGroups, widgetAtLimit } from './canvasModel.js'
 import { t } from './i18n.js'
-import { listPictures, readThemeDesign, watchStudio } from './studioRepository.js'
+import { listPersonalLayouts, listPictures, watchStudio } from './studioRepository.js'
 import { localized } from './themeCatalog.js'
-import { Clock, ThemeScene } from './ThemeScene.jsx'
 import { useCanvasGesture } from './useCanvasGesture.js'
 import { exportLayout } from './layoutExport.js'
 import { insertPreset, insertWidget, layoutPresets, orderedWidgets } from './widgetLayouts.js'
 import { widgetKinds } from './widgetModel.js'
-import { WidgetFlow } from './Widgets.jsx'
 import { syncableTheme } from './cloudModel.js'
 
 const typeIcons = { rect: Square, ellipse: Circle, frame: Frame, sticker: Diamond, image: Image, text: Type }
@@ -126,26 +123,39 @@ function LayerList({ layers, selected, language, select, toggle, menu, disabled 
   )
 }
 
-function CanvasWorkspace({ theme, current, design, language, error, onApply, onApplied }) {
+export function VisualEditor({ theme, design, language, saving, active, onChange, onAddText, canAddText, children }) {
   const [history, dispatch] = useReducer(canvasHistory, { past: [], layers: design.canvas.layers, future: [] })
   const [widgetMode, setWidgetMode] = useState(design.canvas.widgetLayout?.mode ?? 'free')
   const [widgetOrder, setWidgetOrder] = useState(design.canvas.widgetLayout?.order ?? [])
   const [selection, setSelection] = useState([])
   const [grid, setGrid] = useState(false)
-  const [preview, setPreview] = useState(false)
-  const [saving, setSaving] = useState(false)
   const [addingImage, setAddingImage] = useState(false)
   const [addingWidgets, setAddingWidgets] = useState(false)
   const [placementIssue, setPlacementIssue] = useState(false)
   const [context, setContext] = useState(null)
+  const [personalLayouts, setPersonalLayouts] = useState([])
+  useEffect(() => {
+    if (!active || !addingWidgets) return
+    let alive = true
+    listPersonalLayouts().then((value) => { if (alive) setPersonalLayouts(value) }).catch(() => {
+      if (alive) setPlacementIssue('personalLayoutReadError')
+    })
+    return () => { alive = false }
+  }, [active, addingWidgets])
   const contextRef = useRef(null)
+  const fittedFrameRef = useRef(null)
 
   const { layers } = history
   const canvas = { ...design.canvas, layers, widgetLayout: { mode: widgetMode, order: widgetOrder } }
-  const draftStatus = useThemeDraft(theme.id, 'canvas', canvas)
+  const previousCanvas = useRef({ layers, widgetMode, widgetOrder })
+  useEffect(() => {
+    const previous = previousCanvas.current
+    if (previous.layers === layers && previous.widgetMode === widgetMode && previous.widgetOrder === widgetOrder) return
+    previousCanvas.current = { layers, widgetMode, widgetOrder }
+    onChange('canvas', { clockManaged: design.canvas.clockManaged, layers, widgetLayout: { mode: widgetMode, order: widgetOrder } })
+  }, [layers, widgetMode, widgetOrder, design.canvas.clockManaged, onChange])
   const widgetLayers = orderedWidgets(canvas)
   const widgets = widgetLayers.filter((layer) => !layer.hidden)
-  const flowPreview = preview && widgetMode === 'auto'
   const selected = selection.filter((id) => layers.some((layer) => layer.id === id))
   const selectionLayers = layers.filter((layer) => selected.includes(layer.id))
   const editableLayers = selectionLayers.filter((layer) => !layer.locked)
@@ -190,7 +200,7 @@ function CanvasWorkspace({ theme, current, design, language, error, onApply, onA
   }
 
   function add(type, props, name = '') {
-    if (full || preview || busy) return
+    if (full || busy) return
     const layer = makeLayer(type, layers.length, props ?? (type === 'text'
       ? { text: t('canvasNewText', language), color: '#fffdf4' } : undefined))
     commit([...layers, { ...layer, name }])
@@ -262,16 +272,15 @@ function CanvasWorkspace({ theme, current, design, language, error, onApply, onA
 
   useEffect(() => {
     function keydown(event) {
-      if (event.defaultPrevented || event.target instanceof Element && event.target.closest(editable)) return
+      if (!active || event.defaultPrevented || event.target instanceof Element && event.target.closest(editable)) return
       if (event.key === 'Escape') {
         if (!gesture.cancel()) {
           if (context) setContext(null)
-          else if (preview) setPreview(false)
           else setSelection([])
         }
         return
       }
-      if (preview || busy) return
+      if (busy) return
       const key = event.key.toLowerCase()
       const modified = event.metaKey || event.ctrlKey
       if (modified && (key === 'z' || key === 'y')) {
@@ -296,8 +305,12 @@ function CanvasWorkspace({ theme, current, design, language, error, onApply, onA
     return () => window.removeEventListener('keydown', keydown)
   })
 
-  const editor = preview || saving ? undefined : {
-    planeRef: gesture.planeRef,
+  function fittedFrame(ids) {
+    return layers.some((layer) => ids.includes(layer.id) && layer.type === 'widget') ? undefined : fittedFrameRef.current
+  }
+
+  const editor = !active || saving ? undefined : {
+    planeRef: gesture.planeRef, fittedFrameRef, choose, reorder: reorderDocked,
     selected, grid, guides: gesture.preview?.guides ?? {},
     onBlank(event) {
       if (event.button === 0 && event.target === event.currentTarget) {
@@ -315,25 +328,42 @@ function CanvasWorkspace({ theme, current, design, language, error, onApply, onA
       }
       const next = selected.includes(id) ? selected : choose(id)
       if (layers.find((layer) => layer.id === id)?.locked) return
-      gesture.begin(event, 'move', layers, next, grid)
+      gesture.begin(event, 'move', layers, next, grid, fittedFrame(next))
     },
     onHandle(event, mode) {
       event.stopPropagation()
-      gesture.begin(event, mode, layers, selected, grid)
+      gesture.begin(event, mode, layers, selected, grid, fittedFrame(selected))
     },
     onLostCapture: gesture.lostCapture, onMenu: openMenu,
   }
 
-  async function apply() {
-    if (busy) return
-    setSaving(true)
-    if (await onApply(theme.id, current?.overrides ?? theme.overrides ?? null, { canvas, draftPart: 'canvas' })) onApplied()
-    else setSaving(false)
-  }
-
-  const display = { layers: gesture.preview?.layers ?? layers }
+  const display = { ...canvas, layers: gesture.preview?.layers ?? layers }
   const contextLayer = layers.find((layer) => layer.id === context?.id)
-  const background = current ? current.background : design.background
+  const { background, textLayers, overrides } = design
+
+  function usePersonalLayout(id) {
+    const saved = personalLayouts.find((entry) => entry.id === id)?.canvas
+    if (!saved) return
+    const artwork = layers.filter((layer) => layer.type !== 'widget')
+    if (artwork.length + saved.layers.length > canvasLimit) {
+      setPlacementIssue('widgetNoSpace')
+      return
+    }
+    const previous = layers.filter((layer) => layer.type === 'widget')
+    const ids = new Map()
+    const widgets = saved.layers.map((layer) => {
+      const index = previous.findIndex((item) => item.props.kind === layer.props.kind)
+      const [existing] = index === -1 ? [] : previous.splice(index, 1)
+      const id = existing?.id ?? crypto.randomUUID()
+      ids.set(layer.id, id)
+      return { ...layer, id, props: existing ? { ...layer.props, config: existing.props.config } : layer.props }
+    })
+    commit([...artwork, ...widgets])
+    setWidgetMode(saved.widgetLayout?.mode ?? 'free')
+    setWidgetOrder((saved.widgetLayout?.order ?? []).map((id) => ids.get(id)))
+    setSelection([])
+    setPlacementIssue(false)
+  }
 
   function moveWidget(index, direction) {
     const earlier = widgets[index].id
@@ -341,10 +371,22 @@ function CanvasWorkspace({ theme, current, design, language, error, onApply, onA
     setWidgetOrder(widgetLayers.map(({ id }) => id === earlier ? later : id === later ? earlier : id))
   }
 
+  function reorderDocked(source, target) {
+    const order = widgetLayers.map(({ id }) => id)
+    const from = order.indexOf(source)
+    const to = order.indexOf(target)
+    if (source === target || from === -1 || to === -1) return
+    order.splice(from, 1)
+    order.splice(to, 0, source)
+    setWidgetMode('auto')
+    setWidgetOrder(order)
+    choose(source)
+  }
+
   function downloadLayout() {
     const payload = exportLayout({
-      themeId: theme.id, presetId: theme.presetId, overrides: current?.overrides ?? theme.overrides, background,
-      textLayers: current?.textLayers ?? design.textLayers, canvas, effects: design.effects,
+      themeId: theme.id, presetId: theme.presetId, overrides, background,
+      textLayers, canvas, effects: design.effects,
     })
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' }))
     const anchor = document.createElement('a')
@@ -354,28 +396,17 @@ function CanvasWorkspace({ theme, current, design, language, error, onApply, onA
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
-  return (
-    <>
-      <div className="studio-heading">
-        <div><h1>{t('visualEditor', language)}</h1><p>{localized(theme.names, language)}</p></div>
-        <div className="canvas-heading-actions">
-        <button className="secondary-button" type="button" disabled={busy} onClick={downloadLayout}>
-          <Download size={16} aria-hidden="true" /> {t('exportLayout', language)}
-        </button>
-        <button className="primary-button" type="button" disabled={busy} onClick={apply}>
-          <Check size={17} aria-hidden="true" /> {t(saving ? 'working' : 'applyCanvas', language)}
-        </button>
-        {draftStatus && <p className="studio-muted" role="status">{t(draftStatus, language)}</p>}
-        </div>
-      </div>
-      {error && <p role="alert" className="error-message">{t(error, language)}</p>}
+  const controls = active && <>
       {!syncableTheme({ id: theme.id, background, canvas }) &&
         <p className="studio-muted" role="status">{t('cloudUploadTheme', language)}</p>}
-      <div className="canvas-workspace" data-preview={preview}>
+      <div className="direct-layout-controls">
         <section className="canvas-stage-panel studio-panel" aria-label={t('canvasArea', language)}>
           <div className="canvas-toolbar">
-            {!preview && <div className="canvas-tools" role="group" aria-label={t('canvasTools', language)}>
-              {Object.entries(typeIcons).map(([type, Icon]) => (
+            <div className="canvas-tools" role="group" aria-label={t('canvasTools', language)}>
+              <Tool icon={Type} label={t('addText', language)} disabled={busy || !canAddText} action={onAddText}>
+                <span>{t('addText', language)}</span>
+              </Tool>
+              {Object.entries(typeIcons).filter(([type]) => type !== 'text').map(([type, Icon]) => (
                 <Tool key={type} icon={Icon} label={t('canvasAdd', language) + ' · ' + t('layer_' + type, language)}
                   disabled={full || busy} pressed={type === 'image' ? addingImage : undefined}
                   action={() => type === 'image' ? setAddingImage(!addingImage) : add(type)}>
@@ -386,21 +417,18 @@ function CanvasWorkspace({ theme, current, design, language, error, onApply, onA
                 pressed={addingWidgets} action={() => { setAddingWidgets(!addingWidgets); setPlacementIssue(false) }}>
                 <span>{t('widgetPicker', language)}</span>
               </Tool>
-            </div>}
+            </div>
             <div className="canvas-tools" role="group" aria-label={t('canvasViewTools', language)}>
-              <Tool icon={Undo2} label={t('undoCanvas', language)} disabled={preview || busy || !history.past.length}
+              <Tool icon={Undo2} label={t('undoCanvas', language)} disabled={busy || !history.past.length}
                 action={() => dispatch({ type: 'undo' })} />
-              <Tool icon={Redo2} label={t('redoCanvas', language)} disabled={preview || busy || !history.future.length}
+              <Tool icon={Redo2} label={t('redoCanvas', language)} disabled={busy || !history.future.length}
                 action={() => dispatch({ type: 'redo' })} />
-              <Tool icon={Grid2X2} label={t('canvasGrid', language)} disabled={preview || busy} pressed={grid}
+              <Tool icon={Grid2X2} label={t('canvasGrid', language)} disabled={busy} pressed={grid}
                 action={() => setGrid(!grid)} />
-              <Tool icon={preview ? EyeOff : Eye} label={t(preview ? 'endCanvasPreview' : 'previewCanvas', language)}
-                pressed={preview} disabled={busy} action={() => { setPreview(!preview); setContext(null) }}>
-                <span>{t(preview ? 'endCanvasPreview' : 'preview', language)}</span>
-              </Tool>
+              <Tool icon={Download} label={t('exportLayout', language)} disabled={busy} action={downloadLayout} />
             </div>
           </div>
-          <fieldset className="widget-layout-options" disabled={busy || preview}>
+          <fieldset className="widget-layout-options" disabled={busy}>
             <label className="text-field">
               <span>{t('widgetLayoutMode', language)}</span>
               <select value={widgetMode} onChange={(event) => setWidgetMode(event.target.value)}>
@@ -409,7 +437,7 @@ function CanvasWorkspace({ theme, current, design, language, error, onApply, onA
               </select>
             </label>
             {widgetMode === 'auto' && <p className="studio-muted">{t('widgetLayoutHint', language)}</p>}
-            {widgetMode === 'auto' && !preview && widgets.length > 0 &&
+            {widgetMode === 'auto' && widgets.length > 0 &&
               <ol className="widget-layout-order" aria-label={t('widgetLayoutOrder', language)}>
                 {widgets.map((layer, index) => {
                   const name = canvasLayerName(layer, language)
@@ -423,20 +451,22 @@ function CanvasWorkspace({ theme, current, design, language, error, onApply, onA
                 })}
               </ol>}
           </fieldset>
-          {addingImage && !preview && !full && !saving && <ImagePicker onAdd={(props, name) => add('image', props, name)} language={language} />}
-          {addingWidgets && !preview && <WidgetPicker language={language} onInsert={addWidgets} disabled={busy} />}
-          {addingWidgets && placementIssue && !preview && <p role="status" className="widget-placement-issue">{t(placementIssue, language)}</p>}
-          <ThemeScene theme={theme} overrides={current?.overrides} background={background}
-            textLayers={current?.textLayers ?? design.textLayers} canvas={display} canvasEditor={editor}
-            dockWidgets={flowPreview} language={language} className="canvas-workscene">
-            <Clock language={language} />
-          </ThemeScene>
-          {flowPreview && <WidgetFlow layers={widgets} language={language} />}
-          {!preview && <p className="studio-muted canvas-instructions">
+          {addingImage && !full && !saving && <ImagePicker onAdd={(props, name) => add('image', props, name)} language={language} />}
+          {addingWidgets && personalLayouts.length > 0 && <label className="text-field personal-layout-select">
+            <span>{t('personalLayouts', language)}</span>
+            <select aria-label={t('personalLayouts', language)} value="" disabled={busy}
+              onChange={(event) => usePersonalLayout(event.target.value)}>
+              <option value="" disabled>{t('chooseSavedLayout', language)}</option>
+              {personalLayouts.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+            </select>
+          </label>}
+          {addingWidgets && <WidgetPicker language={language} onInsert={addWidgets} disabled={busy} />}
+          {addingWidgets && placementIssue && <p role="status" className="widget-placement-issue">{t(placementIssue, language)}</p>}
+          <p className="studio-muted canvas-instructions">
             {t(full ? 'canvasLimit' : 'canvasInstructions', language)}
-          </p>}
+          </p>
         </section>
-        {!preview && <aside className="canvas-sidebar">
+        <aside className="canvas-sidebar">
           <fieldset className="canvas-sidebar-tools studio-panel" disabled={busy}
             aria-label={t('canvasLayerActions', language)}>
             <div className="canvas-tools">
@@ -463,9 +493,9 @@ function CanvasWorkspace({ theme, current, design, language, error, onApply, onA
             toggle={toggle} menu={openMenu} disabled={busy} />
           <CanvasInspector key={primary?.id} layer={primary} language={language}
             update={(patch) => update(primary.id, patch)} disabled={busy} />
-        </aside>}
+        </aside>
       </div>
-      {contextLayer && !preview && <div className="canvas-menu" ref={contextRef} style={{ left: context.x, top: context.y }}
+      {contextLayer && <div className="canvas-menu" ref={contextRef} style={{ left: context.x, top: context.y }}
         role="group" aria-label={t('canvasLayerActions', language)}>
         {[
           [contextLayer.hidden ? 'showLayer' : 'hideLayer', () => toggle(context.id, 'hidden')],
@@ -478,28 +508,5 @@ function CanvasWorkspace({ theme, current, design, language, error, onApply, onA
         ))}
       </div>}
     </>
-  )
-}
-
-export function VisualEditor(props) {
-  const { theme, language } = props
-  const [design, setDesign] = useState(null)
-  const [failed, setFailed] = useState(false)
-  useEffect(() => {
-    let alive = true
-    readThemeDesign(theme.id, 'canvas').then((saved) => { if (alive) setDesign(saved) })
-      .catch(() => { if (alive) setFailed(true) })
-    return () => { alive = false }
-  }, [theme.id])
-
-  return (
-    <main id="main" tabIndex={-1} className="background-studio visual-editor content-width">
-      {design ? <CanvasWorkspace {...props} design={design} /> : <>
-        <div className="studio-heading"><h1>{t('visualEditor', language)}</h1></div>
-        <p role={failed ? 'alert' : 'status'} className={failed ? 'error-message' : 'studio-muted'}>
-          {t(failed ? 'readError' : 'canvasLoading', language)}
-        </p>
-      </>}
-    </main>
-  )
+  return children({ canvas: display, editor, controls, dragging: Boolean(gesture.preview) })
 }
