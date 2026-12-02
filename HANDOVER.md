@@ -1,5 +1,9 @@
 # Bàn giao phiên làm việc
 
+## 02/12/2026 · Chuẩn bị gói 1.6.0
+
+- Đồng bộ phiên bản 1.6.0 trong package, lockfile, manifest nguồn và manifest sau build. `npm run check` đạt 69 bài. Kiểm tra Chrome New Tab đạt với bản build mới. Có thể chạy `npm run package` để đóng ZIP.
+
 ## 02/12/2026 · reCAPTCHA cho form Contact
 
 - Phase 9, hỗ trợ web. `web/contactCaptcha.js` chạy reCAPTCHA v3 khi bấm Send request. `web/contactWorker.js` xác minh ở Worker, sau đó tạo ticket qua Supabase. `docs/supabase/support-recaptcha.sql` thu hồi quyền tạo ticket trực tiếp. Trang theo dõi và nhắn lại tiếp tục dùng link riêng và không tải reCAPTCHA.

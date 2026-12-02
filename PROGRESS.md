@@ -1,5 +1,9 @@
 # Tiến độ
 
+## 2026-12-02 · Tăng phiên bản lên 1.6.0
+
+- Package, lockfile và hai manifest đều là 1.6.0. Changelog ghi các thay đổi về Mango PRO, hộp thư Hỗ trợ, phản hồi qua link ticket và reCAPTCHA cho Contact. `npm run check` đạt 69 bài. Hồi quy Chrome New Tab đạt.
+
 ## 2026-12-02 · reCAPTCHA v3 cho ticket mới
 
 - Contact tải Google khi gửi ticket mới. Cloudflare Worker xác minh trước khi ghi Supabase. Mở link và nhắn lại trong ticket giữ luồng hiện tại. Chính sách tiếng Anh và tiếng Việt mô tả xác minh.
