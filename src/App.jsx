@@ -1,11 +1,11 @@
 import { NewTab } from './NewTab.jsx'
 import { NewTabPreview } from './NewTabPreview.jsx'
 import { WidgetFlow } from './Widgets.jsx'
-import { shareAvailable } from './shareApi.js'
+import { previewOrigin, shareAvailable } from './shareApi.js'
 import { validShareToken } from './themeShare.js'
 import { createPortal } from 'react-dom'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { ArrowRight, Check, Focus, FolderOpen, Globe2, Heart, Image, LayoutGrid, Maximize, Monitor, Search, Settings2, Share2, SlidersHorizontal, Sparkle, SquarePlus, X } from 'lucide-react'
+import { ArrowRight, Check, Focus, FolderOpen, Globe2, Heart, Image, LayoutGrid, LockKeyhole, Maximize, Monitor, Search, Settings2, Share2, SlidersHorizontal, Sparkle, SquarePlus, X } from 'lucide-react'
 import { t, resultCount } from './i18n.js'
 import { connectPreferences, usePreferences } from './preferences.js'
 import { categories, defaultThemeId, filterThemes, galleryCategories, localized, themes, themesById } from './themeCatalog.js'
@@ -17,18 +17,25 @@ import { defaultStarterLayout, isDefaultClockPosition, orderedWidgets, starterCa
 import { LayoutPicker } from './LayoutPicker.jsx'
 import { motionAttributes, useMotionPreference } from './SceneEffects.jsx'
 import { TabWidgetEditor } from './TabWidgetEditor.jsx'
-import { connectCloudSync } from './cloudSync.js'
+import { connectCloudSync, signInMango, useCloudSync } from './cloudSync.js'
 import { useThemeLibrary } from './useThemeLibrary.js'
 import { hasEffectChoice, liveWallpaperEnabled, readEffects, suggestedEffects, supportsLiveWallpaper } from './effects.js'
 import { LiveWallpaperControl, SuggestedEffects } from './WeatherEffectControls.jsx'
 import { ThemePreviewDialog } from './ThemePreviewDialog.jsx'
 import { syncableTheme } from './cloudModel.js'
 import { communityAvailable } from './communityApi.js'
+import { pictureIds } from './background.js'
+import { isProWallpaper, loadProWallpaper, proThemeIds } from './proWallpapers.js'
+import { ProWallpapers, useProAccount, useProWallpaper } from './ProWallpapers.jsx'
+import { cloudAvailable, readCloudSession } from './cloudAuth.js'
 
 const MyThemes = lazy(() => import('./MyThemes.jsx').then((module) => ({ default: module.MyThemes })))
 const ShareThemeDialog = lazy(() => import('./ShareDialogs.jsx').then((module) => ({ default: module.ShareThemeDialog })))
 const StudioSettings = lazy(() => import('./MyThemes.jsx').then((module) => ({ default: module.StudioSettings })))
 const CommunityGallery = lazy(() => import('./Community.jsx').then((module) => ({ default: module.CommunityGallery })))
+const proThemes = proThemeIds.map((id) => themesById.get(id))
+const builtInThemes = [...themes.filter((theme) => !isProWallpaper(theme.wallpaper?.assetId)), ...proThemes]
+const gallerySections = ['builtIn', 'personal', ...(communityAvailable ? ['community'] : []), 'pro']
 
 function Header({ page, setPage, language, setLanguage, ready }) {
   return (
@@ -65,6 +72,7 @@ function ThemeCard({ theme, active, favorite, onFavorite, onPreview, language })
       <button className="card-open" aria-label={`${t('preview', language)} · ${name}`} onClick={onPreview}>
         <ThemeScene theme={theme} overrides={active?.overrides} background={active?.background}
           className="card-scene" still>
+          {isProWallpaper(theme.wallpaper?.assetId) && <span className="pro-theme-badge"><span aria-hidden="true">★</span> PRO</span>}
           <span className="card-preview-action">{t('preview', language)} <ArrowRight size={14} aria-hidden="true" /></span>
         </ThemeScene>
         <span className="card-meta">
@@ -96,6 +104,9 @@ function ThemePreview({ theme, active, language, motion, focusMode, performanceM
   const [liveWallpaper, setLiveWallpaper] = useState(undefined)
   const [wallpaperOnlyPreview, setWallpaperOnlyPreview] = useState(false)
   const [fullPreview, setFullPreview] = useState(false)
+  const [signInAttempted, setSignInAttempted] = useState(false)
+  const accountBusy = useCloudSync((state) => state.busy)
+  const accountError = useCloudSync((state) => state.error)
   const isActive = theme.id === active.themeId
   const previewDesign = isActive ? active : savedDesign
   const hasOwnLayout = isActive || savedDesign?.hasOwnLayout
@@ -105,6 +116,12 @@ function ThemePreview({ theme, active, language, motion, focusMode, performanceM
   const autoArrange = canvas?.widgetLayout?.mode === 'auto'
   const sceneClock = !starter && !autoArrange && canvas?.layers.find((layer) => !layer.hidden && isDefaultClockPosition(layer))
   const background = isActive ? active.background : savedDesign?.background
+  const proPicture = [theme.wallpaper?.assetId, ...pictureIds(background)].find(isProWallpaper)
+  const pro = useProWallpaper(proPicture)
+  const account = useProAccount()
+  const proBlocked = Boolean(proPicture && pro.status !== 'ready')
+  const proLocked = proBlocked && pro.status === 'locked'
+  const showProSignIn = proLocked && account === null && cloudAvailable()
   const visualBackground = !background || background.type === 'preset' ? theme.wallpaper : background
   const liveSupported = supportsLiveWallpaper(visualBackground)
   const suggestion = savedDesign && !savedDesign.hasOwnEffects && suggestedEffects(visualBackground)
@@ -151,13 +168,32 @@ function ThemePreview({ theme, active, language, motion, focusMode, performanceM
 
   return (
     <>
-      {shareSlot && createPortal(
+      {shareSlot && !proBlocked && createPortal(
         <button type="button" className="preview-nav-button preview-share-button" aria-haspopup="dialog"
           disabled={saving || !savedDesign || (!isActive && savedDesign.readFailed)} onClick={() => onShare(theme, {
             background, canvas, effects, textLayers: previewDesign?.textLayers,
           }, overrides)}><Share2 size={16} aria-hidden="true" /> {t('shareAction', language)}</button>,
         shareSlot,
       )}
+      {proBlocked && <div className="pro-theme-notice pro-preview-notice" data-state={pro.status}>
+        <LockKeyhole size={19} className="pro-notice-icon" aria-hidden="true" />
+        <div role="status" className="pro-notice-copy">
+          <strong>{t(proLocked ? 'proWallpaperRequiredTitle'
+            : pro.status === 'error' ? 'proWallpaperErrorTitle' : 'proWallpaperChecking', language)}</strong>
+          {proLocked && <p>{t(showProSignIn ? 'proWallpaperSignInHint' : 'proWallpaperUpgradeHint', language)}</p>}
+          {pro.status === 'error' && <p>{t('proWallpaperUnavailable', language)}</p>}
+        </div>
+        {proLocked && (showProSignIn || previewOrigin) && <div className="pro-notice-actions">
+          {showProSignIn && <button type="button" className="primary-button" disabled={accountBusy}
+            onClick={() => { setSignInAttempted(true); void signInMango() }}>
+            {t(signInAttempted && accountBusy ? 'working' : 'proWallpaperSignIn', language)}
+          </button>}
+          {previewOrigin && <a className={showProSignIn ? 'secondary-button' : 'primary-button'} href={previewOrigin + '/pro'}
+            target="_blank" rel="noreferrer">{t('proWallpaperLearn', language)}</a>}
+        </div>}
+        {showProSignIn && signInAttempted && accountError &&
+          <p className="error-message" role="alert">{t(accountError, language)}</p>}
+      </div>}
       <div {...motionAttributes(effects, previewMotion)}>
         <ThemeScene theme={theme} overrides={overrides} background={background}
           textLayers={textLayers} canvas={displayedCanvas} dockWidgets={autoArrange}
@@ -181,13 +217,13 @@ function ThemePreview({ theme, active, language, motion, focusMode, performanceM
           <Maximize size={16} aria-hidden="true" /> {t('viewAsNewTab', language)}
         </button>
       </div>
-      {suggestion && <SuggestedEffects suggestion={suggestion} draft={effectDraft} skipped={effectsSkipped}
+      {suggestion && !proBlocked && <SuggestedEffects suggestion={suggestion} draft={effectDraft} skipped={effectsSkipped}
         disabled={saving} {...{ language, motion }} onChange={setEffectDraft}
         onPreview={() => { setEffectDraft(suggestion); setEffectsSkipped(false); setLiveWallpaper(undefined) }}
         onSkip={() => { setEffectDraft(null); setEffectsSkipped(true); setLiveWallpaper(undefined) }} />}
       <LayoutPicker value={layout} onChange={setPicked} language={language}
         showCurrent={hasOwnLayout} disabled={saving || !savedDesign}>
-        <button type="button" className="primary-button starter-apply" disabled={saving || !savedDesign || alreadyApplied} onClick={apply}>
+        <button type="button" className="primary-button starter-apply" disabled={saving || !savedDesign || alreadyApplied || proBlocked} onClick={apply}>
           <Check size={17} aria-hidden="true" />
           {t(alreadyApplied ? 'applied' : starter && savedDesign?.hasOwnLayout
             ? 'starterApplyCopy' : scheduled ? 'scheduleApplySession' : 'apply', language)}
@@ -208,7 +244,7 @@ function ThemePreview({ theme, active, language, motion, focusMode, performanceM
         active={{ overrides, background, textLayers, effects, canvas: displayedCanvas }}
         focusMode={focusMode || showOnlyWallpaper} onClose={() => setFullPreview(false)} />}
       <div className="dialog-footer">
-        <button className="secondary-button" disabled={saving} onClick={() => onEdit(theme.id)}>
+        <button className="secondary-button preview-edit-theme" disabled={saving || proBlocked} onClick={() => onEdit(theme.id)}>
           <Sparkle size={16} aria-hidden="true" /> {t('editTheme', language)}
         </button>
       </div>
@@ -220,12 +256,30 @@ function Gallery({ active, favorites, language, openPreview, toggleFavorite, onC
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
   const [favoritesOnly, setFavoritesOnly] = useState(false)
-  const results = filterThemes({ query, category, favorites, favoritesOnly })
+  const proOnly = section === 'pro'
+  const results = filterThemes({ query, category: proOnly ? 'all' : category, favorites, favoritesOnly: !proOnly && favoritesOnly },
+    proOnly ? proThemes : builtInThemes)
+  const firstPro = results.findIndex((theme) => isProWallpaper(theme.wallpaper?.assetId))
+  const freeResults = firstPro < 0 ? results : results.slice(0, firstPro)
+  const proResults = firstPro < 0 ? [] : results.slice(firstPro)
 
   function clearFilters() {
     setQuery('')
-    setCategory('all')
-    setFavoritesOnly(false)
+    if (!proOnly) {
+      setCategory('all')
+      setFavoritesOnly(false)
+    }
+  }
+
+  function renderGrid(items) {
+    return <div className="theme-grid grid gap-5">
+      {items.map((theme) => (
+        <ThemeCard key={theme.id} theme={theme} language={language}
+          active={active.themeId === theme.id ? active : null}
+          favorite={favorites.has(theme.id)} onFavorite={() => toggleFavorite(theme.id)}
+          onPreview={() => openPreview(theme, results)} />
+      ))}
+    </div>
   }
 
   return (
@@ -238,10 +292,13 @@ function Gallery({ active, favorites, language, openPreview, toggleFavorite, onC
       </div>
       <div className="theme-library-toolbar">
         <div className="theme-section-tabs" role="group" aria-label={t('gallery', language)}>
-          {(communityAvailable ? ['builtIn', 'personal', 'community'] : ['builtIn', 'personal']).map((id) => <button key={id} type="button" aria-pressed={section === id} onClick={() => {
+          {gallerySections.map((id) => <button key={id} type="button" aria-pressed={section === id} onClick={() => {
             setSection(id)
             setQuery('')
-          }}>{t('library_' + id, language)}</button>)}
+          }}>
+            {id === 'pro' && <span className="gallery-pro-star" aria-hidden="true">★</span>}
+            {t('library_' + id, language)}
+          </button>)}
         </div>
         <div className="gallery-actions">
           <label className="search-field">
@@ -258,7 +315,7 @@ function Gallery({ active, favorites, language, openPreview, toggleFavorite, onC
       {section === 'personal' ? personal(query) : section === 'community'
         ? <CommunityGallery {...{ query, language }} onApply={onCommunityApply} />
         : <>
-      <div className="gallery-toolbar">
+      {!proOnly && <div className="gallery-toolbar">
         <div className="filters flex flex-wrap items-center gap-2" role="group" aria-label={t('filters', language)}>
           <button className="chip" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>
             {t('all', language)}
@@ -272,17 +329,16 @@ function Gallery({ active, favorites, language, openPreview, toggleFavorite, onC
         <button className="chip favorite-filter" aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly(!favoritesOnly)}>
           <Heart size={16} fill={favoritesOnly ? 'currentColor' : 'none'} aria-hidden="true" /> {t('favorites', language)}
         </button>
-      </div>
-      <p className="results-count" role="status">{resultCount(results.length, language)}</p>
+      </div>}
+      <p className="results-count" role="status">{resultCount(results.length, language, proOnly)}</p>
       {results.length > 0
-        ? <div className="theme-grid grid gap-5">
-          {results.map((theme) => (
-            <ThemeCard key={theme.id} theme={theme} language={language}
-              active={active.themeId === theme.id ? active : null}
-              favorite={favorites.has(theme.id)} onFavorite={() => toggleFavorite(theme.id)}
-              onPreview={() => openPreview(theme, results)} />
-          ))}
-        </div>
+        ? proOnly ? renderGrid(proResults) : <>
+          {freeResults.length > 0 && renderGrid(freeResults)}
+          {proResults.length > 0 && <section className="gallery-pro-group" aria-labelledby="gallery-pro-heading">
+            <h2 id="gallery-pro-heading"><span className="gallery-pro-star" aria-hidden="true">★</span> {t('library_pro', language)}</h2>
+            {renderGrid(proResults)}
+          </section>}
+        </>
         : <div className="empty-state">
           <Search size={24} aria-hidden="true" />
           <p>{t('empty', language)}</p>
@@ -352,8 +408,12 @@ function TabRail({ language, focusMode, onFocus, showResume, onResume, onCustomi
 }
 
 export function App() {
+  return <ProWallpapers><StudioApp /></ProWallpapers>
+}
+
+function StudioApp() {
   const preferences = usePreferences()
-  const { ready, language, active, favorites, error, setLanguage, toggleFavorite, applyTheme,
+  const { ready, language, active, favorites, error, setLanguage, toggleFavorite, applyTheme: saveTheme,
     focusMode, performanceMode, setFocusMode, tabSelection, schedule, resumeSchedule, restoreEpoch } = preferences
   const library = useThemeLibrary()
   const motion = useMotionPreference(performanceMode)
@@ -368,6 +428,7 @@ export function App() {
   const [editorThemeId, setEditorThemeId] = useState(null)
   const [editorOrigin, setEditorOrigin] = useState('tab')
   const [widgetThemeId, setWidgetThemeId] = useState(null)
+  const [proError, setProError] = useState(null)
   const widgetButton = useRef(null)
   const findTheme = (id) => themesById.get(id) ?? library.custom.find((theme) => theme.id === id)
   const activeTheme = findTheme(active.themeId) ?? themesById.get(defaultThemeId)
@@ -407,11 +468,13 @@ export function App() {
   }
 
   function openPreview(theme, sequence = themes) {
+    setProError(null)
     const index = sequence.findIndex(({ id }) => id === theme.id)
     setPreview({ theme, sequence: index === -1 ? [theme, ...sequence] : sequence, index: Math.max(0, index) })
   }
 
   function selectPreview(theme) {
+    setProError(null)
     setPreview((current) => {
       if (!current) return current
       const index = current.sequence.findIndex(({ id }) => id === theme.id)
@@ -429,6 +492,35 @@ export function App() {
   }
 
   const isTab = page === 'tab' && ready
+  const activeProPicture = [
+    activeTheme.wallpaper?.assetId, ...pictureIds(active.background),
+  ].find(isProWallpaper)
+  const activePro = useProWallpaper(isTab ? activeProPicture : null)
+  const activeProBlocked = isTab && Boolean(activeProPicture) && activePro.status !== 'ready'
+  async function applyTheme(id, overrides, changes) {
+    setProError(null)
+    try {
+      const theme = findTheme(id)
+      const background = changes?.background === undefined ? (await readThemePreview(id)).background : changes.background
+      const ids = [...new Set([theme?.wallpaper?.assetId, ...pictureIds(background)].filter(isProWallpaper))]
+      if (ids.length) {
+        const session = cloudAvailable() ? await readCloudSession() : null
+        for (const image of ids) {
+          const result = await loadProWallpaper(session?.userId, image)
+          if (result.status !== 'ready') throw new StudioError(
+            result.status === 'locked' ? 'proWallpaperLocked' : 'proWallpaperUnavailable')
+        }
+        const current = await readCloudSession()
+        if (current?.userId !== session.userId || current.loginId !== session.loginId) {
+          throw new StudioError('proWallpaperLocked')
+        }
+      }
+    } catch (failure) {
+      setProError(failure instanceof StudioError ? failure.code : 'proWallpaperUnavailable')
+      return false
+    }
+    return saveTheme(id, overrides, changes)
+  }
   const widgetEditing = isTab && !focusMode && widgetThemeId === activeTheme.id
   useEffect(() => {
     if (widgetThemeId && widgetThemeId !== activeTheme.id) setWidgetThemeId(null)
@@ -448,7 +540,11 @@ export function App() {
         ? { ...layer, props: { ...layer.props, config } } : layer) }
     } })
   }
-  const tabProps = { theme: activeTheme, active, language, motion, focusMode, saveCountdown }
+  const tabProps = {
+    theme: activeProBlocked ? { ...activeTheme, wallpaper: null } : activeTheme,
+    active: activeProBlocked && pictureIds(active.background).some(isProWallpaper) ? { ...active, background: null } : active,
+    language, motion, focusMode, saveCountdown,
+  }
   const openPhotoStudio = () => navigate('photo')
   return (
     <div className={isTab ? (focusMode ? 'immersive-tab focus-tab' : 'immersive-tab') : undefined}
@@ -464,8 +560,13 @@ export function App() {
         showResume={Boolean(tabSelection && schedule.mode !== 'off')} onResume={resumeSchedule} onNavigate={navigate}
         onCustomize={() => openEditor(activeTheme.id)} onLanguage={() => setLanguage(language === 'en' ? 'vi' : 'en')} />
         : page !== 'editor' && <Header page={page} setPage={navigate} language={language} setLanguage={setLanguage} ready={ready} />}
-      {error && !preview && (page === 'tab' || page === 'gallery')
-        && <p className="error-banner error-message content-width" role="alert">{t(error, language)}</p>}
+      {(error || proError) && !preview && (page === 'tab' || page === 'gallery')
+        && <p className="error-banner error-message content-width" role="alert">{t(proError ?? error, language)}</p>}
+      {activeProBlocked && activePro.status !== 'loading' && !focusMode &&
+        <div className="pro-theme-notice pro-tab-notice">
+          <p role="status">{t(activePro.status === 'error' ? 'proWallpaperUnavailable' : 'proWallpaperActiveLocked', language)}</p>
+          <button type="button" className="secondary-button" onClick={() => navigate('builtIn')}>{t('gallery', language)}</button>
+        </div>}
       <Suspense fallback={<main id="main" className="content-width loading" role="status">{t('loading', language)}</main>}>
       {!ready
         ? <main id="main" tabIndex={-1} className="content-width loading" role="status">{t('loading', language)}</main>
@@ -478,7 +579,7 @@ export function App() {
           : page === 'settings' ? <StudioSettings {...{ preferences, library, activeTheme }} />
           : page === 'photo' ? <PhotoThemeStudio language={language} onCreated={() => navigate('themes')} />
           : page === 'editor' ? <ThemeEditor key={editorKey} theme={editorTheme} current={editorActive}
-            {...{ language, motion, performanceMode, focusMode, error }}
+            {...{ language, motion, performanceMode, focusMode }} error={proError ?? error}
             onApply={applyTheme} onApplied={() => navigate('tab')} onExit={() => navigate(editorOrigin)} />
           : <Gallery {...{ active, favorites, language, openPreview, toggleFavorite }} onCreatePhoto={openPhotoStudio}
             section={librarySection} setSection={setLibrarySection}
@@ -494,7 +595,7 @@ export function App() {
       {preview && <ThemePreviewDialog {...preview} language={language} customThemes={library.custom}
         allowShare={shareAvailable} onClose={() => setPreview(null)} onSelect={selectPreview}>
         {({ saving, setSaving, close, shareSlot }) => <ThemePreview key={preview.theme.id} theme={preview.theme}
-          {...{ active, language, motion, focusMode, performanceMode, saving, setSaving, tabSelection, error, shareSlot }}
+          {...{ active, language, motion, focusMode, performanceMode, saving, setSaving, tabSelection, shareSlot }} error={proError ?? error}
           scheduled={schedule.mode !== 'off'}
           onClose={close} onApply={applyTheme} onApplied={() => navigate('tab')} onEdit={openEditor} onShare={shareTheme} />}
       </ThemePreviewDialog>}

@@ -5,11 +5,15 @@ import { SharedThemeScene } from '../src/SharedThemeScene.jsx'
 import { loadSharedTheme } from '../src/shareApi.js'
 import { sharedThemeName, tokenFromShareLink } from '../src/themeShare.js'
 import { t } from '../src/i18n.js'
+import { proInfoPages } from './ProFooter.jsx'
 import '../src/styles.css'
 
 const extensionId = __SHARE_EXTENSION_ID__
 const store = 'https://chromewebstore.google.com/detail/' + extensionId
 const Admin = lazy(() => import('./Admin.jsx'))
+const Pro = lazy(() => import('./Pro.jsx'))
+const ProInfoPage = lazy(() => import('./ProInfoPage.jsx'))
+const ProSupportTicket = lazy(() => import('./ProSupportTicket.jsx'))
 
 function contactMango(type, token) {
   return new Promise((resolve) => {
@@ -113,8 +117,11 @@ function SharePreview() {
 }
 
 const adminRoute = location.pathname === '/admin' || location.pathname.startsWith('/admin/')
-createRoot(document.getElementById('root')).render(adminRoute
-  ? <Suspense fallback={<main className="share-landing" role="status">
-      {t('loading', navigator.language.toLowerCase().startsWith('vi') ? 'vi' : 'en')}
-    </main>}><Admin /></Suspense>
-  : <SharePreview />)
+const proRoute = /^\/pro\/?$/.test(location.pathname)
+const supportRoute = /^\/pro\/support\/?$/.test(location.pathname)
+const proInfoPage = proInfoPages.find(({ path }) => path === location.pathname.replace(/\/$/, ''))
+createRoot(document.getElementById('root')).render(<Suspense fallback={<main className="share-landing" role="status">
+  {t('loading', !proRoute && !supportRoute && !proInfoPage && navigator.language.toLowerCase().startsWith('vi') ? 'vi' : 'en')}
+</main>}>
+  {supportRoute ? <ProSupportTicket /> : proInfoPage ? <ProInfoPage page={proInfoPage} /> : proRoute ? <Pro /> : adminRoute ? <Admin /> : <SharePreview />}
+</Suspense>)

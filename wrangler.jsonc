@@ -1,9 +1,12 @@
 {
   "name": "mango-theme-preview",
+  "main": "web/contactWorker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "assets": {
     "directory": "./dist-share",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/support/contact"]
   }
 }

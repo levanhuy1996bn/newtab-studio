@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "share:dev": "vite --config web/vite.config.js",
     "share:build": "vite build --config web/vite.config.js",
+    "share:deploy": "npm run share:build && node scripts/deploy-preview.js",
     "share:preview": "vite preview --config web/vite.config.js",
     "test": "node --test",
     "test:watch": "node --test --watch test/*.test.js",

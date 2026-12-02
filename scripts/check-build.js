@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { loadEnv } from 'vite'
 import { bundledPictures, bundledUrl } from '../src/background.js'
+import { isProWallpaper } from '../src/proWallpapers.js'
 import { textFonts } from '../src/typography.js'
 import { bundledShortcutIcon, starterShortcuts } from '../src/shortcutCatalog.js'
 import { readQuoteFeedConfig } from '../src/quoteFeedConfig.js'
@@ -60,6 +61,11 @@ function verifyWebp(buffer, name) {
   assert.equal(buffer.toString('ascii', 8, 12), 'WEBP', name)
 }
 for (const asset of bundledPictures) {
+  if (isProWallpaper(asset.id)) {
+    await assert.rejects(readFile(new URL('backgrounds/' + asset.file, dist)), { code: 'ENOENT' })
+    verifyWebp(await readFile(new URL(bundledUrl(asset, true), dist)), asset.file + ' PRO preview')
+    continue
+  }
   const picture = await readFile(new URL(bundledUrl(asset), dist))
   if (asset.file.endsWith('.webp')) verifyWebp(picture, asset.file)
   else assert.equal(picture.readUInt16BE(0), 0xffd8, asset.file + ' must be a JPEG')

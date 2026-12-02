@@ -32,6 +32,13 @@ export function bindCloudAccount(userId) {
   })
 }
 
+export function readCloudSyncOwner() {
+  return transaction(['cloudSync'], 'readonly', async (store) => {
+    const owner = await result(store('cloudSync').get('owner'))
+    return owner?.userId ?? null
+  })
+}
+
 export function loadCloudWork(userId) {
   return transaction(tables, 'readonly', async (store) => {
     const { state, ...local } = await readWork(store, userId)

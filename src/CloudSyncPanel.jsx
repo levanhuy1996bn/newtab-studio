@@ -1,6 +1,6 @@
 import { Cloud, RefreshCw } from 'lucide-react'
 import { cloudAvailable } from './cloudAuth.js'
-import { chooseCloudVersion, disconnectCloudSync, enableCloudSync, syncCloudNow, useCloudSync } from './cloudSync.js'
+import { chooseCloudVersion, disableCloudSync, enableCloudSync, signInMango, signOutMango, syncCloudNow, useCloudSync } from './cloudSync.js'
 import { t } from './i18n.js'
 import { localized, themesById } from './themeCatalog.js'
 
@@ -18,7 +18,7 @@ function CloudThemeDesigns({ items, label, description, language }) {
 }
 
 export function CloudSyncPanel({ language, localThemes, activeTheme, temporary }) {
-  const { email, syncedAt, syncedThemeId, themeDesigns, conflicts, busy, error } = useCloudSync()
+  const { email, syncEnabled, syncedAt, syncedThemeId, themeDesigns, conflicts, busy, error } = useCloudSync()
   if (!cloudAvailable()) return null
   const localOnly = localThemes.some(({ id }) => id === activeTheme.id)
   const themeStatus = localOnly ? 'cloudOnlyOnDevice'
@@ -27,6 +27,27 @@ export function CloudSyncPanel({ language, localThemes, activeTheme, temporary }
   return <section className="studio-panel phase-panel" aria-labelledby="cloud-sync-title">
     <h2 id="cloud-sync-title">{t('cloudSync', language)}</h2>
     <p className="studio-muted">{t('cloudSyncSummary', language)}</p>
+    {email !== null ? <>
+      <p>{email}</p>
+      <p className="studio-muted" role="status">{t(syncEnabled ? 'cloudSyncEnabled' : 'cloudSyncDisabled', language)}</p>
+      <div className="phase-actions">
+        {syncEnabled ? <>
+          <button type="button" className="secondary-button" disabled={busy} onClick={syncCloudNow}>
+            <RefreshCw size={16} aria-hidden="true" /> {t('cloudSyncNow', language)}
+          </button>
+          <button type="button" className="secondary-button" disabled={busy} onClick={disableCloudSync}>
+            {t('cloudDisableSync', language)}
+          </button>
+        </> : <button type="button" className="primary-button" disabled={busy} onClick={enableCloudSync}>
+          <Cloud size={17} aria-hidden="true" /> {t('cloudEnableSync', language)}
+        </button>}
+        <button type="button" className="secondary-button" disabled={busy} onClick={signOutMango}>
+          {t('cloudSignOut', language)}
+        </button>
+      </div>
+    </> : <button type="button" className="secondary-button" disabled={busy} onClick={signInMango}>
+      {t('proWallpaperSignIn', language)}
+    </button>}
     <p className="cloud-current-theme">
       {t('cloudCurrentTheme', language)} <strong>{localized(activeTheme.names, language)}</strong> · {t(themeStatus, language)}
     </p>
@@ -37,16 +58,7 @@ export function CloudSyncPanel({ language, localThemes, activeTheme, temporary }
         {localThemes.map(({ id, names }) => <li key={id}>{names ? localized(names, language) : id}</li>)}
       </ul>
     </details>}
-    {email !== null ? <>
-      <p>{email}</p>
-      <div className="phase-actions">
-        <button type="button" className="secondary-button" disabled={busy} onClick={syncCloudNow}>
-          <RefreshCw size={16} aria-hidden="true" /> {t('cloudSyncNow', language)}
-        </button>
-        <button type="button" className="secondary-button" disabled={busy} onClick={disconnectCloudSync}>
-          {t('cloudSignOut', language)}
-        </button>
-      </div>
+    {syncEnabled && <>
       {syncedAt > 0 && <p className="studio-muted" role="status">
         {t('cloudLastSync', language)} {new Date(syncedAt).toLocaleString(language === 'vi' ? 'vi-VN' : 'en-US')}
       </p>}
@@ -77,9 +89,7 @@ export function CloudSyncPanel({ language, localThemes, activeTheme, temporary }
           ))}
         </ul>
       </>}
-    </> : <button type="button" className="secondary-button" disabled={busy} onClick={enableCloudSync}>
-      <Cloud size={17} aria-hidden="true" /> {t('cloudGoogle', language)}
-    </button>}
+    </>}
     <details>
       <summary>{t('cloudScope', language)}</summary>
       <ul className="phase-guide">

@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { bundledById, bundledUrl, imageStyle, pictureIds } from './background.js'
 import { readPicture } from './studioRepository.js'
 import { isAnimatedWallpaperId } from './effects.js'
+import { useProWallpaper } from './ProWallpapers.jsx'
+import { isProWallpaper } from './proWallpapers.js'
 
 const LiveWallpaper = lazy(() => import('./LiveWallpaper.jsx').then((module) => ({ default: module.LiveWallpaper })))
 const WallpaperRain = lazy(() => import('./WallpaperRain.jsx'))
@@ -19,6 +21,8 @@ export function useBlobUrl(blob) {
 
 export function usePictureUrl(id, thumbnail = false) {
   const bundled = bundledById.get(id)
+  const pro = useProWallpaper(!thumbnail && isProWallpaper(id) ? id : null)
+  const privateUrl = useBlobUrl(pro.blob)
   const [local, setLocal] = useState(null)
   useEffect(() => {
     if (!id || bundled) return
@@ -38,18 +42,23 @@ export function usePictureUrl(id, thumbnail = false) {
     }
   }, [id, bundled])
 
-  if (bundled) return bundledUrl(bundled, thumbnail)
+  if (bundled) return privateUrl ?? bundledUrl(bundled, thumbnail)
   return id && local?.id === id ? local.url : undefined
 }
 
 function PictureImage({ id, background, thumbnail, animation }) {
   const url = usePictureUrl(id, thumbnail)
+  if (!url) return null
+  return <RenderedPicture key={url} {...{ url, id, background, thumbnail, animation }} />
+}
+
+function RenderedPicture({ url, id, background, thumbnail, animation }) {
   const [failedUrl, setFailedUrl] = useState(null)
   const [decoded, setDecoded] = useState(null)
   const [liveReady, setLiveReady] = useState(false)
 
-  if (!url || failedUrl === url) return null
-  const liveSupported = isAnimatedWallpaperId(id)
+  if (failedUrl === url) return null
+  const liveSupported = isAnimatedWallpaperId(id) && (!isProWallpaper(id) || url.startsWith('blob:'))
   const animate = animation?.liveWallpaper
   const style = imageStyle(background)
   return (

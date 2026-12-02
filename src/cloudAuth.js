@@ -81,7 +81,11 @@ export function saveCloudSession(session) {
 export async function refreshCloudSession(session) {
   const next = toSession(await post('/auth/v1/token?grant_type=refresh_token', { refresh_token: session.refreshToken }))
   if (next.userId !== session.userId) throw new CloudError('cloudLoginError')
-  return next
+  return {
+    ...next,
+    ...(session.loginId && { loginId: session.loginId }),
+    ...(Object.hasOwn(session, 'syncEnabled') && { syncEnabled: session.syncEnabled }),
+  }
 }
 
 export async function freshCloudSession(session) {

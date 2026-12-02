@@ -48,8 +48,8 @@ test('bundled shortcut icons resolve official hosts and expand only the original
 })
 
 test('gallery presets have bilingual names and wallpaper assets', () => {
-  assert.equal(themes.length, 51)
-  assert.equal(themesById.size, 88)
+  assert.equal(themes.length, 54)
+  assert.equal(themesById.size, 91)
   assert.ok(themesById.has(defaultThemeId))
   assert.deepEqual(galleryCategories.map(([id]) => id), ['anime', 'conan', 'doraemon', 'landscape', 'nature', 'nostalgia', 'sky'])
   assert.ok(themes.every((theme) => bundledById.has(theme.wallpaper?.assetId)))
@@ -69,7 +69,7 @@ test('filters combine favorites, category and localized search with or without a
   assert.deepEqual(ids({ favoritesOnly: true, favorites: new Set() }), [])
   assert.deepEqual(ids({ query: 'ngo lang', category: 'anime' }), ['village-after-rain'])
   const nature = ids({ category: 'nature' })
-  assert.equal(nature.length, 30)
+  assert.equal(nature.length, 31)
   assert.ok(nature.includes('forest-hour') && nature.includes('strata-shore'))
   assert.ok(!nature.includes('avenue-at-night') && !nature.includes('castle-at-blue-hour'))
   assert.deepEqual(ids({ query: 'bo da tang lop', category: 'nature' }), ['strata-shore'])

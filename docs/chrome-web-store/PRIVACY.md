@@ -1,6 +1,6 @@
 # Mango New Tab Studio Wallpapers & Widgets Privacy Policy
 
-Last updated: December 1, 2026
+Last updated: December 2, 2026
 
 Mango New Tab Studio Wallpapers & Widgets replaces Chrome’s New Tab page with a customizable page. This policy applies to the Mango New Tab Studio Wallpapers & Widgets Chrome extension and its shared theme preview site.
 
@@ -21,6 +21,18 @@ Signing out stops Cloud Sync in that Chrome profile. Local and cloud copies rema
 If you choose to create a share link while signed in, Supabase stores the theme name you confirm, a copy of the layout and visual settings, its built-in image IDs, the link code, your account ID and the expiry time. The shared copy uses sample widget data in place of your notes, tasks, saved shortcuts, location, countdown details and selected YouTube video. Custom design text is replaced with sample text. Themes that reference uploaded images stay on your device.
 
 Anyone with the link can preview the shared copy on Cloudflare without signing in. Cloudflare serves the preview site and built-in images. The viewer’s browser requests the shared copy from Supabase using the link code. The link expires after seven days unless you disable it sooner. Supabase deletes expired copies on a scheduled cleanup. Copies other people already saved to Mango remain in their browsers.
+
+## Community themes and reports
+
+You can browse, preview, and apply approved Community themes without an account. If you sign in with Google and submit a theme, Supabase stores your account ID, the submitted design, its built-in artwork identifiers, the title and description you provide, and the submission status. Supabase also records submission times to enforce submission limits. Community submissions use sample widget content and sample design text. Themes that use uploaded images are ineligible. Authorized moderators review submissions on the Mango site hosted by Cloudflare. After approval, the submitted title, description, and design are visible in Community. Your email address and account ID are kept out of the public listing.
+
+If you sign in with Google and report a published theme, Supabase stores your account ID, the reported theme and its published version, your reason, optional details, and the report status and timestamps. Authorized moderators use this information to review reports and decide whether to remove a theme. Reports are private to the moderation workflow. Contact support to request removal of a submission or deletion of your Community data.
+
+## Mango PRO support requests
+
+When you submit a new support request, the Contact page uses Google reCAPTCHA to detect automated submissions. Google receives the verification token and browser signals, including the IP address and user agent. The ticket’s email address, subject and message are sent to Mango’s support system.
+
+If you submit the Contact form on the Mango PRO website, Supabase stores the email address, subject and message you provide, along with a ticket number, status, timestamps, replies, any internal handling notes and a hash used to verify your tracking link. Authorized support staff can manage tickets. Anyone with the private tracking link can view the subject, original message, status and replies. They can also add a reply while the ticket is open. Your email address and internal notes are visible only to authorized support staff. Save the link shown after submission and keep it private. Mango does not send automatic ticket emails. Please leave out passwords and payment card details.
 
 ## Optional Chrome history access
 
@@ -52,7 +64,7 @@ For privacy questions, contact the developer through the support section of the 
 
 # Chính sách quyền riêng tư của Mango New Tab Studio Wallpapers & Widgets
 
-Cập nhật ngày 1 tháng 12 năm 2026
+Cập nhật ngày 2 tháng 12 năm 2026
 
 Mango New Tab Studio Wallpapers & Widgets thay thế trang tab mới của Chrome bằng một trang có thể tùy chỉnh. Chính sách này áp dụng cho tiện ích Mango New Tab Studio Wallpapers & Widgets trên Chrome và trang xem trước theme được chia sẻ.
 
@@ -73,6 +85,18 @@ Khi bật Đồng bộ đám mây, bạn đăng nhập qua Google và Supabase A
 Khi bạn đăng nhập và chọn tạo liên kết chia sẻ, Supabase lưu tên theme bạn xác nhận, bản sao bố cục và tùy chọn hiển thị, ID các ảnh có sẵn, mã liên kết, ID tài khoản của bạn và thời điểm hết hạn. Bản chia sẻ dùng dữ liệu mẫu thay cho ghi chú, công việc, lối tắt đã lưu, vị trí, chi tiết đếm ngược và video YouTube bạn chọn. Chữ tùy chỉnh trong thiết kế được thay bằng chữ mẫu. Theme có ảnh tải lên chỉ lưu trên thiết bị.
 
 Ai có liên kết đều có thể xem theme trên Cloudflare mà không cần đăng nhập. Cloudflare phục vụ trang xem trước và ảnh có sẵn. Trình duyệt người xem gửi mã liên kết tới Supabase để lấy bản chia sẻ. Link hết hạn sau bảy ngày hoặc khi bạn tắt link sớm hơn. Supabase xóa các bản hết hạn bằng tác vụ định kỳ. Bản sao người khác đã lưu trong Mango vẫn nằm trong trình duyệt của họ.
+
+## Theme Cộng đồng và báo cáo
+
+Bạn có thể duyệt, xem thử và áp dụng theme Cộng đồng đã duyệt mà không cần tài khoản. Khi bạn đăng nhập Google và gửi theme, Supabase lưu ID tài khoản, bản thiết kế gửi duyệt, mã ảnh có sẵn, tên và mô tả bạn nhập, cùng trạng thái bài gửi. Supabase cũng lưu thời điểm gửi để áp dụng giới hạn lượt gửi. Bản gửi dùng nội dung mẫu cho tiện ích và chữ trong thiết kế. Theme dùng ảnh tải lên không đủ điều kiện gửi. Người có quyền duyệt xem bài gửi trên trang Mango được lưu trữ bởi Cloudflare. Sau khi duyệt, tên, mô tả và thiết kế hiển thị trong Cộng đồng. Email và ID tài khoản của bạn không xuất hiện trong danh sách công khai.
+
+Khi bạn đăng nhập Google và báo cáo theme đã đăng, Supabase lưu ID tài khoản, theme và phiên bản được báo cáo, lý do, nội dung bổ sung nếu có, cùng trạng thái và các mốc thời gian xử lý. Người có quyền duyệt dùng thông tin này để xem xét báo cáo và quyết định có gỡ theme hay không. Báo cáo chỉ dùng trong luồng duyệt. Bạn có thể liên hệ hỗ trợ để yêu cầu gỡ bài hoặc xóa dữ liệu Cộng đồng của mình.
+
+## Yêu cầu hỗ trợ Mango PRO
+
+Khi bạn gửi yêu cầu hỗ trợ mới, trang Contact dùng Google reCAPTCHA để phát hiện lượt gửi tự động. Google nhận mã xác minh và thông tin trình duyệt, gồm địa chỉ IP và user agent. Email, chủ đề và nội dung yêu cầu được gửi đến hệ thống hỗ trợ của Mango.
+
+Khi gửi form Contact trên trang Mango PRO, Supabase lưu email, chủ đề và nội dung bạn nhập, cùng mã yêu cầu, trạng thái, thời gian, phản hồi, ghi chú xử lý nội bộ nếu có và giá trị băm dùng để kiểm tra liên kết theo dõi. Người có quyền hỗ trợ có thể quản lý yêu cầu. Bất kỳ ai có liên kết theo dõi riêng đều xem được chủ đề, nội dung gốc, trạng thái và phản hồi, đồng thời có thể gửi phản hồi khi yêu cầu còn mở. Email và ghi chú nội bộ chỉ hiển thị với người có quyền hỗ trợ. Hãy lưu lại liên kết hiện sau khi gửi và giữ riêng. Mango không gửi email tự động cho yêu cầu hỗ trợ. Vui lòng không nhập mật khẩu hoặc thông tin thẻ thanh toán.
 
 ## Quyền truy cập lịch sử Chrome tùy chọn
 

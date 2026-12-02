@@ -2,6 +2,8 @@
 
 | Mục | Trạng thái và ảnh hưởng |
 | --- | --- |
+| Contact trả 503 khi xác minh reCAPTCHA trên Cloudflare | Đã sửa. Worker dùng chế độ `manual` và từ chối phản hồi chuyển hướng từ Google hoặc Supabase. Đã xác nhận Cloudflare thật trả 403 cho mã CAPTCHA giả. |
+| Contact báo xác minh tạm thời không khả dụng do tải Google chưa xong | Đã sửa. Form chờ `grecaptcha.enterprise.ready()` rồi mới kiểm tra `execute()`. Chrome thật trên Cloudflare xác nhận nhận được token và Worker xác minh thành công. |
 | Widget mờ rồi trượt lên lại khi rời chuột hoặc mất focus | Đã sửa. CSS giữ hoạt ảnh phát một lần và tạm dừng hoạt ảnh lặp thay vì khởi động lại. Chrome New Tab đã kiểm tra Tìm kiếm, Thêm lối tắt và Châm ngôn mỗi ngày. |
 | Cộng đồng khi Supabase hạn chế yêu cầu vì chạm hạn mức | Danh sách cache còn hạn vẫn hiện. Các lần xem, áp dụng theme mới, gửi và duyệt cần API. Chrome giả lập HTTP 402 xác nhận bản sao đã áp dụng vẫn dùng được. |
 | Form Lưu bản sao lẫn với phần chọn Workspace | Đã chuyển sang hộp riêng có ô tên rõ và một bộ chọn Workspace. Cùng kiểu hộp được dùng khi đổi tên hoặc tạo Workspace. |

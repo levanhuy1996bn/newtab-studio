@@ -12,6 +12,19 @@ const outDir = resolve(repo, 'dist-share')
 const assets = ['backgrounds', 'fonts', 'icons', 'shortcut-icons', 'snow-crystal.svg']
 const defaultStoreId = 'mmlfmhhcjollmppomabefiddpnioleed'
 
+function sitePolicy(config, captcha = false) {
+  const google = captcha ? ' https://www.google.com/recaptcha/' : ''
+  return [
+    "default-src 'self'",
+    "script-src 'self'" + google + (captcha ? ' https://www.gstatic.com/recaptcha/' : ''),
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "connect-src 'self'" + (config ? ' ' + config.origin : '') + google,
+    'frame-src https://www.youtube.com' + google + (captcha ? ' https://recaptcha.google.com/recaptcha/' : ''),
+    "frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'",
+  ].join('; ')
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, repo, 'VITE_')
   const config = readQuoteFeedConfig(env)
@@ -21,7 +34,7 @@ export default defineConfig(({ mode }) => {
   return {
     root: web,
     envDir: repo,
-    publicDir: false,
+    publicDir: 'static',
     resolve: { alias: [{ find: /^\/(fonts\/[^/]+|snow-crystal\.svg)$/, replacement: resolve(repo, 'public') + '/$1' }] },
     server: { fs: { allow: [repo] } },
     define: {
@@ -45,11 +58,27 @@ export default defineConfig(({ mode }) => {
   Referrer-Policy: strict-origin
   X-Content-Type-Options: nosniff
   X-Robots-Tag: noindex, nofollow
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'${config ? ' ' + config.origin : ''}; frame-src https://www.youtube.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'
+  Content-Security-Policy: ${sitePolicy(config)}
+/pro/contact
+  ! Content-Security-Policy
+  Content-Security-Policy: ${sitePolicy(config, true)}
+/pro/contact/
+  ! Content-Security-Policy
+  Content-Security-Policy: ${sitePolicy(config, true)}
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 /backgrounds/*
   Cache-Control: public, max-age=86400
+/pro-previews/*
+  Cache-Control: public, max-age=86400
+/pro/support
+  Cache-Control: no-store
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+/pro/support/
+  Cache-Control: no-store
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
 /admin
   Cache-Control: no-store
   ! Referrer-Policy

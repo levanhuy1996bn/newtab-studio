@@ -4,12 +4,12 @@
 
 ## Đồng bộ cá nhân
 
-- Vào **Cài đặt → Đồng bộ đám mây → Tiếp tục với Google**. Cùng tài khoản Google dùng chung theme có ảnh đóng gói, theme đang áp dụng, ghi chú và Liên kết nhanh đã lưu. Các tính năng trên máy dùng được khi chưa đăng nhập hoặc mất mạng.
+- Vào **Cài đặt → Đồng bộ đám mây → Đăng nhập bằng Google**, rồi chọn **Bật đồng bộ** nếu muốn. Phiên Google dùng chung với Mango PRO. **Tắt đồng bộ** giữ đăng nhập và ngừng gửi hoặc tải dữ liệu đồng bộ. Cùng tài khoản Google dùng chung thiết kế đủ điều kiện, theme đang áp dụng, ghi chú và Liên kết nhanh đã lưu. Các tính năng trên máy dùng được khi chưa đăng nhập hoặc mất mạng.
 - Theme có ảnh tự tải lên ở nền, trình chiếu hoặc Canvas được giữ trên thiết bị, cùng ghi chú và lối tắt thuộc theme đó. Mango hiển thị thông báo khi chỉnh ảnh, lưu bản sao theme và xem danh sách theme trong cài đặt đồng bộ. Thiết bị khác giữ bản hợp lệ đã tải trước đó nếu theme sau này đổi sang ảnh tự tải.
 - Dữ liệu đồng bộ gửi theo bản ghi đã đổi và nhận theo mốc phiên bản. Xung đột hiển thị trong Cài đặt để chọn giữa bản trên máy và bản đám mây. Workspace vẫn được quản lý riêng trên mỗi hồ sơ.
 - **Theme đã đồng bộ** liệt kê thiết kế đã lưu có nội dung khớp với phiên bản được Supabase xác nhận, gồm cả theme không áp dụng. Thiết kế vừa chỉnh nằm trong **Theme đang chờ đồng bộ** cho tới lần xác nhận kế tiếp. Mẫu có sẵn chưa chỉnh không có bản ghi thiết kế riêng trên đám mây.
 - Thiết kế lưu nền, chữ, hiệu ứng, cấu hình widget, bố cục, vị trí, kích thước và trạng thái ẩn/hiện. Phần nội dung widget đồng bộ gồm ghi chú và Quick Links đã lưu. Danh sách việc, trạng thái hẹn giờ, vị trí Thời tiết và tùy chọn như lịch đổi theme thuộc về từng hồ sơ.
-- SQL triển khai nằm trong [cloud-sync.sql](../supabase/cloud-sync.sql). Hồ sơ local đang liên kết một tài khoản để dữ liệu của tài khoản trước không được tự động gửi sang tài khoản khác.
+- SQL triển khai nằm trong [cloud-sync.sql](../supabase/cloud-sync.sql). Có thể đăng nhập tài khoản khác trong cùng hồ sơ để dùng PRO. Đồng bộ vẫn gắn với tài khoản đã liên kết để dữ liệu trên máy không bị tự động gửi sang tài khoản khác.
 
 ## Liên kết chia sẻ riêng
 

@@ -1,5 +1,6 @@
 import { animeWallpapers } from './animeWallpapers.js'
 import { spaceWallpapers } from './spaceWallpapers.js'
+import { isProWallpaper, newProWallpapers } from './proWallpapers.js'
 
 export const imageTypes = ['image/jpeg', 'image/png', 'image/webp']
 export const maxImageBytes = 15 * 1024 * 1024
@@ -30,14 +31,15 @@ export const bundledPictures = [
   { id: 'bundled:village-after-rain', names: ['Village After Rain', 'Ngõ làng sau mưa'], file: 'village-after-rain.webp', credit: 'Mango New Tab Studio · ImageGen' },
   { id: 'bundled:evening-ferry', names: ['Evening Ferry', 'Bến đò chiều muộn'], file: 'evening-ferry.webp', credit: 'Mango New Tab Studio · ImageGen' },
   { id: 'bundled:lanterns-after-rain', names: ['Lanterns After Rain', 'Đèn làng sau mưa'], file: 'lanterns-after-rain.webp', credit: 'Mango New Tab Studio · ImageGen' },
-  ...[...animeWallpapers, ...spaceWallpapers].map(([id, en, vi]) => ({
+  ...[...animeWallpapers, ...spaceWallpapers, ...newProWallpapers].map(([id, en, vi]) => ({
     id: 'bundled:' + id, names: [en, vi], file: id + '.webp', credit: 'Mango New Tab Studio · ImageGen',
   })),
 ]
 export const bundledById = new Map(bundledPictures.map((picture) => [picture.id, picture]))
 const assetBase = typeof __MANGO_ASSET_BASE__ === 'undefined' ? './' : __MANGO_ASSET_BASE__
 export const bundledUrl = (picture, thumbnail = false) =>
-  assetBase + (thumbnail ? 'backgrounds/thumbs/' + picture.file.replace(/\.[^.]+$/, '.webp') : 'backgrounds/' + picture.file)
+  assetBase + (thumbnail || isProWallpaper(picture.id)
+    ? 'backgrounds/thumbs/' + picture.file.replace(/\.[^.]+$/, '.webp') : 'backgrounds/' + picture.file)
 
 const assetIdPattern = /^asset:[0-9a-f-]{36}$/
 const hex = /^#[0-9a-f]{6}$/i

@@ -1,6 +1,7 @@
 import { readBackground } from './background.js'
 import { animeWallpapers } from './animeWallpapers.js'
 import { spaceWallpapers } from './spaceWallpapers.js'
+import { newProWallpapers } from './proWallpapers.js'
 
 export const categories = {
   anime: ['Anime', 'Anime'],
@@ -31,6 +32,7 @@ const groups = {
     ['summit-of-clouds', 'Summit of Clouds', 'Đỉnh núi trên biển mây', 'peaks', '142a3f 536c81 e9ae86'],
     ['coastal-train', 'Coastal Train', 'Chuyến tàu ven biển', 'waves', '222640 4f5479 e8a6a5'],
     ...animeWallpapers.map(([id, en, vi, colors]) => [id, en, vi, 'hills', colors]),
+    ...newProWallpapers.map(([id, en, vi, colors]) => [id, en, vi, 'hills', colors]),
   ],
   nostalgia: [
     ['village-after-rain', 'Village After Rain', 'Ngõ làng sau mưa', 'paper', '23353c 53625c d8a377'],
@@ -83,7 +85,7 @@ const groups = {
 }
 
 const photoPresets = {
-  ...Object.fromEntries([...animeWallpapers, ...spaceWallpapers].map(([id, , , , positionX, tags]) =>
+  ...Object.fromEntries([...animeWallpapers, ...spaceWallpapers, ...newProWallpapers].map(([id, , , , positionX, tags]) =>
     [id, [id, positionX, tags]])),
   'forest-hour': ['forest-road', 79, ['landscape']],
   'alpine-air': ['summit-view', 85, ['landscape']],

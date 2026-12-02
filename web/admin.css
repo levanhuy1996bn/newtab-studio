@@ -84,6 +84,18 @@
 .admin-sidebar a[aria-current='page'] { border-color: #a9cbb353; background: #ffffff20; color: #fff; }
 .admin-sidebar a[aria-current='page'] svg { color: #f6de9c; }
 .admin-sidebar :focus-visible { outline-color: #ffdc91; }
+.admin-support-badge {
+  flex: none;
+  min-width: 23px;
+  padding: 1px 5px;
+  margin-inline-start: auto;
+  border: 1px solid #aa2b35;
+  border-radius: 7px;
+  background: #fff1f1;
+  color: #971826;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
 
 .admin-gate, .admin-dashboard-card {
   display: grid;
@@ -175,6 +187,30 @@
 .community-review-notice, .community-review-error { border-radius: 8px; padding: 8px 10px; font-size: .86rem; }
 .community-review-notice { background: #e8f3e7; color: #265338; }
 .community-review-error { background: #fbefea; }
+.admin-site .support-ticket-card {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  gap: 9px;
+  min-height: 58px;
+  text-align: start;
+}
+.support-inbox-summary { display: grid; gap: 4px; }
+.support-inbox-summary strong { font-weight: 550; }
+.support-ticket-card[data-unread='true'] strong { font-weight: 750; }
+.support-ticket-card[aria-pressed='true'] { box-shadow: inset 3px 0 var(--admin-pine); }
+.support-inbox-dot { width: 8px; height: 8px; border-radius: 50%; }
+.support-ticket-card[data-unread='true'] .support-inbox-dot { background: #aa2634; }
+.support-inbox-group { padding: 6px 8px 3px; color: #40594d; font-size: .9rem; font-weight: 750; }
+.support-inbox-empty { display: grid; min-height: 240px; align-content: center; justify-items: center; gap: 10px; text-align: center; }
+.support-ticket-card strong, .support-ticket-details dd { overflow-wrap: anywhere; }
+.support-ticket-card small { color: var(--muted); font-size: .82rem; }
+.support-ticket-details dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 14px; font-size: .88rem; }
+.support-ticket-details dt { font-weight: 650; }
+.support-ticket-form, .support-ticket-field { display: grid; gap: 8px; }
+.support-ticket-form textarea {
+  width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid var(--admin-line); border-radius: 8px;
+  background: #fbfcf8; color: #203d31;
+}
 
 @media (max-width: 1000px) {
   .admin-site .community-review { grid-template-columns: minmax(0, 1fr); }
@@ -225,3 +261,26 @@
   font-weight: 650;
 }
 .community-review-thumbnail:hover:not(:disabled) > span { background: #315848; }
+
+.support-conversation-header { display: grid; gap: 9px; overflow-wrap: anywhere; }
+.support-conversation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.support-conversation-actions button { min-height: 34px; padding: 6px 10px; }
+.support-status-chip { padding: 4px 9px; border-radius: 8px; background: #efede3; color: #4b4739; font-size: .84rem; font-weight: 650; }
+.support-status-chip[data-status='in_progress'] { background: #f7eccb; color: #62501c; }
+.support-status-chip[data-status='resolved'] { background: #dcebdc; color: #244b32; }
+.support-conversation { display: grid; gap: 12px; padding: 16px 0; border-block: 1px solid var(--admin-line); }
+.support-bubble {
+  width: fit-content; max-width: 92%; padding: 11px 13px;
+  border: 1px solid var(--admin-line); border-radius: 13px 13px 13px 4px; background: #f8f7f1;
+}
+.support-bubble-reply { justify-self: end; border-radius: 13px 13px 4px 13px; background: #e7f0e2; }
+.support-bubble > div { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: .82rem; }
+.support-bubble time { color: var(--muted); }
+.support-bubble p { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.support-ticket-reply { margin: 4px 0; }
+.support-ticket-reply label { font-weight: 700; }
+#support-ticket-reply-hint { color: var(--muted); font-size: .85rem; }
+.support-internal { padding-top: 10px; border-top: 1px solid var(--admin-line); }
+.support-internal summary { width: fit-content; cursor: pointer; font-size: .88rem; font-weight: 650; }
+.support-internal form { margin-top: 8px; }
+.admin-site .support-ticket-details :is(.support-ticket-reply, .support-internal) .phase-actions { padding-top: 0; border-top: 0; }

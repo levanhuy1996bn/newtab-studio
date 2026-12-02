@@ -99,7 +99,7 @@ Mango New Tab Studio Wallpapers & Widgets requests the optional history permissi
 ### Lý do yêu cầu quyền identity
 
 ```text
-The identity permission starts the Google sign-in flow when the user turns on Cloud Sync and returns the authorization response to the extension.
+Mango uses the identity permission to open Google sign-in and receive the authorization response in the extension. Sign-in is used for Cloud Sync, creating theme share links, submitting themes to Community, and reporting published themes.
 ```
 
 ### Lý do yêu cầu quyền geolocation
@@ -136,7 +136,7 @@ When the user enables Use Chrome site icons, the extension requests the optional
 https://gist.github.com/levanhuy1996bn/bacf71a7bbb6f358a9cc332e5ecf9d27
 ```
 
-Trước khi gửi bản 1.2.0, chủ tài khoản cập nhật Gist bằng chính sách [PRIVACY.md](PRIVACY.md), gồm đăng nhập Google và đồng bộ tùy chọn, vị trí cho Thời tiết, quyền lịch sử và favicon, cùng phần bản sao lưu.
+Trước khi gửi bản 1.5.0, cập nhật nội dung Gist công khai bằng bản EN/VI trong [PRIVACY.md](PRIVACY.md), gồm cả mục gửi theme và báo cáo theme Cộng đồng. Khi sửa nội dung Gist hiện có, dùng tiếp URL đó trong Dashboard.
 
 ### Khai báo sử dụng dữ liệu và ba ô xác nhận
 

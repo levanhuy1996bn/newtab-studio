@@ -1,5 +1,116 @@
 # Bàn giao phiên làm việc
 
+## 02/12/2026 · reCAPTCHA cho form Contact
+
+- Phase 9, hỗ trợ web. `web/contactCaptcha.js` chạy reCAPTCHA v3 khi bấm Send request. `web/contactWorker.js` xác minh ở Worker, sau đó tạo ticket qua Supabase. `docs/supabase/support-recaptcha.sql` thu hồi quyền tạo ticket trực tiếp. Trang theo dõi và nhắn lại tiếp tục dùng link riêng và không tải reCAPTCHA.
+- Kiểm tra 67 bài, build web, Worker chạy cục bộ, phân quyền PostgreSQL, hồi quy New Tab và Chrome với Google mô phỏng đều đạt. Chưa xác minh bằng site key thật hoặc deploy. Cần tạo khóa theo `docs/SHARE_PREVIEW_DEPLOY.md`, chạy migration và deploy Worker với secrets.
+- Đã tạo khóa Google giới hạn cho reCAPTCHA Enterprise API và khóa Supabase riêng cho Worker. Đã xác nhận đủ năm biến trong tệp cấu hình cục bộ bị Git bỏ qua. Bước triển khai còn lại là chạy migration và deploy Worker.
+- Đã gộp cấu hình vào `.env.local`, dùng chung `VITE_SUPABASE_URL` cho web và Worker. Lệnh `npm run share:deploy` lọc năm biến cho Wrangler. Kiểm tra 67 bài, New Tab trên Chrome, Wrangler dry run và kiểm tra khóa backend vắng mặt trong hai bản build đều đạt.
+- Đã xác nhận migration trên Supabase thật và deploy bản vá Worker. Worker hiện nhận đúng Site key, từ chối mã CAPTCHA giả và dùng chế độ chuyển hướng tương thích. Supabase chặn hai RPC tạo ticket gọi từ trình duyệt và khóa backend vượt qua kiểm tra quyền. Đã chạy 68 bài, Chrome hồi quy và đối chiếu Cloudflare thật. Kiểm tra thật không tạo bản ghi ticket.
+- Đã tái hiện và sửa lỗi khi thư viện Google tải bất đồng bộ trên Chrome. Bản vá chờ `enterprise.ready()` trước khi kiểm tra `execute()`. Đã deploy Cloudflare và xác nhận Google thật cấp token, Worker xác minh xong, Supabase từ chối nội dung thử cố ý không hợp lệ. Không cần migration thêm. Kiểm tra 69 bài và hồi quy New Tab đạt.
+
+## 02/12/2026 · Hộp thư và phản hồi hai chiều cho ticket
+
+- Phase 9, hỗ trợ web. `web/SupportTickets.jsx` và `web/Admin.jsx` có nhóm Chưa đọc/Đã đọc, bộ đếm ở sidebar, hội thoại và nút Đánh dấu đã xử lý. `web/ProSupportTicket.jsx` có ô gửi phản hồi qua link riêng khi ticket đang mở. `docs/supabase/support-inbox.sql` thêm mốc đọc theo tài khoản và RPC phản hồi của khách.
+- Đã thử PostgreSQL với dữ liệu cũ và Chrome với hai phía, gồm quyền truy cập, tải lại, phản hồi mới làm ticket chưa đọc, gửi lại khi mất phản hồi, đóng và mở lại. Build web, 63 bài và hồi quy New Tab đạt. Cần áp dụng migration inbox rồi deploy Cloudflare. Chưa triển khai Realtime, thông báo đẩy, CAPTCHA hay bắt buộc đăng nhập khách.
+
+## 02/12/2026 · Các trang chính sách và Contact của Mango PRO
+
+- Phase 9, web PRO. `web/ProInfoPage.jsx`, `web/ProFooter.jsx` và `web/main.jsx` định tuyến bốn trang tiếng Anh `/pro/privacy`, `/pro/terms`, `/pro/refund`, `/pro/contact`. Form Contact giữ luồng Supabase và đường dẫn theo dõi hiện có. Xem thử theme vẫn là popup.
+- Đã kiểm tra Chrome desktop và mobile, mở trực tiếp và tải lại bốn trang, popup theme, luồng gửi và theo dõi ticket qua PostgreSQL cục bộ, và hồi quy New Tab. Hai lệnh build đạt. Còn deploy bản web. Nếu migration Support đã áp dụng, việc tách trang không thêm SQL.
+
+## 02/12/2026 · Privacy trên Mango PRO
+
+- Phase 9, web PRO. Nút Privacy ở cuối `/pro` mở popup cùng kiểu với Terms và Refund Policy. `web/ProPolicies.jsx` dùng phần tiếng Anh của `docs/chrome-web-store/PRIVACY.md`. Chrome kiểm tra nội dung khớp nguồn, hành vi đóng và cuộn trên điện thoại. Build web và kiểm tra New Tab đạt. Còn deploy Cloudflare.
+
+## 02/12/2026 · Link theo dõi và phản hồi ticket
+
+- Phase 9, hỗ trợ web. `web/ProContact.jsx` cấp link riêng sau khi gửi, `web/ProSupportTicket.jsx` hiển thị yêu cầu và phản hồi, `web/SupportTickets.jsx` đăng phản hồi trong Dashboard. `docs/supabase/support-tickets.sql` nâng cấp bảng cũ và giới hạn phạm vi đọc của khách.
+- Chrome với PostgreSQL cục bộ đã thử sao chép link, trạng thái và phản hồi phía khách, quyền truy cập, gửi lại khi mất phản hồi và link sai. `npm run check` và `npm run share:build` đạt. Cần chạy lại SQL trên Supabase thật rồi deploy Worker hiện có. Dùng quyền Support đã cấp nếu có. Ticket cũ chưa có link và vẫn đọc được trong Dashboard.
+- Khi người dùng gặp lỗi SQL `42601` ở đầu hàm `support_submit`, kiểm tra lại tệp hiện tại trên cơ sở dữ liệu trống và khi nâng cấp đều đạt. Có thể tái hiện lỗi nếu bản dán mất dấu chấm phẩy sau index `support_replies_ticket`. Hướng dẫn đã ghi rõ cách dán nguyên tệp vào query mới.
+
+## 02/12/2026 · Contact và Support tickets
+
+- `/pro` có form gửi ticket và mã xác nhận. `/admin/support` có hàng chờ, chi tiết, ghi chú nội bộ, lưu trạng thái và mở lại ticket. Quyền Support cấp riêng theo UUID. Cần chạy `docs/supabase/support-tickets.sql` và cấp quyền trước khi deploy web. Xem hướng dẫn trong `docs/SHARE_PREVIEW_DEPLOY.md`.
+- Đã thử Chrome với RPC chạy trên PostgreSQL cục bộ và OAuth mô phỏng. Gửi lại khi mất phản hồi giữ đúng một ticket, tài khoản thường bị chặn, lưu trạng thái không tải lại danh sách. Đã chạy đủ 63 bài kiểm tra và build web. Chưa chạy SQL thật hoặc deploy.
+
+## 02/12/2026 · Điều khoản và hoàn tiền đã lên web PRO
+
+- `/pro` có Terms & Conditions, Refund Policy và Contact bằng tiếng Anh. Hoàn tiền 14 ngày kể từ lần mua đầu cho cả hai gói. Gia hạn không mở chu kỳ hoàn tiền mới. Hoàn toàn bộ gói năm hủy subscription liên quan. Contact dùng kênh FastSpring cho thanh toán và đang chờ chốt kênh sản phẩm Mango. Checkout chưa mở.
+- Chrome kiểm tra ba popup, cuộn trên điện thoại và hồi quy chia sẻ/quản trị. Bản web đã deploy qua Wrangler và HTML công khai khớp bản build. Form ticket mới ở mức đề xuất.
+
+## 02/12/2026 · Carousel đã lên Cloudflare
+
+- Đã đối chiếu HTML công khai của `/pro` sau bản deploy với `dist-share/index.html`, kết quả khớp. Web vẫn là trang giới thiệu. Hai nút gói chỉ mở hộp thông báo, quyền PRO hiện được cấp thử qua Supabase. Chờ FastSpring trước khi triển khai thanh toán thật.
+
+## 02/12/2026 · Carousel trang Mango PRO
+
+- Trang `/pro` và popup dùng cùng mục đang xem và URL WebP 1.200 px. Hai ảnh kề và dải ảnh trong popup dùng thumbnail. `web/static/pro-previews/` chỉ có ảnh xem trước cho web, cấu hình Cloudflare cache 24 giờ. Ảnh gốc tiếp tục dùng bucket riêng tư.
+- Chrome xác nhận một lượt tải ảnh 1.200 px lúc mở đầu, không tải lại khi mở popup hoặc quay về ảnh đã xem, và mỗi ảnh mới chỉ tải một lần. Đã thử bàn phím, màn hẹp, trang chia sẻ và quản trị. `npm run check` đạt 63 bài, `npm run share:build` thành công. Chủ dự án sẽ deploy `dist-share/`.
+
+## 02/12/2026 · Xác nhận deploy web Mango PRO
+
+- Chủ dự án đã deploy. Trang `/pro` công khai trả đúng bundle JavaScript của bản `dist-share/` vừa kiểm tra. Extension có thể mở trang qua nút Tìm hiểu Mango PRO. Checkout vẫn chưa mở.
+
+## 02/12/2026 · Kiểm tra bản web trước khi deploy
+
+- Đã build `dist-share/` và kiểm tra `/pro`, `/share`, `/admin/community` trên Chrome. Cloudflare đang trả bundle khác bản local mới. Bản xem trước sẵn sàng deploy qua cấu hình `wrangler.jsonc`. Checkout, điều khoản và hoàn tiền vẫn ở trạng thái dự thảo. Chưa deploy.
+
+## 02/12/2026 · Tab Mango PRO trong thư viện
+
+- Tab Mango PRO nằm sau Cộng đồng và có bộ tìm kiếm riêng trên bảy cảnh. Tab Có sẵn hiển thị 47 theme miễn phí trước, rồi đến nhóm bảy theme PRO. Trước/Tiếp theo giữ đúng thứ tự của kết quả đang xem. Chrome đã kiểm tra Anh/Việt và màn hẹp, gồm thứ tự, tìm không dấu và xem thử. `npm run check` đạt 63 bài, build sẵn trong `dist/`.
+
+## 02/12/2026 · Màu thông báo Mango PRO
+
+- Popup khi thiếu quyền PRO dùng nền hồng nhạt, viền đỏ bên trái và chữ đỏ đậm theo mẫu duyệt. Nút tìm hiểu giữ màu xanh. Chrome xác nhận màu, độ đậm và nội dung EN/VI bằng phiên mô phỏng. `npm run check` đạt 63 bài. Reload `dist/` để thấy giao diện mới.
+
+## 02/12/2026 · Dùng lại kết quả kiểm tra PRO
+
+- Kết quả quyền PRO có hạn 5 phút theo phiên Google, dùng chung các New Tab trong hồ sơ qua `chrome.storage.session`. Đổi theme và Áp dụng dùng lại kết quả trong hạn. Ảnh riêng tư vẫn lấy qua Storage khi chưa có ảnh trong bộ nhớ của tab. Chrome mô phỏng đếm một RPC cho nhiều theme, thao tác áp dụng và tab thứ hai, rồi đúng một RPC sau khi hết hạn. `npm run check` đạt 63 bài.
+
+## 02/12/2026 · Đăng nhập Google dùng chung
+
+- Popup PRO đăng nhập tại chỗ. Cài đặt có nút bật/tắt đồng bộ riêng. Phiên cũ đang đồng bộ tiếp tục hoạt động khi tài khoản khớp chủ hồ sơ. Tài khoản khác đăng nhập dùng PRO được, còn thao tác bật đồng bộ bị chặn trước khi gửi dữ liệu.
+- Chrome localhost dùng hai phiên Google mô phỏng và đếm request `mango_sync`: đăng nhập, tắt đồng bộ và bật đồng bộ với tài khoản khác không gửi request. Bật đồng bộ đúng chủ hồ sơ và Đồng bộ ngay trên phiên cũ đều gửi đúng tài khoản. `npm run check` đạt 63 bài. Reload `dist/` để thử tài khoản thật.
+
+## 02/12/2026 · Phase 9 · Thông báo khóa trong bản xem trước
+
+- Thông báo PRO nằm trên ảnh xem thử. Chờ đọc phiên trước khi hiện nút đăng nhập. Tài khoản đã đăng nhập và chưa có PRO chỉ thấy nút tìm hiểu. Áp dụng, áp dụng bản sao và chỉnh theme có nền xám khi bị khóa. `npm run check` đạt 63 bài. Chrome với phiên mô phỏng xác nhận cả ba trạng thái tài khoản và màu nút. Bản `dist/` đã sẵn sàng để reload.
+
+## 02/12/2026 · Phase 9 · Thử PRO từ Thư viện theme
+
+- Thư viện gắn nhãn bảy theme PRO và giữ bốn ID preset cũ. New Tab kiểm tra quyền thử qua RPC và lấy ảnh đầy đủ từ bucket Supabase riêng tư bằng phiên người dùng. Khi mất quyền, màn New Tab giữ thiết kế và dùng nền màu trong lúc khóa ảnh. Hai bản build chỉ chứa ảnh thu nhỏ cho bảy cảnh.
+- `npm run check` đạt 63 bài. `npm run share:build` thành công. Chrome trên localhost dùng phiên và Supabase mô phỏng đã kiểm tra nhãn, tài khoản thường bị chặn, PRO tải và áp dụng, mất quyền rồi cấp lại. Chrome cũng kiểm tra `/pro`, `/share` và `/admin/community`. Chủ dự án cần thử với hai hồ sơ Chrome và Supabase thật. Chưa deploy hoặc nối thanh toán.
+
+## 02/12/2026 · Phase 9 · Quyền đọc ảnh PRO thử nghiệm
+
+- `docs/supabase/pro-wallpaper-trial.sql` tạo quyền thử theo UUID và thời điểm hết hạn, bảo vệ bucket riêng tư bằng RLS. Đã kiểm tra SQL trên PostgreSQL cục bộ với policy rộng, tài khoản PRO, tài khoản thường, khách và quyền hết hạn. `npm run check` đạt 63 bài. Chủ dự án chạy SQL và thử tải qua phiên Google trên New Tab trước khi tích hợp extension.
+
+## 02/12/2026 · Phase 9 · Ảnh PRO đã tải lên
+
+- Chủ dự án xác nhận đã tải ảnh lên bucket riêng tư `mango-pro-wallpapers`. Chưa kiểm tra bucket trực tiếp. Kho mã chưa có quyền Mango PRO để dùng làm điều kiện đọc ảnh. Giữ bốn ID hiện có khi chuyển sang PRO. Sau khi kiểm thử quyền đọc, theme đã lưu và ảnh xem trước, gỡ bốn tệp đầy đủ khỏi `public/backgrounds`.
+
+## 02/12/2026 · Phase 9 · Tệp tải lên Supabase Storage
+
+- `web/art/` có đủ bảy ảnh để chủ dự án tải lên bucket riêng tư `mango-pro-wallpapers`. Bốn ảnh chép từ `public/backgrounds/` khớp từng byte với bản gốc và bản gốc vẫn phục vụ New Tab. `npm run check` đạt 63 bài và xác nhận tài nguyên New Tab trong gói. Chờ xác nhận tải lên trước khi tích hợp.
+
+## 02/12/2026 · Phase 9 · Danh sách bảy cảnh Mango PRO
+
+- Chốt ba ảnh mới và bốn ảnh có sẵn theo thứ tự trong `web/Pro.jsx`. Chrome tải đủ bảy ảnh và chuyển vòng hai chiều trong bộ xem `/pro`. `npm run check` và `npm run share:build` thành công. Bật quyền PRO và deploy vẫn thuộc bước sau.
+
+## 02/12/2026 · Phase 9 · Trang giới thiệu Mango PRO
+
+- Route web `/pro` trong `web/main.jsx`, giao diện `web/Pro.jsx` và `web/pro.css` với ba ảnh WebP từ ImageGen. Đã kiểm tra Chrome ở 1536 và 390 px, điều hướng ảnh, hai lựa chọn gói, quay lại bằng Esc, và hồi quy route chia sẻ và quản trị. `npm run check` và `npm run share:build` thành công. Trang hiện là bản xem thử cục bộ, chờ FastSpring trước khi nối thanh toán.
+- Đã ghi yêu cầu Phase 9 chỉ tài khoản PRO còn hiệu lực mới được tạo liên kết chia sẻ hoặc gửi theme lên Cộng đồng. Đây là yêu cầu hoạch định.
+
+## 02/12/2026 · Phase 7 · Quyền riêng tư cho 1.5.0
+
+- Đã soạn mục Cộng đồng và báo cáo EN/VI trong `docs/chrome-web-store/PRIVACY.md` và câu giải trình `identity` trong `LISTING.md`, đối chiếu luồng Auth cùng dữ liệu Supabase. Chủ dự án cần cập nhật chính sách công khai và ô giải trình trong Chrome Web Store Dashboard trước khi gửi xét duyệt.
+
+## 02/12/2026 · Phase 9 · Theme PRO trong Cộng đồng
+
+- Đã ghi yêu cầu về thiết kế dùng tài nguyên PRO được gửi lên Cộng đồng trong [lộ trình Phase 9](docs/phases/PHASE_09_MONETIZATION.md). Khi chốt quyền PRO, cần đối chiếu luồng áp dụng từ Cộng đồng và nhập liên kết. Đây là ghi chú hoạch định.
+
 ## 01/12/2026 · Phase 7 · Chuẩn bị bản 1.5.0
 
 - Đồng bộ phiên bản trong package, lockfile và manifest. `npm run check` đạt 63 bài. Manifest trong `dist/` là 1.5.0. Chrome New Tab qua kiểm tra nhóm Liên kết nhanh và hiệu ứng Trượt lên. Chủ dự án sẽ chạy `npm run package` để tạo ZIP.

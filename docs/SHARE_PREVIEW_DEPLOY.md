@@ -43,4 +43,39 @@ Web gọi các RPC duyệt bằng phiên của tài khoản đang đăng nhập.
 
 Mục **/admin/reports** cần migration [theme-community-reports.sql](supabase/theme-community-reports.sql) sau khi Cộng đồng đã hoạt động. Trang dùng cùng callback Google và quyền duyệt hiện có.
 
+## Bật Contact và hàng chờ Support
+
+1. Nếu dự án chưa có tính năng theo dõi ticket, chạy [support-tickets.sql](supabase/support-tickets.sql) trước. Để bật hộp thư và phản hồi hai chiều, mở **Supabase → SQL Editor → New query**, dán toàn bộ [support-inbox.sql](supabase/support-inbox.sql) từ `begin;` đến `commit;` và chạy cả query.
+2. Nếu chưa cấp quyền Support, lấy **User UID** của tài khoản Google trong **Authentication → Users**, thay vào câu lệnh dưới đây và chạy trong SQL Editor.
+
+```sql
+insert into mango_private.support_agents (user_id)
+values ('UUID_CUA_BAN'::uuid)
+on conflict do nothing;
+```
+
+3. Sau khi chạy SQL, build và deploy web bằng lệnh Wrangler ở trên. Mở **/pro/contact** hoặc bấm **Contact** ở footer của `/pro`. Gửi yêu cầu thử, lưu mã ticket và sao chép link theo dõi. Mở link trong cửa sổ ẩn danh để thử quyền khách.
+4. Mở **/admin/support**, đăng nhập tài khoản đã được cấp quyền Support rồi mở ticket mới. Số chưa đọc giảm và ticket xuống nhóm Đã đọc. Gửi phản hồi, bấm **Refresh** trên trang khách, gửi thêm một tin rồi tải lại Dashboard. Ticket phải trở về nhóm Chưa đọc. Bấm **Đánh dấu đã xử lý** để chuyển tab và kiểm tra trang khách dừng nhận tin sau khi tải lại. Ghi chú nội bộ và email người gửi chỉ hiển thị trong Dashboard. Ticket tạo trước tính năng cấp link vẫn nằm trong Dashboard.
+
+## Bật Google reCAPTCHA v3 cho Contact
+
+1. Trong Google Cloud, chọn hoặc tạo một project. Bật **reCAPTCHA Enterprise API**. Mở **reCAPTCHA → Keys**, tạo khóa **Website → Score-based (v3)** và thêm hostname hiện tại của trang Mango PRO, dạng `<preview-host>` không kèm giao thức hoặc đường dẫn. Giữ bật xác minh tên miền. Lưu **Site key** và **Project ID**. [Tạo khóa website](https://docs.cloud.google.com/recaptcha/docs/create-key-website)
+2. Mở **APIs & Services → Credentials → Create credentials → API key**. Giới hạn khóa cho **reCAPTCHA Enterprise API**. Trong Supabase, mở **Project Settings → API Keys → Secret keys** và tạo khóa riêng cho Worker. Khóa này bắt đầu bằng `sb_secret_`. [Xác minh qua Google REST API](https://docs.cloud.google.com/recaptcha/docs/create-assessment-website#use_an_api_key) · [Khóa Supabase](https://supabase.com/docs/guides/getting-started/api-keys)
+3. Thêm bốn biến dưới đây vào `.env.local` ở gốc repo. Worker và web dùng chung `VITE_SUPABASE_URL` hiện có. Tệp bị Git bỏ qua. `npm run share:deploy` chỉ chuyển bốn biến dưới đây và URL Supabase vào cấu hình Worker.
+
+```dotenv
+RECAPTCHA_PROJECT_ID=<Google Cloud Project ID>
+RECAPTCHA_SITE_KEY=<reCAPTCHA Site key>
+RECAPTCHA_API_KEY=<Google Cloud API key>
+SUPABASE_SECRET_KEY=<Supabase Secret key>
+```
+
+4. Chuẩn bị các khóa, rồi chạy [support-recaptcha.sql](supabase/support-recaptcha.sql) trên dự án Supabase hiện có. Build và deploy Worker ngay sau khi migration thành công.
+
+```bash
+bash -c 'source "$HOME/.bash_profile" && npm run share:deploy'
+```
+
+5. Thử **Send request** trên `/pro/contact` trong cửa sổ ẩn danh. Sau khi nhận mã ticket, mở link riêng và thử **Send reply**. Chỉ nút tạo ticket mới chạy xác minh Google.
+
 Nếu đăng nhập quay về `http://localhost:3000`, kiểm tra **Redirect URLs** trong đúng dự án Supabase của build web. URL `https://<preview-host>/admin/auth/callback` phải khớp đầy đủ và được lưu ở danh sách này. `Site URL` là URL mặc định cho các luồng không có đích hợp lệ. Sau khi cập nhật, bắt đầu lượt đăng nhập mới từ trang quản trị để trình duyệt dùng mã PKCE của lượt mới.

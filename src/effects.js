@@ -1,4 +1,5 @@
 import { defaultThemeId, isThemeId, themes } from './themeCatalog.js'
+import { newProWallpapers } from './proWallpapers.js'
 
 export const backdropEffects = ['none', 'snow', 'leaves', 'stars', 'rain', 'particles', 'color', 'parallax']
 export const entryEffects = ['none', 'fade', 'rise', 'float']
@@ -23,7 +24,8 @@ const windReactiveWallpapers = new Set([
   'bundled:doraemon-city-flight', 'bundled:conan-sunlit-kick', 'bundled:terraces-in-the-mist',
   'bundled:temple-in-mist',
 ])
-const animatedWallpaperIds = new Set(themes.map(({ wallpaper }) => wallpaper?.assetId).filter((id) => id && id !== stillWallpaperId))
+const stillWallpapers = new Set([stillWallpaperId, ...newProWallpapers.map(([id]) => 'bundled:' + id)])
+const animatedWallpaperIds = new Set(themes.map(({ wallpaper }) => wallpaper?.assetId).filter((id) => id && !stillWallpapers.has(id)))
 export const animatedWallpaperSizes = {
   [forestWallpaperId]: [1672, 941],
   [lanternWallpaperId]: [1881, 836],
